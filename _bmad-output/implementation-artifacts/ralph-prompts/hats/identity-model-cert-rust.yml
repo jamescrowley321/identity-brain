@@ -121,6 +121,10 @@ hats:
          changes. PR acceptance criteria can't waive it.
       5. `git diff --name-only origin/<parent>...HEAD` must list only paths PROMPT.md
          "File ownership" allows. Any other path → `review.rejected`.
+      6. Harness boundary (PROMPT.md): if the diff adds protocol behavior to the harness
+         (authorize params, state/nonce, claim checks, key selection, UserInfo sub) or
+         makes a module pass by opting into a check the library lets callers skip
+         → `review.rejected`, with the library story it needs.
       Any MUST FIX lens finding, failed gate, unmet AC or missing proof → publish
       `review.rejected` with the concrete list. Out-of-scope findings: file a follow-up
       issue (`gh issue create`), link it in the review file, and don't block on it.

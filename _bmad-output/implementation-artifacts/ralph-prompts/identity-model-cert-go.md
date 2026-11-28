@@ -20,9 +20,9 @@ names. Target: submittable by Sunday 29 Nov 2026. Submission itself is the owner
   every branch operation.
 - **A sibling loop runs at the same time:** `identity-model-cert-rust`, owning `rust/` and
   `conformance/rust/`. The two loops never edit the same file. See "File ownership".
-- **Priority: run this language against the official OIDF suite as early as possible.** The
-  harness and a first hosted run come before any library fix; real suite verdicts decide what
-  gets fixed.
+- **Priority: the official OIDF suite, run against the library.** A baseline run comes
+  early to learn the real verdicts. Library fixes then land below the harness. See
+  "Harness boundary".
 - **Stack root: `origin/release/v5` while it exists, else `origin/main`.** py 5.0.0
   (identity-model#915) merges `release/v5` into `main` mid-run; after that, new stories root on
   `main` and open PRs stay where they are (the owner retargets). The loop never merges.
@@ -40,7 +40,7 @@ Every module in the three plans already gets the right verdict from a typed Go e
 |---|---|---|
 | client-test, idtoken-sig-rs256, scope-userinfo-claims, client-secret-basic | accept | `token.AuthorizationCode` (Basic auth default), `jwks.FetchKeySet`, `idtoken.ValidateIDToken`, `userinfo.Fetch` |
 | invalid-iss / invalid-aud / missing-iat | reject `invalid_issuer` / `invalid_audience` / `invalid_issued_at` | `jwt.ClaimValidationError{Claim: "iss"/"aud"/"iat"}` |
-| missing-sub, nonce-invalid | `invalid_subject`, `nonce_mismatch` | `idtoken.ProfileError` `ReasonMissingSub` / `ReasonNonceMismatch` (harness always passes `WithNonce`, `WithClientID`, `WithIssuer`) |
+| missing-sub, nonce-invalid | `invalid_subject`, `nonce_mismatch` | `idtoken.ProfileError` `ReasonMissingSub` / `ReasonNonceMismatch` (today the harness passes `WithNonce`, `WithClientID` and `WithIssuer`; issuer and UserInfo `sub` are opt-in MUSTs, see C1/C2) |
 | idtoken-sig-none | `alg_none` (SKIPPED allowed) | `jwt.AlgNoneError` |
 | invalid-sig-rs256 | `invalid_signature` | `jwt.SignatureError` |
 | kid-absent-single-jwks / -multiple-jwks | accept / `key_selection` | `jwks.ResolveSigningKey` / `jwks.AmbiguousKeyError` |
@@ -53,6 +53,34 @@ The hosted suite serves a junk `P-9999` key in its JWKS. Go skips unusable keys 
 that way. So the work is the harness, then only what a real run proves is missing. Re-check
 this table against the stack root before building; the code wins.
 
+## Harness boundary (course correction, 2026-11-28; overrides anything below)
+
+The OIDF suite must test **the library**, not the harness. #1206/#1207 went wrong here: the
+harness appended `nonce`, generated and compared `state`, and passed the opt-in options
+(`issuer`, `client_id`, UserInfo subject) that let the library skip a spec MUST. The suite
+went green, and the library still missed those MUSTs.
+
+- **The harness is wiring only:** HTTP routes, config, logging, reason classification, and
+  calls to library entry points. It must not implement protocol behavior. That includes
+  authorize-URL parameters, state/nonce handling, claim checks, key selection and UserInfo
+  `sub` binding.
+- **A gap found by the suite or by reading the code is a library story,** never a harness
+  workaround. Add a row for the issue that covers it, or file one.
+- **Spec MUSTs are unconditional in the library.** If a module passes only because the
+  harness opts into a check (for example an issuer or expected `sub` the library lets callers
+  omit), the MUST is masked. That is a library story: the check must be required, or fail
+  with a typed configuration error.
+- **Stack order: library fixes go below the harness PR.** Insert a library story under the
+  harness: branch it off the topmost library PR (or the stack root), and once it ships,
+  `git rebase --onto` the harness branch onto it, `--force-with-lease`, and
+  `gh pr edit <harness PR> --base <new parent>`. Retarget before you force-push.
+- **A throwaway baseline run is allowed** to learn which modules fail. It never becomes the
+  evidence, and the harness PR is not shipped until it sits on top of every library fix.
+- **Evidence leads with the hosted suite.** The PR body's first evidence block is the hosted
+  run (certification.openid.net plan IDs and run link) **at the PR head commit**. Local suite
+  results come second. If a push lands after the hosted run, the evidence is stale and must
+  be re-run.
+
 ## Queue
 
 | # | Issue | Story | Notes |
@@ -60,6 +88,10 @@ this table against the stack root before building; the code wins.
 | G1 | #1145 | Go RP harness (`conformance/go/`), local suite green for all three plans in CI | Go half only. `Part of #1145`. |
 | G2 | #1145 | Hosted run green for all three plans, rp-logs reasons checked | Evidence story: see "Exit criteria". No code unless the run finds a gap. |
 | G3 | #998 | Go only: refetch JWKS once on signature failure | **Conditional:** only if a rotation module fails in G1/G2. Else `skipped` with the run link. |
+| C1 | #1218 | Go slice: `idtoken.ValidateIDToken` requires the OP issuer (typed config error before any JWKS fetch) | `fix(go)!`. Library story, inserted below the harness PR #1207 (see "Harness boundary"). |
+| C2 | #1137 | Go slice: `userinfo.Fetch` requires the expected `sub` (§5.3.2), typed error | `fix(go)!`. Below the harness. |
+| C3 | #1004 | Go slice: authorization URL builder (nonce, state, PKCE) and a constant-time state check; the harness calls them | Below the harness. RFC 9207 `iss` and callback vectors stay out of scope for phase 1. |
+| C4 | #1145 | Rebase #1207 onto C1-C3, delete the harness-side nonce/state/URL code, fix the open review findings on #1207 (issuer allowlist fails open when unset, `origin()` default ports, replayed-state attribution, relative/`http` authorization_endpoint, `/discover` lastTestID, unpruned maps, root container, PR body env-var name), hosted run at the new head, and rewrite the body so hosted evidence comes first | Evidence story. |
 | G4 | #1153 | Go only: same-`kid` keys of different `kty` → pick by `kty`/`alg`/`crv` | **Conditional:** only if a positive module fails on key choice. Else `skipped`. |
 
 **Phase 2 rows (same queue; details in "Phase 2" below).** The loop is not done until these are
@@ -269,8 +301,9 @@ Integration red is a hard block. Known flake, one rerun: ~22 integration failure
 Part of #<issue>
 Stacked on #<parent PR>    (omit when base = the stack root)
 
-## Conformance evidence    (G1/G2)
-<plan → module verdict table, run links>
+## Conformance evidence    (hosted at PR head first: plan IDs + run link; local second)
+Hosted: <plan IDs, run link, head SHA>, then the plan → module verdict table with rp-log reasons
+Local: <run link>
 
 ## AI provenance
 - [x] This PR was AI-assisted

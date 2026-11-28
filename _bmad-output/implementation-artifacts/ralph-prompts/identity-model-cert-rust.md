@@ -21,9 +21,9 @@ owner's job.
   every branch operation.
 - **A sibling loop runs at the same time:** `identity-model-cert-go`, owning `go/` and
   `conformance/go/`. The two loops never edit the same file. See "File ownership".
-- **Priority: run this language against the official OIDF suite as early as possible.** The
-  harness and a first hosted run come before any library fix; real suite verdicts decide what
-  gets fixed.
+- **Priority: the official OIDF suite, run against the library.** A baseline run comes
+  early to learn the real verdicts. Library fixes then land below the harness. See
+  "Harness boundary".
 - **Stack root: `origin/release/v5` while it exists, else `origin/main`.** py 5.0.0
   (identity-model#915) merges `release/v5` into `main` mid-run; after that, new stories root on
   `main` and open PRs stay where they are (the owner retargets). The loop never merges.
@@ -53,14 +53,47 @@ seven of the ten reject reasons are only distinguishable by message text:
 | Config: discovery-issuer-mismatch | `issuer_mismatch` | `DiscoveryError::IssuerMismatch` (keep the `DiscoveryError`; converting to `IdentityError` loses the type) | yes |
 | Config: signing-key-rotation(-just-before-signing) | accept | unknown kid → one refetch (5 s cooldown, first miss unthrottled). **Unverified** if the suite rotates under the same kid. | — |
 
-Harness-side gaps the crate does not cover (fill them in the harness, not the crate):
-`authorization_url` has no `nonce` parameter (append it); no state/nonce generator (use
-`getrandom`); no callback/form_post parsing (axum `Query`/`Form`, constant-time state compare);
-reqwest/rustls ignores `SSL_CERT_FILE`, so inject a client built with
-`secure_client_builder().add_root_certificate(..)` for the local suite's self-signed cert.
+Library gaps the harness used to cover. These are library stories now (see "Harness boundary"):
+`authorization_url` had no `nonce` (fixed in the 2026-11-28 restack, part of #1004);
+`validate_id_token` runs without an issuer (#1218); `UserInfoClient::fetch` skips the `sub`
+binding (#1137); there is no constant-time state check helper (#1004). Transport setup is
+harness wiring, not protocol: reqwest/rustls ignores `SSL_CERT_FILE`, so inject a client built
+with `secure_client_builder()` plus the pinned local-suite cert.
 
 The hosted suite serves a junk `P-9999` key. Rust skips unusable keys today; keep it that way.
 Re-check this section against the stack root before building; the code wins.
+
+## Harness boundary (course correction, 2026-11-28; overrides anything below)
+
+The OIDF suite must test **the library**, not the harness. #1206/#1207 went wrong here: the
+harness appended `nonce`, generated and compared `state`, and passed the opt-in options
+(`issuer`, `client_id`, UserInfo subject) that let the library skip a spec MUST. The suite
+went green, and the library still missed those MUSTs.
+
+- **The harness is wiring only:** HTTP routes, config, logging, reason classification, and
+  calls to library entry points. It must not implement protocol behavior. That includes
+  authorize-URL parameters, state/nonce handling, claim checks, key selection and UserInfo
+  `sub` binding.
+- **A gap found by the suite or by reading the code is a library story,** never a harness
+  workaround. Add a row for the issue that covers it, or file one.
+- **Spec MUSTs are unconditional in the library.** If a module passes only because the
+  harness opts into a check (for example an issuer or expected `sub` the library lets callers
+  omit), the MUST is masked. That is a library story: the check must be required, or fail
+  with a typed configuration error.
+- **Stack order: library fixes go below the harness PR.** Insert a library story under the
+  harness: branch it off the topmost library PR (or the stack root), and once it ships,
+  `git rebase --onto` the harness branch onto it, `--force-with-lease`, and
+  `gh pr edit <harness PR> --base <new parent>`. Retarget before you force-push.
+- **A throwaway baseline run is allowed** to learn which modules fail. It never becomes the
+  evidence, and the harness PR is not shipped until it sits on top of every library fix.
+- **Evidence leads with the hosted suite.** The PR body's first evidence block is the hosted
+  run (certification.openid.net plan IDs and run link) **at the PR head commit**. Local suite
+  results come second. If a push lands after the hosted run, the evidence is stale and must
+  be re-run.
+
+**Stack after the 2026-11-28 restack:** `release/v5` ← #1209 (#993) ← #1211 (#1166) ← #1212
+(#1153) ← nonce PR (#1004 slice) ← #1206 (harness). Before C1 starts, the Stacker rewrites the
+ledger's parent/tip columns from `gh pr view` and git. C1-C3 go between the nonce PR and #1206.
 
 ## Queue
 
@@ -72,6 +105,10 @@ Re-check this section against the stack root before building; the code wins.
 | R2b | #1166 | ID Token profile requires `client_id ∈ aud` unconditionally (OIDC Core §3.1.3.7 step 3 MUST), with a new reject vector in `spec/vectors/id-token.json` (`aud:["other-client-9x"]`, `trusted_audiences:["other-client-9x"]`, `client_id:"s6BhdRkqt3"`); strict-xfail it in the Go and Python runners linked to #1166 | `fix(rust)!`. Must land before the hosted run: certifying with a missed MUST is weak evidence. |
 | R3 | #1153 | Rust only: same-`kid` keys of different `kty` → pick by `kty`/`alg`/`crv`, adding the shared vector to `spec/vectors/jwks.json` | Insurance before the hosted run (suite ≥5.3.3 publishes an OKP decoy under a kid). This loop owns the vector; Go claims it later. |
 | R4 | #1145 | Final hosted run green for all three plans on the newest shipped branch, rp-logs reasons checked | Evidence story: see "Exit criteria". |
+| C1 | #1218 | Rust slice: `validate_id_token` requires the OP issuer (typed config error before any JWKS fetch) | `fix(rust)!`. Library story, inserted below the harness PR (see "Harness boundary"). |
+| C2 | #1137 | Rust slice: UserInfo requires the expected `sub` (no unbound `fetch`) | `fix(rust)!`. Below the harness. |
+| C3 | #1004 | Rust slice: constant-time `state` check helper; the harness calls it | Below the harness. RFC 9207 `iss` and callback vectors stay out of scope for phase 1. |
+| C4 | #1145 | Rebase the harness onto C1-C3, delete the harness-side state compare, hosted run at the new head, and rewrite the #1206 body so hosted evidence comes first | Evidence story. |
 | R5 | #998 | Rust only: refetch JWKS once on signature failure (+ rotated-key vector) | **Conditional:** only if a rotation module fails in R1/R4. Else `skipped` with the run link. |
 
 **Phase 2 rows (same queue; details in "Phase 2" below).** The loop is not done until these are
@@ -285,8 +322,9 @@ Stacked on #<parent PR>    (omit when base = the stack root)
 ## Breaking change         (only for `!` stories)
 <what callers must change>
 
-## Conformance evidence    (R1/R4)
-<plan → module verdict table, run links>
+## Conformance evidence    (hosted at PR head first: plan IDs + run link; local second)
+Hosted: <plan IDs, run link, head SHA>, then the plan → module verdict table with rp-log reasons
+Local: <run link>
 
 ## AI provenance
 - [x] This PR was AI-assisted
