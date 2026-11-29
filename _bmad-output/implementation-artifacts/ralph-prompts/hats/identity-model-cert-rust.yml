@@ -13,8 +13,8 @@ event_loop:
   starting_event: "build.start"
   max_iterations: 400
   max_consecutive_failures: 5
-  # ralph defaults to 4h; the weekend run needs ~3 days.
-  max_runtime_seconds: 345600
+  # ralph defaults to 4h; one overnight run is 15h.
+  max_runtime_seconds: 54000
 
 hats:
   stacker:
@@ -40,6 +40,10 @@ hats:
       3a. **Conditional stories** (PROMPT.md "Queue" Notes say Conditional): pick them only
          if the run evidence in `.ralph/specs/1145/` shows the failure they fix; otherwise
          mark `skipped` with the run link and pick again.
+      3b. **Owned rows.** C1–C3 are owned by the identity-model-contract loop: mark them
+         `skipped` with "owned by identity-model-contract (K1/K2/K7)" and pick again.
+      3c. **C4 gate** (PROMPT.md "C4 gate"): unmet → leave the row pending (never `blocked`)
+         and publish `LOOP_COMPLETE` with "gated: contract K1/K2/K7 not shipped".
       4. **Resume.** A ledger row still `in_progress` (the loop restarted mid-story): check
          out its existing branch WITHOUT resetting it and publish `tasks.ready` for it. Stop.
          **Pick.** Otherwise, the first queue row that is not `shipped`/`blocked`/`skipped`.

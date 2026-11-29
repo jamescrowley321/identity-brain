@@ -21,6 +21,9 @@ owner's job.
   every branch operation.
 - **A sibling loop runs at the same time:** `identity-model-cert-go`, owning `go/` and
   `conformance/go/`. The two loops never edit the same file. See "File ownership".
+- **The `identity-model-contract` loop** owns the library side of the contract manifest
+  (`spec/contract/`; rows C1–C3 here). It never edits `conformance/`; harness changes its API
+  changes require are listed under "Harness follow-ups" in its PR bodies. Read them before C4.
 - **Priority: the official OIDF suite, run against the library.** A baseline run comes
   early to learn the real verdicts. Library fixes then land below the harness. See
   "Harness boundary".
@@ -56,7 +59,8 @@ seven of the ten reject reasons are only distinguishable by message text:
 Library gaps the harness used to cover. These are library stories now (see "Harness boundary"):
 `authorization_url` had no `nonce` (fixed in the 2026-11-28 restack, part of #1004);
 `validate_id_token` runs without an issuer (#1218); `UserInfoClient::fetch` skips the `sub`
-binding (#1137); there is no constant-time state check helper (#1004). Transport setup is
+binding (#1137); there is no constant-time state check helper (#1004). Those three are owned by
+the `identity-model-contract` loop (K1, K2, K7), which stacks them on `fix/rust-authorize-nonce`. Transport setup is
 harness wiring, not protocol: reqwest/rustls ignores `SSL_CERT_FILE`, so inject a client built
 with `secure_client_builder()` plus the pinned local-suite cert.
 
@@ -92,8 +96,9 @@ went green, and the library still missed those MUSTs.
   be re-run.
 
 **Stack after the 2026-11-28 restack:** `release/v5` ← #1209 (#993) ← #1211 (#1166) ← #1212
-(#1153) ← nonce PR (#1004 slice) ← #1206 (harness). Before C1 starts, the Stacker rewrites the
-ledger's parent/tip columns from `gh pr view` and git. C1-C3 go between the nonce PR and #1206.
+(#1153) ← nonce PR #1219 (#1004 slice) ← #1206 (harness). Before C4 starts, the Stacker rewrites the
+ledger's parent/tip columns from `gh pr view` and git. The contract loop's K stories stack on
+#1219 as well; C4 moves #1206 on top of them.
 
 ## Queue
 
@@ -105,10 +110,19 @@ ledger's parent/tip columns from `gh pr view` and git. C1-C3 go between the nonc
 | R2b | #1166 | ID Token profile requires `client_id ∈ aud` unconditionally (OIDC Core §3.1.3.7 step 3 MUST), with a new reject vector in `spec/vectors/id-token.json` (`aud:["other-client-9x"]`, `trusted_audiences:["other-client-9x"]`, `client_id:"s6BhdRkqt3"`); strict-xfail it in the Go and Python runners linked to #1166 | `fix(rust)!`. Must land before the hosted run: certifying with a missed MUST is weak evidence. |
 | R3 | #1153 | Rust only: same-`kid` keys of different `kty` → pick by `kty`/`alg`/`crv`, adding the shared vector to `spec/vectors/jwks.json` | Insurance before the hosted run (suite ≥5.3.3 publishes an OKP decoy under a kid). This loop owns the vector; Go claims it later. |
 | R4 | #1145 | Final hosted run green for all three plans on the newest shipped branch, rp-logs reasons checked | Evidence story: see "Exit criteria". |
-| C1 | #1218 | Rust slice: `validate_id_token` requires the OP issuer (typed config error before any JWKS fetch) | `fix(rust)!`. Library story, inserted below the harness PR (see "Harness boundary"). |
-| C2 | #1137 | Rust slice: UserInfo requires the expected `sub` (no unbound `fetch`) | `fix(rust)!`. Below the harness. |
-| C3 | #1004 | Rust slice: constant-time `state` check helper; the harness calls it | Below the harness. RFC 9207 `iss` and callback vectors stay out of scope for phase 1. |
-| C4 | #1145 | Rebase the harness onto C1-C3, delete the harness-side state compare, hosted run at the new head, and rewrite the #1206 body so hosted evidence comes first | Evidence story. |
+| C1 | #1218 | Rust slice: `validate_id_token` requires the OP issuer | **Owned by identity-model-contract (K1)** — Stacker marks `skipped` with that note. |
+| C2 | #1137 | Rust slice: UserInfo requires the expected `sub` | **Owned by identity-model-contract (K2)** — Stacker marks `skipped` with that note. |
+| C3 | #1004 | Rust slice: constant-time `state` check helper | **Owned by identity-model-contract (K7)** — Stacker marks `skipped` with that note. |
+| C4 | #1145 | Rebase the harness (#1206) onto the contract loop's shipped K1/K2/K7 branches, switch it to the library's required issuer, `expected_sub` and state check, delete the harness-side state compare, hosted run at the new head, and rewrite the #1206 body so hosted evidence comes first | **Gated** on contract K1/K2/K7 (see below). Evidence story. |
+
+**C4 gate (Stacker, when C4 comes up):** the contract loop's K1, K2 and K7 PRs exist, open or
+merged —
+`gh pr list -R jamescrowley321/identity-model --state all --search 'identity-model-contract "Part of #1218" in:body' --json number,state`
+(likewise `#1137` for K2 and `#1004` for K7), each with at least one hit in state OPEN or MERGED.
+Mentions in the harness or manifest PRs (#1206, #1207, #1224) don't count. Unmet → leave the C4
+row pending (never `blocked`: the gate re-opens) and publish `LOOP_COMPLETE` with
+"gated: contract K1/K2/K7 not shipped". Met → `git rebase --onto` the newest of the three K
+branches, `gh pr edit 1206 --base <it>` before `--force-with-lease`.
 | R5 | #998 | Rust only: refetch JWKS once on signature failure (+ rotated-key vector) | **Conditional:** only if a rotation module fails in R1/R4. Else `skipped` with the run link. |
 
 **Phase 2 rows (same queue; details in "Phase 2" below).** The loop is not done until these are
@@ -165,7 +179,8 @@ documents) and `conformance/app.py` behavior. In short:
 
 This loop may create/edit only: `rust/**`, `conformance/rust/**`,
 `conformance/Dockerfile.rust`, `conformance/docker-compose.rust.yml`,
-`conformance/configs/rust-*.json`, and — for R2b/R3/R5 only — new vectors appended to
+`conformance/configs/rust-*.json` (library changes for contract-manifest capabilities, including
+#1218, #1137 and #1004, belong to the `identity-model-contract` loop), and — for R2b/R3/R5 only — new vectors appended to
 `spec/vectors/id-token.json` (R2b) or `spec/vectors/jwks.json` plus the Rust runner claiming them (Go and Python runners must then
 claim or strict-xfail them; add strict xfails linked to the issue in those runners in the same
 commit set, as `test(spec)`). Everything else (`conformance/run_tests.py`,
@@ -275,7 +290,7 @@ Never press "Publish for certification" and never pass `publish` other than `non
 
 - Every story's branch is cut from the previous story's branch. The first PR's base is the stack root.
 - **Parent** = the branch of the newest `shipped` ledger row, else the stack root; the stack
-  root if that branch no longer exists on origin.
+  root if that branch no longer exists on origin. Evidence rows (R1h, R4) never set the parent.
 - Don't rebase, retarget or force-push shipped branches. Record each tip SHA in the ledger.
 
 ## Rules

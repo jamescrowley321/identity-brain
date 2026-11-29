@@ -20,6 +20,9 @@ names. Target: submittable by Sunday 29 Nov 2026. Submission itself is the owner
   every branch operation.
 - **A sibling loop runs at the same time:** `identity-model-cert-rust`, owning `rust/` and
   `conformance/rust/`. The two loops never edit the same file. See "File ownership".
+- **The `identity-model-contract` loop** owns the library side of the contract manifest
+  (`spec/contract/`; rows C1–C3 here). It never edits `conformance/`; harness changes its API
+  changes require are listed under "Harness follow-ups" in its PR bodies. Read them before C4b.
 - **Priority: the official OIDF suite, run against the library.** A baseline run comes
   early to learn the real verdicts. Library fixes then land below the harness. See
   "Harness boundary".
@@ -40,7 +43,7 @@ Every module in the three plans already gets the right verdict from a typed Go e
 |---|---|---|
 | client-test, idtoken-sig-rs256, scope-userinfo-claims, client-secret-basic | accept | `token.AuthorizationCode` (Basic auth default), `jwks.FetchKeySet`, `idtoken.ValidateIDToken`, `userinfo.Fetch` |
 | invalid-iss / invalid-aud / missing-iat | reject `invalid_issuer` / `invalid_audience` / `invalid_issued_at` | `jwt.ClaimValidationError{Claim: "iss"/"aud"/"iat"}` |
-| missing-sub, nonce-invalid | `invalid_subject`, `nonce_mismatch` | `idtoken.ProfileError` `ReasonMissingSub` / `ReasonNonceMismatch` (today the harness passes `WithNonce`, `WithClientID` and `WithIssuer`; issuer and UserInfo `sub` are opt-in MUSTs, see C1/C2) |
+| missing-sub, nonce-invalid | `invalid_subject`, `nonce_mismatch` | `idtoken.ProfileError` `ReasonMissingSub` / `ReasonNonceMismatch` (today the harness passes `WithNonce`, `WithClientID` and `WithIssuer`; issuer and UserInfo `sub` are opt-in MUSTs, fixed by the contract loop's K1/K2) |
 | idtoken-sig-none | `alg_none` (SKIPPED allowed) | `jwt.AlgNoneError` |
 | invalid-sig-rs256 | `invalid_signature` | `jwt.SignatureError` |
 | kid-absent-single-jwks / -multiple-jwks | accept / `key_selection` | `jwks.ResolveSigningKey` / `jwks.AmbiguousKeyError` |
@@ -88,10 +91,11 @@ went green, and the library still missed those MUSTs.
 | G1 | #1145 | Go RP harness (`conformance/go/`), local suite green for all three plans in CI | Go half only. `Part of #1145`. |
 | G2 | #1145 | Hosted run green for all three plans, rp-logs reasons checked | Evidence story: see "Exit criteria". No code unless the run finds a gap. |
 | G3 | #998 | Go only: refetch JWKS once on signature failure | **Conditional:** only if a rotation module fails in G1/G2. Else `skipped` with the run link. |
-| C1 | #1218 | Go slice: `idtoken.ValidateIDToken` requires the OP issuer (typed config error before any JWKS fetch) | `fix(go)!`. Library story, inserted below the harness PR #1207 (see "Harness boundary"). |
-| C2 | #1137 | Go slice: `userinfo.Fetch` requires the expected `sub` (§5.3.2), typed error | `fix(go)!`. Below the harness. |
-| C3 | #1004 | Go slice: authorization URL builder (nonce, state, PKCE) and a constant-time state check; the harness calls them | Below the harness. RFC 9207 `iss` and callback vectors stay out of scope for phase 1. |
-| C4 | #1145 | Rebase #1207 onto C1-C3, delete the harness-side nonce/state/URL code, fix the open review findings on #1207 (issuer allowlist fails open when unset, `origin()` default ports, replayed-state attribution, relative/`http` authorization_endpoint, `/discover` lastTestID, unpruned maps, root container, PR body env-var name), hosted run at the new head, and rewrite the body so hosted evidence comes first | Evidence story. |
+| C1 | #1218 | Go slice: `idtoken.ValidateIDToken` requires the OP issuer | **Owned by identity-model-contract (K1)** — Stacker marks `skipped` with that note. |
+| C2 | #1137 | Go slice: `userinfo.Fetch` requires the expected `sub` | **Owned by identity-model-contract (K2)** — Stacker marks `skipped` with that note. |
+| C3 | #1004 | Go slice: authorization URL builder and constant-time state check | **Owned by identity-model-contract (K7)** — Stacker marks `skipped` with that note. |
+| C4a | #1145 | Harness-only fixes for the open #1207 review findings: issuer allowlist fails open when unset, `origin()` default ports, replayed-state attribution, relative/`http` authorization_endpoint, `/discover` lastTestID, unpruned maps, run the container as non-root, PR body env-var name. New story branch stacked on #1207 (see "C4a/C4b" below); local OIDF suite for Go green | Runs now. Files: `conformance/go/**`, `conformance/Dockerfile.go`, `conformance/docker-compose.go.yml`, `conformance/configs/go-*.json` only. `test(conformance)`. |
+| C4b | #1145 | Rebase the harness (#1207 + C4a) onto the contract loop's shipped K1/K2/K7 branches, delete the harness-side nonce/state/URL code, hosted run at the new head, rewrite the #1207 body hosted-first | **Gated** on contract K1/K2/K7 (see "C4a/C4b"). Evidence story. |
 | G4 | #1153 | Go only: same-`kid` keys of different `kty` → pick by `kty`/`alg`/`crv` | **Conditional:** only if a positive module fails on key choice. Else `skipped`. |
 
 **Phase 2 rows (same queue; details in "Phase 2" below).** The loop is not done until these are
@@ -114,6 +118,30 @@ A G1/G2 failure that is not G3/G4: add a story row for the issue that covers it 
 Out of scope for phase 1 (phase 2 below takes the FAPI, Dynamic and logout issues): #1151, #1152, #1137, #1000, #1161, #1162, #992, #963, #1004
 (the harness builds the authorization URL, state and nonce itself for now), #1001–#1014,
 Dynamic/logout/FAPI plans, the FastAPI package, anything in `rust/`.
+
+## C4a/C4b: finishing the #1207 harness
+
+**C4a (runs now, harness only).** Parent = `test/1145-go-rp-harness` (the #1207 head branch, at
+its current `origin` tip; it moved past the G1 ledger tip after G1 shipped), **not** the generic
+"newest shipped row" rule: G2 is an evidence row whose branch was never pushed. Branch
+`test/1145-go-harness-review-fixes`, PR base `test/1145-go-rp-harness`, `Stacked on #1207`.
+Re-check every finding listed in the C4a row against that tip first; one the tip already fixes
+is noted as such in the PR body, not redone. No library change: a finding that needs one is a
+library story for the contract loop (note it on #164's manifest issue list, don't build it).
+Gate before the PR: `flock /tmp/im-docker-tests.lock make conformance-test HARNESS=go` green
+with manifest verdicts (shared docker: never tear down stacks you didn't start).
+
+**C4b (gated).** Gate check (Stacker, when C4b comes up): the contract loop's K1, K2 and K7 PRs
+exist, open or merged —
+`gh pr list -R jamescrowley321/identity-model --state all --search 'identity-model-contract "Part of #1218" in:body' --json number,state`
+(likewise `#1137` for K2 and `#1004` for K7), each with at least one hit in state OPEN or
+MERGED. Mentions in the harness or manifest PRs (#1206, #1207, #1224) don't count. Unmet →
+leave the C4b row pending (never `blocked`: the gate re-opens) and publish `LOOP_COMPLETE` with
+"gated: contract K1/K2/K7 not shipped". Met → rebase #1207's branch and then C4a's onto the
+newest of the three K branches (`git rebase --onto`, retarget with `gh pr edit --base` before
+`--force-with-lease`), switch the harness to the library's required issuer, `expected_sub`,
+authorization URL builder and state check, delete the harness-side nonce/state/URL code, run
+the hosted suite at the new head, and rewrite the #1207 body so hosted evidence comes first.
 
 ## G1: harness contract
 
@@ -148,6 +176,9 @@ documents) and `conformance/app.py` behavior. In short:
 
 This loop may create/edit only: `go/**`, `conformance/go/**`, `conformance/Dockerfile.go`,
 `conformance/docker-compose.go.yml`, `conformance/configs/go-*.json`. Everything else
+Library changes for capabilities in the contract manifest (`spec/contract/`; issues #1218,
+#1137, #1004 and the rest of identity-model-contract's queue) belong to the
+`identity-model-contract` loop, not this one. Everything else
 (`spec/`, `conformance/run_tests.py`, `conformance/expected_modules.json`, `Makefile`,
 `.github/workflows/`, `py/`, `rust/`) is read-only. If a fix needs a shared file, mark the story
 `blocked` with what the change is; the owner lands it. Exception: shared vectors in
@@ -259,7 +290,8 @@ Never press "Publish for certification" and never pass `publish` other than `non
 
 - Every story's branch is cut from the previous story's branch. The first PR's base is the stack root.
 - **Parent** = the branch of the newest `shipped` ledger row, else the stack root; the stack
-  root if that branch no longer exists on origin.
+  root if that branch no longer exists on origin. Evidence rows (G2) never set the parent.
+  C4a's parent is fixed (see "C4a/C4b").
 - Don't rebase, retarget or force-push shipped branches. Record each tip SHA in the ledger.
 
 ## Rules
