@@ -28,7 +28,7 @@ Authorization models fall on a spectrum:
 | **RBAC + ReBAC** | RBAC in app DB, ReBAC in graph engine | Both questions above | Multi-tenant SaaS with document/resource-level sharing | Two systems to operate, two mental models |
 | **Pure ReBAC** | Relation tuples (`object#relation@subject`) | "What is this user's relationship to this resource?" | Fine-grained, resource-level access (Google Docs sharing model) | Overkill for "is this user an admin?", higher operational complexity |
 
-The identity-stack reference architecture uses the middle approach: **RBAC owned in Postgres, ReBAC proxied to a Zanzibar-style engine** (Descope FGA today; Ory Keto and OpenFGA are candidate engines, not wired in). This is a pragmatic choice, not the only valid one.
+The identity-stack reference architecture uses the middle approach: **RBAC owned in Postgres, ReBAC proxied to a Zanzibar-style engine** (Descope FGA for a Descope deployment; OpenFGA, keyed on canonical ids, for Ory, Keycloak and Zitadel; Ory Keto is not wired in). The [provider comparison](https://github.com/jamescrowley321/identity-stack/blob/main/docs/providers.md) cites the tests for each. This is a pragmatic choice, not the only valid one.
 
 ## Summary
 
@@ -246,7 +246,7 @@ The identity-stack reference architecture splits authorization into two layers, 
 ### Why ReBAC in a dedicated engine
 
 - **Graph evaluation at scale** — "Can user X view document Y through any chain of relationships?" is a graph traversal problem. Zanzibar engines are purpose-built for this; SQL is not.
-- **Proxied, not owned** — The canonical model doesn't store relation tuples locally. Today `require_fga` calls the Descope FGA check API directly (`backend/app/dependencies/fga.py`, checked 2026-11-01). The intent is a provider-neutral port, so that swapping Descope FGA for Ory Keto or OpenFGA means changing the adapter, not the data model; that port is not built.
+- **Proxied, not owned** — The canonical model doesn't store relation tuples locally. `require_fga` goes through a provider-neutral relationship-store port: `RELATIONSHIP_STORES` in `backend/app/dependencies/identity.py` pairs Descope principals with Descope FGA and canonical principals (Ory, Keycloak, Zitadel) with OpenFGA, keyed on canonical user ids (identity-stack `832a464`, checked 2026-12-05). Adding another engine, such as Ory Keto, means adding an adapter, not changing the data model.
 - **Different lifecycle** — RBAC assignments change when an admin updates a role. FGA tuples change when a user shares a document. Different write patterns, different consistency requirements.
 
 ### What stays in the IdP
