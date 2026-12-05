@@ -29,11 +29,12 @@ Six rules. None of them depends on a particular agent or tool.
    ignored — the hub's own worktrees and every child's. They stay inside the hub, so an agent
    opened here can write to them; they survive a reboot, so a long-running loop keeps its
    on-disk state; and one listing shows every piece of parked work.
-5. **Each repository's own `AGENTS.md` governs work in it.** Agents apply the nearest
-   `AGENTS.md`, so a child's rules — its build, test and lint commands, its conventions —
+5. **Each repository's own `AGENTS.md` governs work in it.** An agent reads a child's
+   `AGENTS.md` before working there — some harnesses load the nearest one, not all do — so a
+   child's rules — its build, test and lint commands, its conventions —
    apply to files in that child, and the hub's apply everywhere else. The hub never copies a
-   child's commands. A child's rules cannot loosen the hub's rules on git, merging, or
-   secrets. A child that administers the others' security settings is read-only to agents
+   child's commands. A child's rules apply only within that child and cannot loosen the
+   hub's rules on git, merging, or secrets. A child that administers the others' security settings is read-only to agents
    unless a person asks for the change.
 6. **One tracked registry names the children** — each repository's name and role, and
    whether it is archived. It carries no machine-specific paths: a child's path is derived
@@ -51,9 +52,12 @@ saw every file in a nested child clone, in a nested child worktree, and in a wor
 hub itself under `.worktrees/`, because each one's own `.git` ends the search for ignore
 files. Other linters were not checked.
 
-**Branches from outside contributors** bring their own agent instructions and harness
-configuration — `AGENTS.md` and `CLAUDE.md` at any depth, `.claude/`, `.codex/`, `.mcp.json`
-and the like — and agents working in such a branch load them, hooks and servers included.
+**Searches from the hub root skip the children**, because the hub ignores `repos/` and
+`.worktrees/`. Point a search at the child's folder instead.
+
+**Branches from outside contributors** bring their own agent instructions, harness
+configuration and build scripts — any dotfile or dot-directory, `AGENTS.md` or `CLAUDE.md` at
+any depth, package manifests — and agents working in such a branch load or run them.
 Agents never check out an outside contributor's branch themselves: a person does, after
 reviewing every one of those paths in the diff. The command is in `AGENTS.md`, under
 *Worktrees*.
@@ -86,8 +90,9 @@ fixed.
 
 **Cloning the children:** the commands are in
 [`repos/README.md`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/repos/README.md).
-`identity-model-legacy` is archived and deliberately not cloned. `oss-admin` is private and
-needs access to clone.
+`identity-model-legacy` is archived and deliberately not cloned. `oss-admin` is private,
+read-only to agents, and left out of the default loop; clone it by hand when a person is
+working on it.
 
 **Worktrees**, from the hub root:
 
@@ -109,6 +114,8 @@ that owns it.
 **Older checkouts.** Repositories cloned elsewhere before this layout keep working, along
 with any worktrees and loops running from them. The loop tooling — the `run.sh` launcher, the
 runner guide, and the `ralph-status` and `ralph-audit` skills — still looks for checkouts
-under `~/repos/auth/` and has not moved to this layout yet. Do not move a checkout that has worktrees or a
+under `~/repos/auth/` and has not moved to this layout yet, and the
+[loop process](ralph-loop-process.md) and [glossary](glossary.md) still describe `/tmp`
+worktrees for it. Do not move a checkout that has worktrees or a
 running loop; clone fresh into `repos/` and let the old one drain. Wherever a repository is
 checked out, confirm it with `git remote -v` before writing its name into a document.

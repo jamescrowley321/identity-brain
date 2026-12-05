@@ -30,5 +30,5 @@ ones are not.
 
 The rules are tool-neutral and live in `AGENTS.md` (*Child repositories*, *Worktrees*): every
 worktree goes in `.worktrees/<repo>/<branch-slug>/`, and changes to a child are made in its
-worktree and land through its own pull request. Claude Code reads a child's `AGENTS.md` (and
-any `CLAUDE.md`) when it works in that child's files.
+worktree and land through its own pull request. Before working in a child, read
+its `AGENTS.md` explicitly; do not assume it was loaded.
