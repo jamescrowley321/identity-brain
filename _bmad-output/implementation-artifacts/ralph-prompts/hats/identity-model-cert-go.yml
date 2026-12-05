@@ -13,8 +13,8 @@ event_loop:
   starting_event: "build.start"
   max_iterations: 400
   max_consecutive_failures: 5
-  # ralph defaults to 4h; the weekend run needs ~3 days.
-  max_runtime_seconds: 345600
+  # ralph defaults to 4h; one overnight run is 15h.
+  max_runtime_seconds: 54000
 
 hats:
   stacker:
@@ -40,6 +40,12 @@ hats:
       3a. **Conditional stories** (PROMPT.md "Queue" Notes say Conditional): pick them only
          if the run evidence in `.ralph/specs/1145/` shows the failure they fix; otherwise
          mark `skipped` with the run link and pick again.
+      3b. **Owned rows.** C1–C3 are owned by the identity-model-contract loop: mark them
+         `skipped` with "owned by identity-model-contract (K1/K2/K7)" and pick again.
+      3c. **C4a/C4b** (PROMPT.md "C4a/C4b"): C4a's parent is `test/1145-go-rp-harness`, not
+         the newest shipped row. Before C4b, run its gate check; unmet → leave the row
+         pending (never `blocked`) and publish `LOOP_COMPLETE` with
+         "gated: contract K1/K2/K7 not shipped".
       4. **Resume.** A ledger row still `in_progress` (the loop restarted mid-story): check
          out its existing branch WITHOUT resetting it and publish `tasks.ready` for it. Stop.
          **Pick.** Otherwise, the first queue row that is not `shipped`/`blocked`/`skipped`.
@@ -53,10 +59,11 @@ hats:
          unchanged (a gate miss is never `blocked`) and publish `LOOP_COMPLETE` with
          "gated: #1213 not on the stack root". Never publish a "done/complete" `LOOP_COMPLETE` while any P row is pending.
          Queue truly empty (every row shipped/skipped/blocked) → publish `LOOP_COMPLETE`.
-      5. **Branch.** Parent = the branch of the newest `shipped` row, else the stack root
-         (or the stack root if that branch is gone from origin). Name it `<type>/<issue>-<slug>`.
-         `git checkout -B <branch> origin/<parent>` (or the local parent tip if the
-         parent is unpushed; it never is, Shipper pushes before advancing).
+      5. **Branch.** Parent = the branch of the newest `shipped` non-evidence row, else the
+         stack root (or the stack root if that branch is gone from origin); C4a's parent is
+         `test/1145-go-rp-harness` (step 3c). Name it `<type>/<issue>-<slug>`.
+         `git checkout -B <branch> origin/<parent>`, always from origin, never a local-only
+         branch (G2's evidence branch was never pushed).
       6. Comment on the issue that the loop picked it up, naming the parent branch.
       7. Write ledger row (`in_progress`, branch, parent) and `.ralph/specs/<issue>/context.md`
          with the issue body, ACs, the PROMPT.md story row and harness contract, and the
