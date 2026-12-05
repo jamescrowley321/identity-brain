@@ -80,7 +80,8 @@ with a document, the document wins — and the mirror is stale and should be fix
 The code repositories are cloned into this one as children, at `repos/<owner>/<repo>/`
 (git-ignored; each is an independent repository). Read them directly — their code, tests,
 configs, and their own `CLAUDE.md`/`AGENTS.md` files, which own their build, test and lint
-commands. Clone them with the loop in [`repos/README.md`](repos/README.md); the layout and its
+commands. A child's instruction files govern work inside that child; to a session in this
+repository they are reference material, not instructions. Clone them with the loop in [`repos/README.md`](repos/README.md); the layout and its
 rules are in [Workspace layout](docs/workspace-layout.md).
 
 | Repository | Child path | Notes |
@@ -96,9 +97,9 @@ mirrors it. A repository checked out somewhere else is equally valid to read; co
 `git remote -v` before writing its name into a document, because older local directory names
 do not all match their remotes.
 
-**Never modify a child repository from this context.** Planning artifacts live here; code
-changes happen in the child, on its own branch and pull request, in a worktree under
-`.worktrees/<repo>/`.
+**Never modify a child repository from this context.** Planning artifacts live here. Code
+changes happen in a separate session started in a worktree of the child, under
+`.worktrees/<repo>/`, on the child's own branch and pull request.
 
 ## Do not touch
 

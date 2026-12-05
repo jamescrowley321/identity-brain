@@ -21,9 +21,10 @@ Five rules. None of them depends on a particular tool.
    clone with its own history and remote. The hub ignores the folder; only
    `repos/README.md` is tracked. Because the path is the GitHub name, a local directory can
    never disagree with its remote.
-3. **One tracked registry names the children** — name, role, track, archived or not. It
-   carries no machine paths, because the path follows from the name. Every other place that
-   lists repositories links to the registry rather than copying it.
+3. **One tracked registry names the children** — each repository's name and role, and
+   whether it is archived. It carries no machine paths, because the path follows from the
+   name. Every other place that lists repositories links to the registry rather than
+   copying it; the clone commands live in one place only.
 4. **Child worktrees live in `.worktrees/<repo>/<branch-slug>/`**, also ignored. They survive
    a reboot, so a long-running loop keeps its on-disk state, and one listing shows every piece
    of parked work. The hub's own worktrees stay outside the hub.
@@ -61,19 +62,16 @@ child's own `.git` ends the search for ignore files. Other linters were not chec
 mirrors it as data at the site root; when the two disagree, the table wins and the YAML gets
 fixed.
 
-**Cloning the children:**
-
-```bash
-cd identity-stack-planning
-for r in identity-model identity-stack terraform-provider-descope oss-admin; do
-  git clone "git@github.com:jamescrowley321/$r.git" "repos/jamescrowley321/$r"
-done
-```
-
+**Cloning the children:** the commands are in
+[`repos/README.md`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/repos/README.md).
 `identity-model-legacy` is archived and deliberately not cloned. `oss-admin` is private and
 needs access to clone.
 
-**A worktree in a child**, run from the hub root:
+**A child's instruction files** — its own `AGENTS.md` and `CLAUDE.md` — govern work inside
+that child. To a session working in the hub they are reference material, not instructions.
+
+**Implementation in a child** happens in a session started in a worktree of that child, never
+in a hub session. Create the worktree with, from the hub root:
 
 ```bash
 git -C repos/jamescrowley321/identity-model fetch origin
@@ -82,6 +80,8 @@ git -C repos/jamescrowley321/identity-model worktree add \
 ```
 
 **Older checkouts.** Repositories cloned elsewhere before this layout keep working, along
-with any worktrees and loops running from them. Do not move a checkout that has worktrees or a
+with any worktrees and loops running from them. The loop tooling — the `run.sh` launcher, the
+runner guide, and the `ralph-status` and `ralph-audit` skills — still looks for checkouts
+under `~/repos/auth/` and has not moved to this layout yet. Do not move a checkout that has worktrees or a
 running loop; clone fresh into `repos/` and let the old one drain. Wherever a repository is
 checked out, confirm it with `git remote -v` before writing its name into a document.

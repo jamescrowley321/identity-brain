@@ -54,6 +54,9 @@ workspace:
   child_path: repos/{github}
   child_worktrees: .worktrees/{repo}/{branch-slug}
   hub_contains_toolchain: false   # the docs site lives in site/
+  legacy_note: >-
+    Loop tooling (ralph-prompts/run.sh, the runner guide, the ralph-status and ralph-audit
+    skills) still looks for checkouts under ~/repos/auth/ and has not moved to this layout.
 
 repositories:
   - github: jamescrowley321/identity-model
