@@ -25,7 +25,7 @@ Six rules. None of them depends on a particular agent or tool.
 3. **The hub's history holds planning; a child's holds its code.** Code changes are committed
    in the child, on the child's branch, and land through the child's pull request and checks.
    Nothing from `repos/` is ever committed to the hub.
-4. **All branch work happens in worktrees under `.worktrees/<repo>/<branch-slug>/`**, also
+4. **All branch work happens in worktrees under `worktrees/<repo>/<branch-slug>/`**, also
    ignored — the hub's own worktrees and every child's. They stay inside the hub, so an agent
    opened here can write to them; they survive a reboot, so a long-running loop keeps its
    on-disk state; and one listing shows every piece of parked work.
@@ -46,14 +46,15 @@ lives in a subfolder. Module resolvers walk up parent folders: a `node_modules/`
 root would be visible from inside every child and would hide a dependency the child forgot
 to declare.
 
-**Nesting does not leak the hub's ignore rules into a child.** Checked on 2026-12-04 with
-ripgrep and ruff against a scratch hub that ignores `/repos/` and `/.worktrees/`: both tools
-saw every file in a nested child clone, in a nested child worktree, and in a worktree of the
-hub itself under `.worktrees/`, because each one's own `.git` ends the search for ignore
-files. Other linters were not checked.
+**The worktree folder is not hidden.** Some tools skip any path with a hidden component.
+On 2026-12-05, identity-model's `make lint-py` failed with "No Python files matched" in a
+worktree under `.worktrees/` in the hub and in one under a hidden folder in `/tmp`: pyrefly,
+its typechecker, found nothing to check. Under a plain `worktrees/` folder in the hub,
+ignored by the hub's `.gitignore`, pyrefly, ruff and ripgrep all saw every file. Other linters and typecheckers were not checked; if one reports
+suspiciously few files in a worktree, check its path first.
 
 **Searches from the hub root skip the children**, because the hub ignores `repos/` and
-`.worktrees/`. Point a search at the child's folder instead.
+`worktrees/`. Point a search at the child's folder instead.
 
 **Branches from outside contributors** bring their own agent instructions, harness
 configuration and build scripts — any dotfile or dot-directory, `AGENTS.md` or `CLAUDE.md` at
@@ -75,12 +76,27 @@ reviewing every one of those paths in the diff. The command is in `AGENTS.md`, u
 | Execution prompts | `_bmad-output/implementation-artifacts/ralph-prompts/` | Edits while a loop runs |
 | Retired material | `_archive/README.md` index; files in git history | Restored copies |
 | Child repositories | Registry, plus `repos/<owner>/<repo>/` on disk, on the default branch | Committed into the hub; a feature branch checked out |
-| Worktrees, the hub's and every child's | `.worktrees/<repo>/<branch-slug>/` | `/tmp`; a child's primary clone |
+| Worktrees, the hub's and every child's | `worktrees/<repo>/<branch-slug>/` | `/tmp`; a child's primary clone |
 | How to build, test and lint a child | That child's own `AGENTS.md` | Copied into the hub |
 | Machine-readable mirrors | `site/static/llms.txt`, `site/static/workspace.yml` | Authority over the prose |
 | Site toolchain | `site/` | Anything at the hub root |
 
 ## How this repository applies it
+
+**Setting up**, on a new machine or in a fresh folder:
+
+```bash
+git clone git@github.com:jamescrowley321/identity-brain.git
+cd identity-brain
+# Materialize the /bmad-* skills (generated, git-ignored). The installer only rewrites
+# timestamps in the tracked _bmad/ config, so restore it afterwards.
+npx --yes bmad-method@6.12.0 install --directory . --yes --action quick-update </dev/null
+git checkout -- _bmad
+# Then run the clone loop in repos/README.md. Re-run it any time to update the children.
+```
+
+Needs `git`, `gh`, Node (for the BMAD installer and the site), and `uv` (for `uvx
+pre-commit`). Each child's own `AGENTS.md` lists what it needs to build and test.
 
 **The registry** is the repository table under *Child repositories* in
 [`AGENTS.md`](https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md).
@@ -100,11 +116,11 @@ working on it.
 # a child repository
 git -C repos/jamescrowley321/identity-model fetch origin
 git -C repos/jamescrowley321/identity-model worktree add \
-  "$PWD/.worktrees/identity-model/<branch-slug>" -b <type>/<short-description> origin/main
+  "$PWD/worktrees/identity-model/<branch-slug>" -b <type>/<short-description> origin/main
 
 # this repository
 git fetch origin
-git worktree add .worktrees/identity-brain/<branch-slug> \
+git worktree add worktrees/identity-brain/<branch-slug> \
   -b <type>/<short-description> origin/main
 ```
 
@@ -112,9 +128,10 @@ Commit, push and open the pull request from inside the worktree; it targets the 
 that owns it.
 
 **Older checkouts.** Repositories cloned elsewhere before this layout keep working, along
-with any worktrees and loops running from them. The loop tooling — the `run.sh` launcher, the
-runner guide, and the `ralph-status` and `ralph-audit` skills — still looks for checkouts
-under `~/repos/auth/` and has not moved to this layout yet, and the
+with any worktrees and loops running from them. The `run.sh` launcher and the `ralph-status`
+skill use the hub's child clones first and fall back to `~/repos/auth/`; a loop already
+running in a `/tmp` worktree resumes there. The runner guide and the `ralph-audit` skill still
+assume `~/repos/auth/`, and the
 [loop process](ralph-loop-process.md) and [glossary](glossary.md) still describe `/tmp`
 worktrees for it. Do not move a checkout that has worktrees or a
 running loop; clone fresh into `repos/` and let the old one drain. Wherever a repository is
