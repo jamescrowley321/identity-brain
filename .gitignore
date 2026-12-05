@@ -30,8 +30,9 @@ _bmad/custom/config.user.toml
 /site/.docusaurus
 /site/node_modules
 
-# Child repositories cloned into this hub, and their worktrees. Each is an
-# independent git repository; only the folder's README is tracked here.
+# Child repositories cloned into this hub, and every worktree (this repository's and
+# each child's). Each child is an independent git repository; only repos/README.md is
+# tracked here.
 /repos/*
 !/repos/README.md
 /.worktrees/

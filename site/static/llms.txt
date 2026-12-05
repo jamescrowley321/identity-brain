@@ -2,7 +2,7 @@
 
 > The planning repository for a multi-repo identity platform. It holds no application
 > code — only the architecture decisions, identity-domain research, and the prompts that
-> drive autonomous execution across four sibling repositories. The project is an
+> drive autonomous execution across four code repositories, cloned into it under repos/. The project is an
 > implementation of agentic software engineering, and what the agents build is OIDC and
 > OAuth 2.0 software held to the specifications.
 

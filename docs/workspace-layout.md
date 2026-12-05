@@ -7,36 +7,51 @@ last_verified: 2026-12-04
 
 # Workspace layout
 
-This repository is a **planning hub**: it holds the reasoning for a family of code
-repositories, and it is also where those repositories are checked out. A session started here
-has the plan and the code in one tree, with no paths into anyone's home directory.
+This repository is a **planning hub**. Agents are opened here, and the code repositories sit
+underneath it as child clones. One session has the plan and the code in one tree: it reads
+the reasoning, works in the child repositories, and opens their pull requests, with no paths
+into anyone's home directory.
 
 ## The pattern
 
-Five rules. None of them depends on a particular tool.
+Six rules. None of them depends on a particular agent or tool.
 
-1. **The hub holds planning, never application code.** A code change lands in the repository
-   that owns the code, on that repository's branch, checks and pull request.
+1. **Open agents in the hub.** The hub is the working directory for planning and for
+   implementation alike. Agents work in the children from here.
 2. **Child repositories live in `repos/<owner>/<repo>/`.** Each is an ordinary, independent
    clone with its own history and remote. The hub ignores the folder; only
    `repos/README.md` is tracked. Because the path is the GitHub name, a local directory can
-   never disagree with its remote.
-3. **One tracked registry names the children** — each repository's name and role, and
+   never disagree with its remote. A child's primary clone stays on its default branch.
+3. **The hub's history holds planning; a child's holds its code.** Code changes are committed
+   in the child, on the child's branch, and land through the child's pull request and checks.
+   Nothing from `repos/` is ever committed to the hub.
+4. **All branch work happens in worktrees under `.worktrees/<repo>/<branch-slug>/`**, also
+   ignored — the hub's own worktrees and every child's. They stay inside the hub, so an agent
+   opened here can write to them; they survive a reboot, so a long-running loop keeps its
+   on-disk state; and one listing shows every piece of parked work.
+5. **Each repository's own `AGENTS.md` governs work in it.** Agents apply the nearest
+   `AGENTS.md`, so a child's rules — its build, test and lint commands, its conventions —
+   apply to files in that child, and the hub's apply everywhere else. The hub never copies a
+   child's commands.
+6. **One tracked registry names the children** — each repository's name and role, and
    whether it is archived. It carries no machine paths, because the path follows from the
-   name. Every other place that lists repositories links to the registry rather than
-   copying it; the clone commands live in one place only.
-4. **Child worktrees live in `.worktrees/<repo>/<branch-slug>/`**, also ignored. They survive
-   a reboot, so a long-running loop keeps its on-disk state, and one listing shows every piece
-   of parked work. The hub's own worktrees stay outside the hub.
-5. **The hub root carries no toolchain.** Anything with a dependency tree, such as a docs
-   site, lives in a subfolder. Module resolvers walk up parent folders: a `node_modules/` at
-   the hub root would be visible from inside every child clone and would hide a dependency
-   that child forgot to declare.
+   name. Every other place that lists repositories links to the registry; the clone commands
+   live in one place only.
 
-Nesting does not leak the hub's ignore rules into a child. Checked on 2026-12-04 with
-ripgrep and ruff against a scratch hub that ignores `/repos/` and `/.worktrees/`: both
-tools saw every file in a nested child clone and in a nested child worktree, because the
-child's own `.git` ends the search for ignore files. Other linters were not checked.
+**The hub root carries no toolchain.** Anything with a dependency tree, such as a docs site,
+lives in a subfolder. Module resolvers walk up parent folders: a `node_modules/` at the hub
+root would be visible from inside every child and would hide a dependency the child forgot
+to declare.
+
+**Nesting does not leak the hub's ignore rules into a child.** Checked on 2026-12-04 with
+ripgrep and ruff against a scratch hub that ignores `/repos/` and `/.worktrees/`: both tools
+saw every file in a nested child clone, in a nested child worktree, and in a worktree of the
+hub itself under `.worktrees/`, because each one's own `.git` ends the search for ignore
+files. Other linters were not checked.
+
+**Branches from outside contributors** bring their own `AGENTS.md`. Read that file's diff
+before checking such a branch out under `.worktrees/`; once it is there, agents working in
+it will follow it.
 
 ### Where a reader finds things
 
@@ -50,13 +65,15 @@ child's own `.git` ends the search for ignore files. Other linters were not chec
 | Epics, architecture notes, reports | `_bmad-output/planning-artifacts/` | Status |
 | Execution prompts | `_bmad-output/implementation-artifacts/ralph-prompts/` | Edits while a loop runs |
 | Retired material | `_archive/README.md` index; files in git history | Restored copies |
-| Child repositories | Registry, plus `repos/<owner>/<repo>/` on disk | Committed into the hub |
+| Child repositories | Registry, plus `repos/<owner>/<repo>/` on disk, on the default branch | Committed into the hub; a feature branch checked out |
+| Worktrees, the hub's and every child's | `.worktrees/<repo>/<branch-slug>/` | `/tmp`; a child's primary clone |
+| How to build, test and lint a child | That child's own `AGENTS.md` | Copied into the hub |
 | Machine-readable mirrors | `site/static/llms.txt`, `site/static/workspace.yml` | Authority over the prose |
 | Site toolchain | `site/` | Anything at the hub root |
 
 ## How this repository applies it
 
-**The registry** is the repository table under *Where to ground* in
+**The registry** is the repository table under *Child repositories* in
 [`AGENTS.md`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/AGENTS.md).
 [`workspace.yml`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/site/static/workspace.yml)
 mirrors it as data at the site root; when the two disagree, the table wins and the YAML gets
@@ -67,17 +84,22 @@ fixed.
 `identity-model-legacy` is archived and deliberately not cloned. `oss-admin` is private and
 needs access to clone.
 
-**A child's instruction files** — its own `AGENTS.md` and `CLAUDE.md` — govern work inside
-that child. To a session working in the hub they are reference material, not instructions.
-
-**Implementation in a child** happens in a session started in a worktree of that child, never
-in a hub session. Create the worktree with, from the hub root:
+**Worktrees**, from the hub root:
 
 ```bash
+# a child repository
 git -C repos/jamescrowley321/identity-model fetch origin
 git -C repos/jamescrowley321/identity-model worktree add \
-  ../../../.worktrees/identity-model/<branch-slug> -b <type>/<short-description> origin/main
+  "$PWD/.worktrees/identity-model/<branch-slug>" -b <type>/<short-description> origin/main
+
+# this repository
+git fetch origin
+git worktree add .worktrees/identity-stack-planning/<branch-slug> \
+  -b <type>/<short-description> origin/main
 ```
+
+Commit, push and open the pull request from inside the worktree; it targets the repository
+that owns it.
 
 **Older checkouts.** Repositories cloned elsewhere before this layout keep working, along
 with any worktrees and loops running from them. The loop tooling — the `run.sh` launcher, the

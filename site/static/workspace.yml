@@ -52,7 +52,8 @@ naming:
 # Version 2 replaced local_path/name_matches_directory with that rule.
 workspace:
   child_path: repos/{github}
-  child_worktrees: .worktrees/{repo}/{branch-slug}
+  worktrees: .worktrees/{repo}/{branch-slug}   # the hub's own and every child's; git-ignored
+  agents_open_in: hub   # agents work on the children from the hub; each child's AGENTS.md governs its files
   hub_contains_toolchain: false   # the docs site lives in site/
   legacy_note: >-
     Loop tooling (ralph-prompts/run.sh, the runner guide, the ralph-status and ralph-audit
@@ -140,8 +141,8 @@ do_not_touch:
     reason: Loop prompts may be mid-run; editing one changes a loop already executing against it.
   - path: _archive/
     reason: Only the index is tracked. The artifacts live in git history by design.
-  - path: repos/ and .worktrees/
-    reason: Child clones and their worktrees. Never committed here; changes go through the child's pull request.
+  - path: repos/
+    reason: Child clones, kept on their default branch. Never committed here; change a child in its worktree, through its own pull request.
 
 conventions:
   commits: conventional (Angular)

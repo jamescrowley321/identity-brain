@@ -10,6 +10,6 @@ for r in identity-model identity-stack terraform-provider-descope oss-admin; do
 done
 ```
 
-Which repositories belong here, and why, is the table under *Where to ground* in
+Which repositories belong here, and why, is the table under *Child repositories* in
 [`AGENTS.md`](../AGENTS.md). The layout and its rules are in
 [Workspace layout](../docs/workspace-layout.md).

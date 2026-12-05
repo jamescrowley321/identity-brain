@@ -12,7 +12,8 @@ started.*
 
 Planning and orchestration hub for a multi-repo identity platform. **Zero application code** —
 only the architecture decisions, domain research, and autonomous-execution prompts that drive
-development across four sibling repositories.
+development across four code repositories, which are cloned into it under `repos/` so agents
+opened here work on them directly.
 
 It is also a case study in **agentic software development**: AI agents plan the work
 (BMAD-METHOD), execute it autonomously (Ralph Orchestrator), and review it adversarially in
@@ -116,7 +117,7 @@ only stable identifiers.
 
 ## For agents
 
-Start at **[AGENTS.md](AGENTS.md)** — what is authoritative, how work is named, which sibling
+Start at **[AGENTS.md](AGENTS.md)** — what is authoritative, how work is named, which child
 repository to ground against, and what not to touch. Claude Code reads
 [`CLAUDE.md`](CLAUDE.md), which imports it.
 
