@@ -52,7 +52,7 @@ naming:
 # Version 2 replaced local_path/name_matches_directory with that rule.
 workspace:
   child_path: repos/{github}
-  worktrees: .worktrees/{repo}/{branch-slug}   # the hub's own and every child's; git-ignored
+  worktrees: .worktrees/{name}/{branch-slug}   # {name} = the part of github after the slash; the hub's own and every child's; git-ignored
   agents_open_in: hub   # agents work on the children from the hub; each child's AGENTS.md governs its files
   hub_contains_toolchain: false   # the docs site lives in site/
   legacy_note: >-
@@ -98,6 +98,7 @@ repositories:
 
   - github: jamescrowley321/oss-admin
     private: true
+    agent_access: read-only unless a person asks for the change in that session
     role: One Terraform root per administered repository — GitHub settings, branch protection, CI secrets.
     administers: [identity-model, identity-stack, terraform-provider-descope]
     does_not_administer: [identity-stack-planning]

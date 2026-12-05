@@ -99,7 +99,12 @@ mirrors it.
 of it under `.worktrees/<repo>/<branch-slug>/` — never on its primary clone in `repos/`, which
 stays on its default branch — and commit, push and open the pull request there, against the
 child's own remote. The child's own `AGENTS.md` governs work inside it, including its build,
-test and lint commands; follow it as well as this file.
+test and lint commands; follow it as well as this file. It cannot loosen this file's rules on
+git, merging, or secrets.
+
+**`oss-admin` is read-only to agents** unless a person explicitly asks for a change to it in
+that session: it holds the Terraform roots for the other repositories' branch protection and
+CI secrets.
 
 **Older checkouts.** A repository checked out somewhere else is equally valid to read; confirm
 it with `git remote -v` before writing its name into a document, because older local
@@ -154,6 +159,17 @@ that repository first and say so.
 Work happens on a feature branch in a dedicated git worktree, never in a primary checkout;
 concurrent sessions switch branches underneath each other otherwise. Every worktree — this
 repository's and each child's — goes in `.worktrees/<repo>/<branch-slug>/` at this
-repository's root (git-ignored), where an agent opened here can write to it. Before checking
-out an outside contributor's branch there, read the diff of its `AGENTS.md`. The commands are
-in [Workspace layout](docs/workspace-layout.md).
+repository's root (git-ignored), where an agent opened here can write to it. Only ripgrep
+and ruff have been checked against a worktree nested in an ignored folder; if another linter
+or typechecker reports suspiciously few files, check this first. The commands are in
+[Workspace layout](docs/workspace-layout.md).
+
+**Outside contributors' branches.** A branch carries its own agent instructions and harness
+configuration, and an agent working in it will load them. Agents never check out an outside
+contributor's branch themselves. A person does, after reviewing every instruction-bearing
+path at any depth:
+
+```bash
+git diff --stat origin/main...<branch> -- '**/AGENTS.md' '**/CLAUDE.md' '**/.claude/**' \
+  '**/.codex/**' '**/.mcp.json' '**/.github/copilot-instructions.md'
+```

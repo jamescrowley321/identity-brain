@@ -32,10 +32,12 @@ Six rules. None of them depends on a particular agent or tool.
 5. **Each repository's own `AGENTS.md` governs work in it.** Agents apply the nearest
    `AGENTS.md`, so a child's rules — its build, test and lint commands, its conventions —
    apply to files in that child, and the hub's apply everywhere else. The hub never copies a
-   child's commands.
+   child's commands. A child's rules cannot loosen the hub's rules on git, merging, or
+   secrets. A child that administers the others' security settings is read-only to agents
+   unless a person asks for the change.
 6. **One tracked registry names the children** — each repository's name and role, and
-   whether it is archived. It carries no machine paths, because the path follows from the
-   name. Every other place that lists repositories links to the registry; the clone commands
+   whether it is archived. It carries no machine-specific paths: a child's path is derived
+   from its name. Every other place that lists repositories links to the registry; the clone commands
    live in one place only.
 
 **The hub root carries no toolchain.** Anything with a dependency tree, such as a docs site,
@@ -49,9 +51,12 @@ saw every file in a nested child clone, in a nested child worktree, and in a wor
 hub itself under `.worktrees/`, because each one's own `.git` ends the search for ignore
 files. Other linters were not checked.
 
-**Branches from outside contributors** bring their own `AGENTS.md`. Read that file's diff
-before checking such a branch out under `.worktrees/`; once it is there, agents working in
-it will follow it.
+**Branches from outside contributors** bring their own agent instructions and harness
+configuration — `AGENTS.md` and `CLAUDE.md` at any depth, `.claude/`, `.codex/`, `.mcp.json`
+and the like — and agents working in such a branch load them, hooks and servers included.
+Agents never check out an outside contributor's branch themselves: a person does, after
+reviewing every one of those paths in the diff. The command is in `AGENTS.md`, under
+*Worktrees*.
 
 ### Where a reader finds things
 

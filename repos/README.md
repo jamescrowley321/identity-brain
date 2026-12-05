@@ -4,6 +4,8 @@ Child repositories, cloned here as `repos/<owner>/<repo>/`. Each is an independe
 repository with its own history, branches and pull requests. This hub ignores everything in
 this folder except this file.
 
+From the hub root:
+
 ```bash
 for r in identity-model identity-stack terraform-provider-descope oss-admin; do
   git clone "git@github.com:jamescrowley321/$r.git" "repos/jamescrowley321/$r"
