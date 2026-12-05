@@ -206,8 +206,7 @@ _bmad-output/implementation-artifacts/ralph-prompts/run.sh <loop-name> [repo] [b
 _bmad-output/implementation-artifacts/ralph-prompts/run.sh ory-frontend-logout identity-stack
 ```
 
-`repo` is the local directory name under `~/repos/auth/` and defaults to `py-identity-model`
-(the local checkout of `identity-model`); `base` defaults to `main`.
+`repo` is the local directory name under `~/repos/auth/` and defaults to `identity-model`; `base` defaults to `main`.
 
 ### Monitoring
 
@@ -261,7 +260,7 @@ flowchart LR
         T18["T18: SSO config"]
         T72["T72: FGA/ReBAC"]
     end
-    subgraph pim["py-identity-model"]
+    subgraph pim["identity-model"]
         T34["T34: token validation"]
     end
 

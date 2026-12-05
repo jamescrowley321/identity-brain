@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Launch a ralph loop with zero manual setup.
-#   Usage: run.sh <loop-name> [repo] [base]   (repo defaults to py-identity-model, base to main)
+#   Usage: run.sh <loop-name> [repo] [base]   (repo defaults to identity-model, base to main)
 #   e.g.:  run.sh pim-consolidation
 #          run.sh identity-model-stack identity-model release/v5
 # Creates a dedicated /tmp/<loop>-ralph worktree off origin/<base>, drops the
@@ -11,7 +11,7 @@
 #          RALPH_CLONE=1 run.sh identity-model-cert-go identity-model main
 set -euo pipefail
 loop="${1:?usage: run.sh <loop-name> [repo] [base]}"
-repo="${2:-py-identity-model}"
+repo="${2:-identity-model}"
 base="${3:-main}"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 prompt="${here}/${loop}.md"

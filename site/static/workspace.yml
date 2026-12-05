@@ -60,8 +60,8 @@ workspace:
   legacy_note: >-
     Loop tooling (ralph-prompts/run.sh, the runner guide, the ralph-status and ralph-audit
     skills) still looks for checkouts under ~/repos/auth/ and has not moved to this layout.
-    There, the identity-model checkout's directory is py-identity-model on some machines
-    and identity-model on others; check git remote -v.
+    There, this repository's checkout is still named identity-stack-planning, its name
+    before 2026-12-04; check git remote -v.
 
 repositories:
   - github: jamescrowley321/identity-model

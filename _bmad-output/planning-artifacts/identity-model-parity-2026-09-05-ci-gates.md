@@ -1,6 +1,6 @@
 # CI-Gate Parity Audit — identity-model monorepo (main @ bb4b0b7)
 
-All paths under `/home/james/repos/auth/py-identity-model/`. "REQ-direct" = named in branch-protection contexts; "REQ-via-cc" = enforced only through `ci / ci-complete` (which is REQ-direct). Branch protection contexts (live, via `gh api .../branches/main/protection`): `ci / ci-complete`, `ci / lint`, `ci / unit-tests`, `ci / integration-tests-ory`, `ci / integration-tests-node-oidc`, `ci / integration-tests-descope`, `ci / example-tests`, `ci / build`, `Analyze (actions)`, `Analyze (python)`, `conformance`, `conformance-fastapi`. `strict=false`, `enforce_admins=false`, no required reviews.
+All paths under `/home/james/repos/auth/identity-model/`. "REQ-direct" = named in branch-protection contexts; "REQ-via-cc" = enforced only through `ci / ci-complete` (which is REQ-direct). Branch protection contexts (live, via `gh api .../branches/main/protection`): `ci / ci-complete`, `ci / lint`, `ci / unit-tests`, `ci / integration-tests-ory`, `ci / integration-tests-node-oidc`, `ci / integration-tests-descope`, `ci / example-tests`, `ci / build`, `Analyze (actions)`, `Analyze (python)`, `conformance`, `conformance-fastapi`. `strict=false`, `enforce_admins=false`, no required reviews.
 
 ## 1. Per-language CI gate matrix
 

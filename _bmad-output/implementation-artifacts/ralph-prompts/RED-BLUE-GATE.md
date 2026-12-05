@@ -1,7 +1,7 @@
 # Red/Blue-Team Gate — how this workspace hardens security-critical work
 
 This document defines the red/blue-team model layered onto the ralph harness. It exists because a
-real failure happened: the FAPI 2.0 batch (py-identity-model #479–#483, v3.4.3–v3.8.0) shipped with a
+real failure happened: the FAPI 2.0 batch (identity-model#479–#483, v3.4.3–v3.8.0) shipped with a
 **stranded** algorithm-downgrade guard, a **fail-open** mTLS cert-binding path, and conformance "green"
 that **no CI job actually runs** — while the existing gate reported everything done. A fresh-context
 audit on 2026-08-02 found all of it. This gate is the institutional fix.

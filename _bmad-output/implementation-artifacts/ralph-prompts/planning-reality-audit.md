@@ -9,7 +9,7 @@ for everything that changes a sibling repo.
 
 The planning repo drifts constantly (a sprint table said every CONS story was
 "planned" weeks after they all shipped; `pim-shipped-audit.md` still greps the
-pre-rename slug `jamescrowley321/py-identity-model`). Treat **every status,
+pre-rename slug `jamescrowley321/identity-model`). Treat **every status,
 direction, slug, and cross-reference in the artifacts as suspect** and verify it
 against ground truth.
 
@@ -23,7 +23,7 @@ NOT equal the GitHub slug):
 
 | Local dir | GitHub slug | Notes |
 |-----------|-------------|-------|
-| `py-identity-model/` | `jamescrowley321/identity-model` | survivor of the consolidation; PyPI pkg is still `py-identity-model`. **Old slug `jamescrowley321/py-identity-model` is STALE — flag every occurrence.** |
+| `py-identity-model/` | `jamescrowley321/identity-model` | survivor of the consolidation; PyPI pkg is still `py-identity-model`. **Old slug `jamescrowley321/identity-model` is STALE — flag every occurrence.** |
 | `identity-stack/` | `jamescrowley321/identity-stack` | FastAPI + React + Terraform |
 | `terraform-provider-descope/` | `jamescrowley321/terraform-provider-descope` | fork (`gh repo set-default jamescrowley321/terraform-provider-descope` if needed) |
 | — | `jamescrowley321/identity-model-legacy` | **archived read-only**; issues/PRs frozen; anything still pointing here as "active" is stale |

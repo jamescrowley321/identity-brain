@@ -70,7 +70,7 @@ families, which sibling repository is authoritative — and every tool that is n
 reads none of it.
 
 The local-directory-to-GitHub-name mismatch is the sharpest instance: the directory
-`~/repos/auth/py-identity-model/` is the GitHub repository `identity-model`, and
+`~/repos/auth/identity-model/` is the GitHub repository `identity-model`, and
 `identity-model-legacy` is an archived trap whose capability matrix is stale. That fact is
 prose in one Claude-only file.
 

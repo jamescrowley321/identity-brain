@@ -22,9 +22,9 @@ last_verified: 2026-09-15
 > (alongside Roland Hedberg's `pyoidc` / `oidcrp`).
 >
 > Phases 1–3 of the plan in §6 are **complete**. The fee-waiver step
-> (py-identity-model #331) was resolved via the OIDF Open-Source Project
+> (identity-model#331) was resolved via the OIDF Open-Source Project
 > Certification Policy. Current focus is **§6 Phase 4 — expand profiles**
-> (see §8, added 2026-07-07). Tracking: py-identity-model #242.
+> (see §8, added 2026-07-07). Tracking: identity-model#242.
 
 > ## Standing decision — the hosted suite is the conformance standard (2026-09-15)
 >
@@ -368,7 +368,7 @@ no new spec story is needed before implementation.
 
 ### 8.6 Out of certification scope (not a cert profile)
 
-- **Device flow (RFC 8628)** and the **CLI product** (py-identity-model #333) are **not**
+- **Device flow (RFC 8628)** and the **CLI product** (identity-model#333) are **not**
   certification targets — the OIDF OIDC RP suite has no device-flow test module, and no
   vendor CLI is OIDF-certified as an RP. Device flow is already implemented in the library
   (#91); the CLI inherits credibility from the library cert, not its own. (CIBA, #217, is

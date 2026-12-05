@@ -116,8 +116,8 @@ person asking. It is not in the default clone loop; clone it by hand when needed
 
 **Older checkouts.** A repository checked out somewhere else is equally valid to read; confirm
 it with `git remote -v` before writing its name into a document, because older local
-directory names do not all match their remotes — under `~/repos/auth/`, `identity-model` has
-been checked out as `py-identity-model/`.
+directory names do not all match their remotes — under `~/repos/auth/`, this repository is
+checked out as `identity-stack-planning/`, its name before 2026-12-04.
 
 ## Do not touch
 

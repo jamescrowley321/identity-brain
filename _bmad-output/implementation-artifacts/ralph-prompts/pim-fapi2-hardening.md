@@ -1,14 +1,14 @@
 Self-referential loop. ONE phase of ONE task per iteration, then end. Fresh context each iteration — persist all state to files.
 
-**Epic:** py-identity-model #476 — *PIM FAPI 2.0 Security Profile — hardening & conformance*.
+**Epic:** identity-model#476 — *PIM FAPI 2.0 Security Profile — hardening & conformance*.
 
 ## Running
 
-Run the loop from a **dedicated py-identity-model worktree**, never from the main `~/repos/auth/py-identity-model` checkout — this keeps `PROMPT.md`/`.claude/task-state.md` out of the primary checkout and keeps `main` pristine.
+Run the loop from a **dedicated identity-model worktree**, never from the main `~/repos/auth/identity-model` checkout — this keeps `PROMPT.md`/`.claude/task-state.md` out of the primary checkout and keeps `main` pristine.
 
 ```bash
 # One-time: create the orchestrator worktree off main
-cd ~/repos/auth/py-identity-model
+cd ~/repos/auth/identity-model
 git fetch origin
 git worktree add /tmp/pim-fapi2-ralph -b ralph/fapi2-hardening origin/main
 
@@ -18,7 +18,7 @@ cp ~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ra
 ralph run
 ```
 
-`ORCH_WORKTREE` below refers to `/tmp/pim-fapi2-ralph`. **The prompt must live inside the orchestrator worktree as `PROMPT.md` for the whole run** — ralph re-reads `PROMPT.md` from the worktree's CWD on every iteration, so it must be copied in (as above) before `ralph run` and must remain there until the loop completes. The planning-repo copy at `ralph-prompts/pim-fapi2-hardening.md` is the source of truth; edit it there and re-`cp` if you change the workstream mid-run. Per-task implementation happens in its own short-lived worktree (`/tmp/pim-T2XX`) created by the `setup` phase — the orchestrator worktree only hosts the loop, never task branches. When the loop finishes, remove it: `cd ~/repos/auth/py-identity-model && git worktree remove /tmp/pim-fapi2-ralph`.
+`ORCH_WORKTREE` below refers to `/tmp/pim-fapi2-ralph`. **The prompt must live inside the orchestrator worktree as `PROMPT.md` for the whole run** — ralph re-reads `PROMPT.md` from the worktree's CWD on every iteration, so it must be copied in (as above) before `ralph run` and must remain there until the loop completes. The planning-repo copy at `ralph-prompts/pim-fapi2-hardening.md` is the source of truth; edit it there and re-`cp` if you change the workstream mid-run. Per-task implementation happens in its own short-lived worktree (`/tmp/pim-T2XX`) created by the `setup` phase — the orchestrator worktree only hosts the loop, never task branches. When the loop finishes, remove it: `cd ~/repos/auth/identity-model && git worktree remove /tmp/pim-fapi2-ralph`.
 
 ## Task Queue
 
@@ -64,7 +64,7 @@ new controls (guided by the FAPI 2.0 Attacker Model A1–A5); serious load/soak 
 
 ## Routing
 
-Repo: `~/repos/auth/py-identity-model` (the loop's CWD is `ORCH_WORKTREE` = `/tmp/pim-fapi2-ralph`).
+Repo: `~/repos/auth/identity-model` (the loop's CWD is `ORCH_WORKTREE` = `/tmp/pim-fapi2-ralph`).
 
 Read `ORCH_WORKTREE/.claude/task-state.md` (i.e. `/tmp/pim-fapi2-ralph/.claude/task-state.md`).
 
