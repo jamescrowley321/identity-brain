@@ -20,7 +20,7 @@ tracked by a GitHub issue. Things graduate out of this file by becoming a track 
 > chose Cloudflare-only hosting; Supabase is dropped. The first consumer is the owner's own
 > app, not identity-stack: it dogfoods identity-model against Cloudflare Access as its OIDC
 > provider. The CPU spike below is filed as `identity-model#1037`, under the epic
-> [`epic-cloudflare-access-provider.md`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/_bmad-output/planning-artifacts/epics/epic-cloudflare-access-provider.md).
+> [`epic-cloudflare-access-provider.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/planning-artifacts/epics/epic-cloudflare-access-provider.md).
 > Deploying identity-stack itself is still an idea, and the rest of this section stands as
 > written. Note that Cloudflare-only leaves the Postgres identity store without a free home
 > (D1 is SQLite), so "the database has an obvious home" below no longer holds.
@@ -66,5 +66,5 @@ assumption.
 The OpenID certification names `py-identity-model 3.1.0`; the library ships `3.18.1`. What
 the Foundation requires to refresh a listing for a newer version is not established. Tracked
 as task 7 of
-[`pim-conformance-evidence.md`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/_bmad-output/implementation-artifacts/ralph-prompts/pim-conformance-evidence.md)
+[`pim-conformance-evidence.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/ralph-prompts/pim-conformance-evidence.md)
 rather than left here, because it has a concrete owner and a concrete question.

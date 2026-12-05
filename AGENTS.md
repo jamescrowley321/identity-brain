@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI agents working in `identity-stack-planning`. Tool-neutral — Claude Code
+Instructions for AI agents working in `identity-brain`. Tool-neutral — Claude Code
 reads this through an import in `CLAUDE.md`; every other harness reads it directly.
 
 ## What this repository is
@@ -69,9 +69,9 @@ that lives in one document does not need an identifier.
 
 Two files publish at the site root and are meant to be fetched rather than read:
 
-- `https://jamescrowley321.github.io/identity-stack-planning/llms.txt` — curated index in
+- `https://jamescrowley321.github.io/identity-brain/llms.txt` — curated index in
   llmstxt.org format: what to read, in what order.
-- `https://jamescrowley321.github.io/identity-stack-planning/workspace.yml` — repository
+- `https://jamescrowley321.github.io/identity-brain/workspace.yml` — repository
   mapping, package identities, tracks, and the do-not-touch list, as structured data.
 
 Both are mirrors of the prose, carrying their own verification date. Where one disagrees

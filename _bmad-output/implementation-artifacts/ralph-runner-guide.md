@@ -34,7 +34,7 @@ Each iteration completes one phase, persists state to `.claude/task-state.md`, a
 | `identity-model-go-rust-parity.md` | **Go/Rust catch-up** — Rust extended tier (revocation, token exchange, DPoP), Go advanced tier (client auth, PAR), cross-language correctness fixes. Supersedes `identity-model-rust-extended.md` (worktree-run) | identity-model |
 | `pim-conformance-evidence.md` | **Finish OIDF conformance** — make the hosted suite the CI standard across all twelve plans, then evidence packages for the next certification round + FAPI 2.0 (worktree-run) | identity-model |
 | `identity-model-stack.md` | Stacked-PR series off `main`, driven by the hat collection `hats/identity-model-stack.yml` (Stacker → Builder → Critic → Shipper); never merges | identity-model |
-| `planning-reality-audit.md` | Read-first, one-shot audit: finds where the planning artifacts, the sibling repos' actual state and their open GitHub issues disagree. Not a fix loop | identity-stack-planning (reads all repos) |
+| `planning-reality-audit.md` | Read-first, one-shot audit: finds where the planning artifacts, the sibling repos' actual state and their open GitHub issues disagree. Not a fix loop | identity-brain (reads all repos) |
 | `retro-review-sweep.md` | **Retrospective review audit** — run the blind-peer-review lenses against already-merged, unreviewed PRs and file issues for confirmed findings. One-shot, fresh session, files issues but fixes nothing | identity-model (any repo) |
 
 > Completed one-shot loops (PRD 5 `canonical-identity`, PRD 2 `api-gateway`, `repository-base-refactor`, dated planning sessions) are listed in [`_archive/README.md`](../../_archive/README.md); the files live in git history.

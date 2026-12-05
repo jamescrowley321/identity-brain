@@ -1,7 +1,7 @@
 # Planning ⇄ Reality ⇄ GitHub-Issues Audit
 
 A **read-first reconciliation audit**. One-shot fan-out, not a fix loop. Goal:
-find every place where the `identity-stack-planning` artifacts, the planned
+find every place where the `identity-brain` artifacts, the planned
 repos' actual state, and their open GitHub issues **disagree**, and produce a
 ranked report with a concrete recommended action per finding — then land the
 safe planning-doc corrections as a single PR and hand the owner a decision list

@@ -17,7 +17,7 @@ graph TB
     user(["End User"])
 
     subgraph workspace["Auth Workspace"]
-        ap["identity-stack-planning<br/>BMAD planning hub"]
+        ap["identity-brain<br/>BMAD planning hub"]
         tfp["terraform-provider-descope<br/>Terraform provider"]
         is["identity-stack<br/>FastAPI + React SaaS app"]
         im["identity-model<br/>Polyglot OIDC/OAuth2 client libs (Python/Go/Rust)"]
@@ -96,7 +96,7 @@ graph TB
 
 ### identity-model
 
-One cross-language OIDC/OAuth2 client-library monorepo with a shared conformance `spec/`. Python lives in `py/` (package `py-identity-model`) and is the reference implementation the Go and Rust libraries match. **Go** and **Rust** ship Core (except configuration) plus introspection, revocation and token exchange; Go also ships DPoP, which is in progress in Rust. Per-language status is in [`spec/capabilities.md`](https://github.com/jamescrowley321/identity-model/blob/main/spec/capabilities.md) (checked 2026-11-01). Toolchains: Go 1.26, Rust MSRV 1.96. The 2026-09-05 source-verified state and the sequenced plan live in [`identity-model-parity-report-2026-09-05.md`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/_bmad-output/planning-artifacts/identity-model-parity-report-2026-09-05.md).
+One cross-language OIDC/OAuth2 client-library monorepo with a shared conformance `spec/`. Python lives in `py/` (package `py-identity-model`) and is the reference implementation the Go and Rust libraries match. **Go** and **Rust** ship Core (except configuration) plus introspection, revocation and token exchange; Go also ships DPoP, which is in progress in Rust. Per-language status is in [`spec/capabilities.md`](https://github.com/jamescrowley321/identity-model/blob/main/spec/capabilities.md) (checked 2026-11-01). Toolchains: Go 1.26, Rust MSRV 1.96. The 2026-09-05 source-verified state and the sequenced plan live in [`identity-model-parity-report-2026-09-05.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/planning-artifacts/identity-model-parity-report-2026-09-05.md).
 
 ### identity-stack
 

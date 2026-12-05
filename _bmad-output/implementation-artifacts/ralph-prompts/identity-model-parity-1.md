@@ -23,7 +23,7 @@ One ralph workstream per repo: never run this alongside another identity-model l
   `docs/upgrade-v5.md`. Where they differ, `main` wins: port that, and comment the
   difference on the issue.
 - **Why:** Epic 26, complete feature parity (#573). Plan, evidence and the fourteen owner
-  decisions: `identity-stack-planning/_bmad-output/planning-artifacts/epics/epic-26-full-parity.md`.
+  decisions: `identity-brain/_bmad-output/planning-artifacts/epics/epic-26-full-parity.md`.
   The issue holds each story's acceptance criteria and wins over this prompt.
 - **Story shape (decision 5):** one capability per PR, carrying the shared `spec/vectors`
   change and every language that needs work, one commit per language (`feat(py)`,

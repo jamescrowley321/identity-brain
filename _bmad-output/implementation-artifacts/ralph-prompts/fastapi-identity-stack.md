@@ -9,7 +9,7 @@ alongside this one.
 
 - Repo: `jamescrowley321/identity-model`. The work is in the `fastapi-identity-model` package
   (`py/packages/fastapi-identity-model/`), plus one Python core story (#942) in `py/src/`.
-- Umbrella: [identity-stack-planning#147](https://github.com/jamescrowley321/identity-stack-planning/issues/147).
+- Umbrella: [identity-brain#147](https://github.com/jamescrowley321/identity-brain/issues/147).
   It holds the target design, the order, and the spec basis for audience handling. Read it on
   every new story. Each story's issue **and its comments** hold the design; comments added after
   the body take precedence over it.
@@ -21,7 +21,7 @@ alongside this one.
 ## When this loop runs
 
 py 5.0 ships as alpha pre-releases from `release/v5` for a feedback period before 5.0.0 final
-(`identity-stack-planning` `epics/epic-identity-model-v5-prerelease.md`). This queue is opt-in and
+(`identity-brain` `epics/epic-identity-model-v5-prerelease.md`). This queue is opt-in and
 non-breaking, so it rides the alphas. Stacker refuses to start until all three hold:
 - identity-model#1149 (cut `5.0.0a1`) is CLOSED. Before that, the conformance loop
   (`identity-model-v5-conformance`) owns the repo.
@@ -127,7 +127,7 @@ Follow the repo's `.github/pull_request_template.md`:
 
 Part of #<issue>
 Stacked on #<parent PR>
-Tracked by https://github.com/jamescrowley321/identity-stack-planning/issues/147
+Tracked by https://github.com/jamescrowley321/identity-brain/issues/147
 
 ## AI provenance
 - [x] This PR was AI-assisted

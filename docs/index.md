@@ -17,7 +17,7 @@ matrix live with it — [identity-model documentation](https://jamescrowley321.g
 and the [capability matrix](https://github.com/jamescrowley321/identity-model/blob/main/spec/capabilities.md).
 
 Status is never in these pages. It lives in GitHub issues, and
-[`status.md`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/_bmad-output/implementation-artifacts/status.md)
+[`status.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/status.md)
 maps each planning artifact to the issue tracking it.
 
 ## Start here
@@ -39,7 +39,7 @@ maps each planning artifact to the issue tracking it.
 - **[Review process](review-process.md)** — the five review lenses, what each catches, and the
   triage order.
 - **[Ralph loop efficiency](ralph-loop-efficiency.md)** — prompt sizing and token-waste audit.
-- **[Ralph runner guide](https://github.com/jamescrowley321/identity-stack-planning/blob/main/_bmad-output/implementation-artifacts/ralph-runner-guide.md)**
+- **[Ralph runner guide](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/ralph-runner-guide.md)**
   — the available loop prompts and how to launch one.
 
 ## Identity and auth domain
@@ -92,6 +92,6 @@ Kept because the reasoning is worth reading, not because it is current.
   planned in September 2026 and never started.
 - **[Deployment ideas](ideas.md)** — free-tier hosting on Supabase or Cloudflare, and the 10ms
   CPU ceiling that has to be measured first.
-- **[Archive index](https://github.com/jamescrowley321/identity-stack-planning/blob/main/_archive/README.md)**
+- **[Archive index](https://github.com/jamescrowley321/identity-brain/blob/main/_archive/README.md)**
   — retired artifacts: what each was, why it went, and the `git show` that prints it back. The
   files themselves live only in git history.

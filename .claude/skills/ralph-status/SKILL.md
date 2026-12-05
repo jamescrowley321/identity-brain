@@ -9,7 +9,7 @@ allowed-tools: Bash, Read, Glob, Grep
 Show the current state of all ralph loops running across the auth workspace (`~/repos/auth/`).
 
 The workspace's active local checkouts are `identity-stack`, `py-identity-model`,
-`terraform-provider-descope` and `identity-stack-planning`. Local directory names do not all
+`terraform-provider-descope` and `identity-brain`. Local directory names do not all
 match GitHub: `~/repos/auth/py-identity-model/` is the GitHub repository **`identity-model`**
 (see `AGENTS.md`). So the local loops below iterate directory names, and the `gh` loops iterate
 GitHub names.
@@ -25,7 +25,7 @@ primary checkouts' `.claude/` misses every `/tmp` loop and reports a false
 List all worktrees (primary checkout + `/tmp/` isolation worktrees) for every repo:
 
 ```bash
-for repo in identity-stack py-identity-model terraform-provider-descope identity-stack-planning; do
+for repo in identity-stack py-identity-model terraform-provider-descope identity-brain; do
   git -C ~/repos/auth/$repo worktree list --porcelain 2>/dev/null | awk '/^worktree /{print $2}'
 done | sort -u
 ```
@@ -36,7 +36,7 @@ For each worktree path from Step 1, search its `.claude/` for task-state files.
 This is the step that catches loops running in `/tmp`:
 
 ```bash
-for repo in identity-stack py-identity-model terraform-provider-descope identity-stack-planning; do
+for repo in identity-stack py-identity-model terraform-provider-descope identity-brain; do
   git -C ~/repos/auth/$repo worktree list --porcelain 2>/dev/null | awk '/^worktree /{print $2}'
 done | sort -u | while read -r wt; do
   find "$wt/.claude" -maxdepth 2 -name 'task-state*.md' 2>/dev/null
@@ -65,7 +65,7 @@ tracks the current task while the code lives in `/tmp/pim-T252`). Flag:
 For each repo, check for open PRs:
 
 ```bash
-for repo in identity-stack identity-model terraform-provider-descope identity-stack-planning; do
+for repo in identity-stack identity-model terraform-provider-descope identity-brain; do
   echo "== $repo =="
   gh pr list --repo jamescrowley321/$repo --state open \
     --json number,title,headRefName,isDraft,mergeStateStatus,statusCheckRollup --limit 20 2>/dev/null
@@ -80,7 +80,7 @@ The queue is GitHub issues (the markdown `task-queue.md` was retired 2026-09-05 
 `_bmad-output/implementation-artifacts/status.md`). For each repo, count what is open:
 
 ```bash
-for r in identity-model identity-stack terraform-provider-descope identity-stack-planning; do
+for r in identity-model identity-stack terraform-provider-descope identity-brain; do
   echo "$r: $(gh issue list -R jamescrowley321/$r --state open --limit 200 --json number | jq length) open"
 done
 ```
@@ -125,7 +125,7 @@ Flag orphaned worktrees (no task-state) or stale references (task-state points t
 | identity-model | ... |
 | identity-stack | ... |
 | terraform-provider-descope | ... |
-| identity-stack-planning | ... |
+| identity-brain | ... |
 
 Step 4 counts open issues only; expand an epic when a loop is driving it.
 

@@ -9,19 +9,21 @@
 # syntax inside the markdown, which shows raw on github.com, and half the readership
 # is on github.com.
 
-schema: identity-stack-planning/workspace
+schema: identity-brain/workspace
 version: 2
 verified: 2026-12-04
 verified_against: source tree and the GitHub API, not other planning documents
 
 project:
   name: Identity Stack Brain
-  repository: jamescrowley321/identity-stack-planning
-  site: https://jamescrowley321.github.io/identity-stack-planning/
+  repository: jamescrowley321/identity-brain
+  site: https://jamescrowley321.github.io/identity-brain/
   contains_application_code: false
   naming_note: >-
-    "Identity Stack Brain" is the current name. A rebrand to open-identity was planned
-    in September 2026 and never started; see docs/idea-open-identity.md.
+    "Identity Stack Brain" is the current name. The repository was renamed from
+    identity-stack-planning to identity-brain on 2026-12-04; GitHub redirects the old
+    URLs. A rebrand to open-identity was planned in September 2026 and never started;
+    see docs/idea-open-identity.md.
 
 authority:
   status:
@@ -101,7 +103,7 @@ repositories:
     agent_access: read-only unless a person asks for the change in that session
     role: One Terraform root per administered repository — GitHub settings, branch protection, CI secrets.
     administers: [identity-model, identity-stack, terraform-provider-descope]
-    does_not_administer: [identity-stack-planning]
+    does_not_administer: [identity-brain]
 
   - github: jamescrowley321/identity-model-legacy
     archived: true

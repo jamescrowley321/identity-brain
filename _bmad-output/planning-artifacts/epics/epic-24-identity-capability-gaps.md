@@ -1,6 +1,6 @@
 ---
 workflowType: 'epic'
-project_name: 'identity-stack-planning'
+project_name: 'identity-brain'
 epic_id: '24'
 epic_title: 'Identity Capability Gaps — Protocol, Trust & Authorization Integrations'
 date: '2026-09-05'

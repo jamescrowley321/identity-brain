@@ -83,13 +83,13 @@ reviewing every one of those paths in the diff. The command is in `AGENTS.md`, u
 ## How this repository applies it
 
 **The registry** is the repository table under *Child repositories* in
-[`AGENTS.md`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/AGENTS.md).
-[`workspace.yml`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/site/static/workspace.yml)
+[`AGENTS.md`](https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md).
+[`workspace.yml`](https://github.com/jamescrowley321/identity-brain/blob/main/site/static/workspace.yml)
 mirrors it as data at the site root; when the two disagree, the table wins and the YAML gets
 fixed.
 
 **Cloning the children:** the commands are in
-[`repos/README.md`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/repos/README.md).
+[`repos/README.md`](https://github.com/jamescrowley321/identity-brain/blob/main/repos/README.md).
 `identity-model-legacy` is archived and deliberately not cloned. `oss-admin` is private,
 read-only to agents, and left out of the default loop; clone it by hand when a person is
 working on it.
@@ -104,7 +104,7 @@ git -C repos/jamescrowley321/identity-model worktree add \
 
 # this repository
 git fetch origin
-git worktree add .worktrees/identity-stack-planning/<branch-slug> \
+git worktree add .worktrees/identity-brain/<branch-slug> \
   -b <type>/<short-description> origin/main
 ```
 

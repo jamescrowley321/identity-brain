@@ -100,7 +100,7 @@ to the site, status→GitHub, license. Community health files in the substantive
 sibling repositories already use.
 
 **Surface 2 — the published site.** Docusaurus 3 on the current Node release, matching the
-`personal-blog` stack, at `https://jamescrowley321.github.io/identity-stack-planning/`.
+`personal-blog` stack, at `https://jamescrowley321.github.io/identity-brain/`.
 
 **Surface 3 — the machine layer.** `AGENTS.md` as the cross-tool entry point, `CLAUDE.md`
 reduced to an import of it plus Claude-specific notes, `llms.txt` as the curated index, and

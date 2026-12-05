@@ -1,7 +1,7 @@
 Self-referential loop. ONE phase of ONE task per iteration, then end. Fresh context each iteration — persist all state to files.
 
 **Epic:** py-identity-model #462 — *E2E Token-Blaster Harness*, sub-epic **TH-4 Capacity & Breakpoint** (extends the already-landed TH-1.5 Locust harness — PR #524).
-**Design (source of truth):** `identity-stack-planning` → `_bmad-output/planning-artifacts/architecture-token-harness-load-soak.md` (§4 scenarios, §5 SLOs, **§10 Capacity & Breakpoint Methodology**) and the epic `epics-token-harness.md` (**Epic TH-4**).
+**Design (source of truth):** `identity-brain` → `_bmad-output/planning-artifacts/architecture-token-harness-load-soak.md` (§4 scenarios, §5 SLOs, **§10 Capacity & Breakpoint Methodology**) and the epic `epics-token-harness.md` (**Epic TH-4**).
 
 ## Running
 

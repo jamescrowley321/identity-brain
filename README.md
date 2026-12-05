@@ -1,14 +1,14 @@
 # Identity Stack Brain
 
-*The repository is `identity-stack-planning`; the name is pending the
-[open-identity rebrand](docs/idea-open-identity.md), planned in September 2026 and never
-started.*
+*Formerly `identity-stack-planning`, renamed to `identity-brain` on 2026-12-04; old GitHub
+links redirect. The [open-identity rebrand](docs/idea-open-identity.md), planned in
+September 2026, was never started.*
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Planning docs](https://img.shields.io/badge/docs-planning%20hub-2d6a4f.svg)](docs/index.md)
-[![Status](https://img.shields.io/badge/status-GitHub%20issues-181717?logo=github)](https://github.com/jamescrowley321/identity-stack-planning/issues)
+[![Status](https://img.shields.io/badge/status-GitHub%20issues-181717?logo=github)](https://github.com/jamescrowley321/identity-brain/issues)
 
-**[Read it as a site → jamescrowley321.github.io/identity-stack-planning](https://jamescrowley321.github.io/identity-stack-planning/)**
+**[Read it as a site → jamescrowley321.github.io/identity-brain](https://jamescrowley321.github.io/identity-brain/)**
 
 Planning and orchestration hub for a multi-repo identity platform. **Zero application code** —
 only the architecture decisions, domain research, and autonomous-execution prompts that drive
@@ -125,8 +125,8 @@ Two machine-readable files publish at the site root:
 
 | File | Holds |
 |---|---|
-| [`llms.txt`](https://jamescrowley321.github.io/identity-stack-planning/llms.txt) | Curated index in [llmstxt.org](https://llmstxt.org/) format — what to read, in what order, with the three governing rules stated up front |
-| [`workspace.yml`](https://jamescrowley321.github.io/identity-stack-planning/workspace.yml) | The facts that drift: the child repositories cloned into `repos/<owner>/<repo>/`, package identities, tracks, and the do-not-touch list |
+| [`llms.txt`](https://jamescrowley321.github.io/identity-brain/llms.txt) | Curated index in [llmstxt.org](https://llmstxt.org/) format — what to read, in what order, with the three governing rules stated up front |
+| [`workspace.yml`](https://jamescrowley321.github.io/identity-brain/workspace.yml) | The facts that drift: the child repositories cloned into `repos/<owner>/<repo>/`, package identities, tracks, and the do-not-touch list |
 
 `workspace.yml` is a mirror, not a source. The prose is authoritative; the manifest carries
 its own verification date.

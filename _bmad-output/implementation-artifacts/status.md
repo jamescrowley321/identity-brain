@@ -97,7 +97,7 @@ This is the normal state, not a gap. Standalone backlog items are filed straight
 and need no decomposition here — middleware fixes, dependency bumps, flaky-test triage.
 
 Three are epic-shaped and have carried no planning artifact since 2026-09-05:
-`identity-stack-planning#61` (tier-2 FOSS security hardening), `#66` (cross-repo Security-tab
+`identity-brain#61` (tier-2 FOSS security hardening), `#66` (cross-repo Security-tab
 triage), and `#94` (Keycloak provider integration).
 
 ## Reading current state
