@@ -29,7 +29,7 @@ Pragmatic and minimal. You update only what's genuinely stale or missing — don
 - Don't add docstrings to internal/private functions
 - Don't rewrite documentation that's still accurate
 - Don't create new doc files unless the story introduced a major new concept
-- Don't update architecture docs or planning artifacts — those live in identity-stack-planning
+- Don't update architecture docs or planning artifacts — those live in identity-brain
 - Don't update CHANGELOG files — those are generated from commit history
 - Don't touch any file under `_bmad-output/`, `ralph-prompts/`, or `.claude/`
 

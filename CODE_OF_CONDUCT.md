@@ -40,7 +40,7 @@ project in public spaces.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the
 project maintainer through
-[private vulnerability reporting](https://github.com/jamescrowley321/identity-stack-planning/security/advisories/new)
+[private vulnerability reporting](https://github.com/jamescrowley321/identity-brain/security/advisories/new)
 or by contacting the maintainer directly through GitHub. All complaints will be reviewed and
 investigated promptly and fairly, and the reporter's privacy and security will be respected.
 

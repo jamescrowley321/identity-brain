@@ -17,7 +17,7 @@ One ralph workstream per repo: don't run `identity-model-stack` alongside this l
   `release/v5` with a merge commit. Never push to `main` or `release/v5`.
 - **Why this loop exists:** the 2026-10-16 review sweep found FAPI 2.0 unmet and cache state
   on HTTP clients unsafe. Rationale, findings and decisions: Phase D2 of
-  `identity-stack-planning/_bmad-output/planning-artifacts/epics/epic-identity-model-v5-release.md`.
+  `identity-brain/_bmad-output/planning-artifacts/epics/epic-identity-model-v5-release.md`.
   Status lives in the issues (epic identity-model#904; FAPI completeness identity-model#954).
 - **Owner decisions (2026-10-16), recorded on the issues:**
   - Everything in the queue ships in py 5.0.0.

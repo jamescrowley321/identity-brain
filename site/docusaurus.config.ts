@@ -10,9 +10,9 @@ const config: Config = {
   future: {v4: true},
 
   url: 'https://jamescrowley321.github.io',
-  baseUrl: '/identity-stack-planning/',
+  baseUrl: '/identity-brain/',
   organizationName: 'jamescrowley321',
-  projectName: 'identity-stack-planning',
+  projectName: 'identity-brain',
 
   // A dead link is the failure this repository is least able to afford: the README
   // shipped a Quick Start pointing at a deleted file for months. Fail the publish.
@@ -45,7 +45,7 @@ const config: Config = {
           routeBasePath: 'docs',
           sidebarPath: './sidebars.ts',
           editUrl: ({docPath}) =>
-            `https://github.com/jamescrowley321/identity-stack-planning/tree/main/docs/${docPath}`,
+            `https://github.com/jamescrowley321/identity-brain/tree/main/docs/${docPath}`,
           showLastUpdateTime: true,
         },
         blog: false,
@@ -84,12 +84,12 @@ const config: Config = {
           position: 'right',
         },
         {
-          href: 'https://github.com/jamescrowley321/identity-stack-planning/issues',
+          href: 'https://github.com/jamescrowley321/identity-brain/issues',
           label: 'Status',
           position: 'right',
         },
         {
-          href: 'https://github.com/jamescrowley321/identity-stack-planning',
+          href: 'https://github.com/jamescrowley321/identity-brain',
           label: 'GitHub',
           position: 'right',
         },
@@ -124,19 +124,19 @@ const config: Config = {
           items: [
             {
               label: 'AGENTS.md',
-              href: 'https://github.com/jamescrowley321/identity-stack-planning/blob/main/AGENTS.md',
+              href: 'https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md',
             },
             {
               label: 'llms.txt',
-              href: 'https://jamescrowley321.github.io/identity-stack-planning/llms.txt',
+              href: 'https://jamescrowley321.github.io/identity-brain/llms.txt',
             },
             {
               label: 'workspace.yml',
-              href: 'https://jamescrowley321.github.io/identity-stack-planning/workspace.yml',
+              href: 'https://jamescrowley321.github.io/identity-brain/workspace.yml',
             },
             {
               label: 'Contributing',
-              href: 'https://github.com/jamescrowley321/identity-stack-planning/blob/main/CONTRIBUTING.md',
+              href: 'https://github.com/jamescrowley321/identity-brain/blob/main/CONTRIBUTING.md',
             },
           ],
         },

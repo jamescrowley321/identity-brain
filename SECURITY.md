@@ -23,12 +23,12 @@ Two classes of issue here are worth reporting privately rather than as a public 
 
 - **A leaked secret** — a key, token, or credential committed to this repository or quoted in
   a document. Report through
-  [private vulnerability reporting](https://github.com/jamescrowley321/identity-stack-planning/security/advisories/new).
+  [private vulnerability reporting](https://github.com/jamescrowley321/identity-brain/security/advisories/new).
 - **A planning document that describes an insecure design**, where saying so publicly would
   point at a live weakness in a deployed system.
 
 Everything else — a wrong claim, a stale document, a broken link — is an ordinary
-[issue](https://github.com/jamescrowley321/identity-stack-planning/issues).
+[issue](https://github.com/jamescrowley321/identity-brain/issues).
 
 ## Scope note on the prompts
 

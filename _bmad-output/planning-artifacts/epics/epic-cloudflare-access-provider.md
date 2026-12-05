@@ -1,6 +1,6 @@
 ---
 workflowType: 'epic'
-project_name: 'identity-stack-planning'
+project_name: 'identity-brain'
 epic_title: 'Cloudflare Access as an OIDC provider, and Workers as a runtime'
 date: '2026-10-29'
 dependencies:

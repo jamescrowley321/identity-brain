@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI agents working in `identity-stack-planning`. Tool-neutral — Claude Code
+Instructions for AI agents working in `identity-brain`. Tool-neutral — Claude Code
 reads this through an import in `CLAUDE.md`; every other harness reads it directly.
 
 ## What this repository is
@@ -69,9 +69,9 @@ that lives in one document does not need an identifier.
 
 Two files publish at the site root and are meant to be fetched rather than read:
 
-- `https://jamescrowley321.github.io/identity-stack-planning/llms.txt` — curated index in
+- `https://jamescrowley321.github.io/identity-brain/llms.txt` — curated index in
   llmstxt.org format: what to read, in what order.
-- `https://jamescrowley321.github.io/identity-stack-planning/workspace.yml` — repository
+- `https://jamescrowley321.github.io/identity-brain/workspace.yml` — repository
   mapping, package identities, tracks, and the do-not-touch list, as structured data.
 
 Both are mirrors of the prose, carrying their own verification date. Where one disagrees
@@ -116,8 +116,8 @@ person asking. It is not in the default clone loop; clone it by hand when needed
 
 **Older checkouts.** A repository checked out somewhere else is equally valid to read; confirm
 it with `git remote -v` before writing its name into a document, because older local
-directory names do not all match their remotes — under `~/repos/auth/`, `identity-model` has
-been checked out as `py-identity-model/`.
+directory names do not all match their remotes — under `~/repos/auth/`, this repository is
+checked out as `identity-stack-planning/`, its name before 2026-12-04.
 
 ## Do not touch
 

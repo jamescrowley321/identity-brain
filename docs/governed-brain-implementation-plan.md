@@ -125,7 +125,7 @@ and describe a denial without reading either design document.
 
 Lands in `identity-model`. These are the prerequisites named in the
 authorization model's reuse order, and they are already the subject of
-[Epic 24](https://github.com/jamescrowley321/identity-stack-planning/blob/main/_bmad-output/planning-artifacts/epics/epic-24-identity-capability-gaps.md).
+[Epic 24](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/planning-artifacts/epics/epic-24-identity-capability-gaps.md).
 
 They divide by whether the requirement is conditional on how many issuers are in
 play, and that division decides what gates what.

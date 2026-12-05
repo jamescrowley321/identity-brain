@@ -4,7 +4,7 @@ You are in a self-referential implementation loop. Each iteration you execute ON
 
 ## Context
 
-Target repo: `identity-model` at `~/repos/auth/py-identity-model` (`jamescrowley321/identity-model`).
+Target repo: `identity-model` at `~/repos/auth/identity-model` (`jamescrowley321/identity-model`).
 
 This loop closes the **Go and Rust capability gap against Python**. Python is the reference implementation and is OpenID-certified; Go and Rust trail it. The work is tracked by [#573](https://github.com/jamescrowley321/identity-model/issues/573) (cross-language parity epic) and the audit [#639](https://github.com/jamescrowley321/identity-model/issues/639).
 
@@ -72,10 +72,10 @@ As each capability goes green, flip its column in `spec/capabilities.md` from `p
 
 ## Running
 
-Run from a **dedicated orchestrator worktree in `/tmp`**, never from `~/repos/auth/py-identity-model` — the owner works in that checkout by hand.
+Run from a **dedicated orchestrator worktree in `/tmp`**, never from `~/repos/auth/identity-model` — the owner works in that checkout by hand.
 
 ```bash
-cd ~/repos/auth/py-identity-model
+cd ~/repos/auth/identity-model
 git fetch origin
 git worktree add /tmp/im-parity-orch -b ralph/go-rust-parity origin/main
 
@@ -88,7 +88,7 @@ ralph run
 
 `/tmp` is wiped on reboot. If the worktree vanishes mid-run: `git worktree prune`, recreate, and re-mark completed tasks `done` in the fresh `PROMPT.md` before resuming.
 
-When the loop finishes: `cd ~/repos/auth/py-identity-model && git worktree remove /tmp/im-parity-orch`.
+When the loop finishes: `cd ~/repos/auth/identity-model && git worktree remove /tmp/im-parity-orch`.
 
 ## Phases
 

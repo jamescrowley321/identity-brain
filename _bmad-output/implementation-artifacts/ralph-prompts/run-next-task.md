@@ -2,7 +2,7 @@ Self-referential loop. ONE phase of ONE task per iteration, then end. Fresh cont
 
 ## Routing
 
-1. Identify repo from `git remote -v` (terraform-provider-descope, identity-stack, or py-identity-model)
+1. Identify repo from `git remote -v` (terraform-provider-descope, identity-stack, or identity-model)
 2. Read `~/repos/auth/CLAUDE.md` for repo commands and git conventions
 3. Read `.claude/task-state.md` in the repo root
 

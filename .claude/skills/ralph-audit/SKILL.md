@@ -37,7 +37,7 @@ done | sort -rn
 ## Step 3: Measure CLAUDE.md sizes
 
 ```bash
-wc -w ~/repos/auth/CLAUDE.md ~/repos/auth/py-identity-model/CLAUDE.md ~/repos/auth/identity-stack-planning/CLAUDE.md ~/repos/auth/terraform-provider-descope/CLAUDE.md 2>/dev/null
+wc -w ~/repos/auth/CLAUDE.md ~/repos/auth/identity-model/CLAUDE.md ~/repos/auth/identity-stack-planning/CLAUDE.md ~/repos/auth/terraform-provider-descope/CLAUDE.md 2>/dev/null
 ```
 
 **Flag:** Workspace CLAUDE.md >800 words. Repo-specific CLAUDE.md >1,500 words. These are loaded into EVERY iteration of EVERY loop.
@@ -53,7 +53,7 @@ Read ralph.yml from each application repo:
 
 ```bash
 cat ~/repos/auth/identity-stack/ralph.yml
-cat ~/repos/auth/py-identity-model/ralph.yml
+cat ~/repos/auth/identity-model/ralph.yml
 cat ~/repos/auth/terraform-provider-descope/ralph.yml 2>/dev/null
 ```
 

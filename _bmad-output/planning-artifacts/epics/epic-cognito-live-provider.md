@@ -1,6 +1,6 @@
 ---
 workflowType: 'epic'
-project_name: 'identity-stack-planning'
+project_name: 'identity-brain'
 epic_id: 'COG'
 epic_title: 'AWS Cognito as a live identity-model test provider'
 date: '2026-10-03'

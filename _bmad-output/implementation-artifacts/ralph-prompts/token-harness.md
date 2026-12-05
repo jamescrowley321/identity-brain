@@ -1,15 +1,15 @@
 Self-referential loop. ONE phase of ONE task per iteration, then end. Fresh context each iteration — persist all state to files.
 
-**Epic:** py-identity-model #462 — *E2E Token-Blaster Harness & PIM Feature-Proof (TH-1..TH-3)*.
-**Design (source of truth for topology/scenarios/SLOs):** `identity-stack-planning` → `_bmad-output/planning-artifacts/architecture-token-harness-load-soak.md` and the epic `epics-token-harness.md`.
+**Epic:** identity-model#462 — *E2E Token-Blaster Harness & PIM Feature-Proof (TH-1..TH-3)*.
+**Design (source of truth for topology/scenarios/SLOs):** `identity-brain` → `_bmad-output/planning-artifacts/architecture-token-harness-load-soak.md` and the epic `epics-token-harness.md`.
 
 ## Running
 
-Run the loop from a **dedicated py-identity-model worktree**, never from the main `~/repos/auth/py-identity-model` checkout — this keeps `PROMPT.md`/`.claude/task-state.md` out of the primary checkout and keeps `main` pristine.
+Run the loop from a **dedicated identity-model worktree**, never from the main `~/repos/auth/identity-model` checkout — this keeps `PROMPT.md`/`.claude/task-state.md` out of the primary checkout and keeps `main` pristine.
 
 ```bash
 # One-time: create the orchestrator worktree off main
-cd ~/repos/auth/py-identity-model
+cd ~/repos/auth/identity-model
 git fetch origin
 git worktree add /tmp/pim-harness-ralph -b ralph/token-harness origin/main
 
@@ -19,7 +19,7 @@ cp ~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ra
 ralph run --idle-timeout 0        # 0 = don't SIGTERM long-quiet phases (uvicorn boots / Locust runs / Docker fixtures go quiet)
 ```
 
-`ORCH_WORKTREE` below refers to `/tmp/pim-harness-ralph`. **The prompt must live inside the orchestrator worktree as `PROMPT.md` for the whole run** — ralph re-reads `PROMPT.md` from CWD every iteration, so copy it in before `ralph run` and keep it there. The planning-repo copy at `ralph-prompts/token-harness.md` is the source of truth; edit it there and re-`cp` if you change the workstream mid-run. Per-task implementation happens in its own short-lived worktree (`/tmp/pim-T3XX`) created by the `setup` phase — the orchestrator worktree only hosts the loop, never task branches. When the loop finishes: `cd ~/repos/auth/py-identity-model && git worktree remove /tmp/pim-harness-ralph`.
+`ORCH_WORKTREE` below refers to `/tmp/pim-harness-ralph`. **The prompt must live inside the orchestrator worktree as `PROMPT.md` for the whole run** — ralph re-reads `PROMPT.md` from CWD every iteration, so copy it in before `ralph run` and keep it there. The planning-repo copy at `ralph-prompts/token-harness.md` is the source of truth; edit it there and re-`cp` if you change the workstream mid-run. Per-task implementation happens in its own short-lived worktree (`/tmp/pim-T3XX`) created by the `setup` phase — the orchestrator worktree only hosts the loop, never task branches. When the loop finishes: `cd ~/repos/auth/identity-model && git worktree remove /tmp/pim-harness-ralph`.
 
 **ONE PIM loop at a time.** Do NOT run this concurrently with `pim-fapi2-hardening.md` or `pim-shipped-audit.md` on `py-identity-model` — they share the repo and would collide. Remove any stale orchestrator worktrees first (`git worktree list`).
 
@@ -64,7 +64,7 @@ Pick in listed order. Key constraints from the epic:
 
 ## Routing
 
-Repo: `~/repos/auth/py-identity-model` (the loop's CWD is `ORCH_WORKTREE` = `/tmp/pim-harness-ralph`).
+Repo: `~/repos/auth/identity-model` (the loop's CWD is `ORCH_WORKTREE` = `/tmp/pim-harness-ralph`).
 
 Read `ORCH_WORKTREE/.claude/task-state.md` (i.e. `/tmp/pim-harness-ralph/.claude/task-state.md`).
 

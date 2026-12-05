@@ -50,7 +50,7 @@ unless the diff has the matching surface.
 ### 1. Build the work list
 
 ```bash
-cd ~/repos/auth/py-identity-model   # dir name is py-identity-model; GitHub repo is identity-model
+cd ~/repos/auth/identity-model
 gh pr list --repo jamescrowley321/identity-model --state merged --limit 20 \
   --json number,title,mergedAt,reviews,additions,deletions,mergeCommit
 ```
@@ -91,7 +91,7 @@ Then dispatch the lenses **concurrently for that one PR**, each with this shape:
 > Also load the shared review contract at
 > `/home/james/.claude/plugins/cache/blind-peer-review/blind-peer-review/*/contracts/shared_review_contract.md`
 >
-> Repo root: `~/repos/auth/py-identity-model`. Read surrounding source on disk ONLY to
+> Repo root: `~/repos/auth/identity-model`. Read surrounding source on disk ONLY to
 > confirm a finding. Do NOT modify any file.
 >
 > This is a polyglot OIDC/OAuth2 **client library** used for production token validation.

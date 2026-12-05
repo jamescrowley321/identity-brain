@@ -252,7 +252,7 @@ to invoke it — superseding the interim filename gate shipped in planning PR #5
 
 1. `make security-gate` (composes G.1–G.4; per-PR changed-files scope + full nightly).
 2. Required-status-check config in CI; branch protection references it.
-3. Update `phases/pr.md` + `phases/test.md` in identity-stack-planning to invoke `make security-gate` and
+3. Update `phases/pr.md` + `phases/test.md` in identity-brain to invoke `make security-gate` and
    fail the phase on non-zero (replaces the grep gate).
 
 **Acceptance Criteria (Given/When/Then)**

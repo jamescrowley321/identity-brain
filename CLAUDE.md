@@ -1,4 +1,4 @@
-# Claude Code Instructions — identity-stack-planning
+# Claude Code Instructions — identity-brain
 
 The rules for working in this repository are tool-neutral and live in `AGENTS.md`. They are
 imported here, so everything in that file applies:

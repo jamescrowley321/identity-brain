@@ -1,6 +1,6 @@
 ---
 workflowType: 'epic'
-project_name: 'identity-stack-planning'
+project_name: 'identity-brain'
 epic_title: 'Keycloak as a configured OIDC provider (Organizations as tenants)'
 date: '2026-11-15'
 stepsCompleted:
@@ -9,8 +9,8 @@ stepsCompleted:
   - step-03-create-stories
   - step-04-final-validation
 inputDocuments:
-  - identity-stack-planning#94 (owner comment fixing the tenancy model)
-  - identity-stack-planning#147 (library umbrella and target design)
+  - identity-brain#94 (owner comment fixing the tenancy model)
+  - identity-brain#147 (library umbrella and target design)
   - _bmad-output/planning-artifacts/epics/epic-cloudflare-access-provider.md (format)
   - epic-pim-keycloak-provider-integration.md at refs/pull/47/head (superseded draft)
   - identity-stack at origin/main afdb347 (code read on 2026-11-15)
@@ -23,8 +23,8 @@ inputDocuments:
 [identity-stack#554], [identity-stack#555], [identity-stack#556], [identity-stack#557],
 [identity-stack#559], [identity-stack#561], [identity-stack#562].
 
-Promoted by [identity-stack-planning#94] (the planning issue for this provider). Supersedes the
-draft in pull request [identity-stack-planning#47], which targeted the library's
+Promoted by [identity-brain#94] (the planning issue for this provider). Supersedes the
+draft in pull request [identity-brain#47], which targeted the library's
 integration-test matrix and predates the model below, and the earlier
 [identity-stack#79] (the pre-Organizations "implement Keycloak provider" issue).
 
@@ -37,7 +37,7 @@ permissions** in the token, in Keycloak's claim shapes. Adding it tests the clai
 `backend/app/middleware/providers.py` that a provider is configuration, and it gives the stack a
 provider that runs in docker compose with no account and no credential.
 
-The model is decided ([identity-stack-planning#94], owner comment):
+The model is decided ([identity-brain#94], owner comment):
 
 | Concept | Keycloak 26 | In the token |
 |---|---|---|
@@ -112,7 +112,7 @@ by the story named.
 ## Constraints
 
 - **The model is fixed.** Stories implement it; they do not reopen it.
-- **No dependency on unreleased library work.** [identity-stack-planning#147] (umbrella for
+- **No dependency on unreleased library work.** [identity-brain#147] (umbrella for
   `fastapi-identity-model` gaps) tracks identity-model issues for a package this backend does
   not use. None is needed. Each story says so. The fail-closed branches
   in [identity-model#1050] (single-audience mode) and [identity-model#1051] (Keycloak claim
@@ -131,7 +131,7 @@ by the story named.
 - **Status codes at the token.** A missing or unknown `aud`, more than one `aud`, or an `azp` that is not the
   app client for that `aud` is 401 at authentication (RFC 6750 `invalid_token`). A bad
   `organization` or a missing permission is 403 from a dependency. This moves two checks earlier
-  than [identity-stack-planning#147] places them (owner decision 11).
+  than [identity-brain#147] places them (owner decision 11).
 - **A Keycloak principal never reaches the Descope claim path.** The source of tenant and
   grants is chosen by the provider that authenticated the request, never by which claims are
   present, and a provider with no declared source is refused. `dct` and `tenants` on a Keycloak
@@ -194,8 +194,8 @@ decides whether [identity-stack#555] is built at all.
 5. **A hosted Keycloak.** Default: none; the Terraform root has no remote state until there is.
 6. **Converging on the library.** Default: keep the app's own layer, and file no story.
    Alternative: adopt `fastapi-identity-model` once it carries the
-   [identity-stack-planning#147] work, which first needs this backend on `py-identity-model` 5.
-7. **503 when discovery or JWKS is unreachable.** [identity-stack-planning#147] wants it. The
+   [identity-brain#147] work, which first needs this backend on `py-identity-model` 5.
+7. **503 when discovery or JWKS is unreachable.** [identity-brain#147] wants it. The
    middleware answers 401 for every provider today. Default: leave it; changing it is a
    cross-provider behaviour change with its own issue.
 8. **Which seam issue survives.** [identity-stack#555] (this epic) or [identity-stack#566]
@@ -226,7 +226,7 @@ decides whether [identity-stack#555] is built at all.
     on portable types; or accept realm-wide privilege and document it.
 11. **401 at authentication for the token binding.** Default: more than one `aud` or a wrong
     `azp` is refused in the middleware with 401, so it holds on every route.
-    [identity-stack-planning#147] lists the same checks as 403 from route dependencies, and
+    [identity-brain#147] lists the same checks as 403 from route dependencies, and
     notes that a middleware-level single-audience check answers 401.
 12. **The token's organization is missing from the Admin API list.** Default: refuse with 403.
     The membership changed after the token was issued, and the token is not believed over the
@@ -240,7 +240,7 @@ decides whether [identity-stack#555] is built at all.
 ## Requirements Inventory
 
 There is no PRD or architecture document for this provider. Requirements are extracted from
-[identity-stack-planning#94], [identity-stack-planning#147] and the code. They are named in
+[identity-brain#94], [identity-brain#147] and the code. They are named in
 words, not numbered, per `AGENTS.md`.
 
 ### Functional Requirements
@@ -276,7 +276,7 @@ words, not numbered, per `AGENTS.md`.
 ### Additional Requirements
 
 - Plain HTTP, fixed `KC_HOSTNAME`, non-loopback hostname, one issuer string for browser and
-  backend ([identity-stack-planning#147]).
+  backend ([identity-brain#147]).
 - A provider-neutral seam for authorization claims, shared with the Zitadel provider epic
   ([identity-stack#566] overlaps [identity-stack#555]).
 - Admin-side scope stated: what is in and what is out.
@@ -710,7 +710,7 @@ Where a step asks the owner, the answer came from the inputs:
 | 2 | How many epics | One: same core files, one risk boundary |
 | 2 | Organise by user value | Kept one story per issue in the Cloudflare epic's shape. Two stories are enablers with no end-user outcome on their own (the local realm, the seam); both are the smallest thing later stories need |
 | 3 | Story numbering (`Story 1.1`) | Not used; a story is its GitHub issue number |
-| 3 | Story approval | Self-approved against the model in [identity-stack-planning#94] |
+| 3 | Story approval | Self-approved against the model in [identity-brain#94] |
 | 4 | Forward dependencies | None; the order above is topological |
 
 [identity-stack#79]: https://github.com/jamescrowley321/identity-stack/issues/79
@@ -733,9 +733,9 @@ Where a step asks the owner, the answer came from the inputs:
 [identity-stack#562]: https://github.com/jamescrowley321/identity-stack/issues/562
 [identity-stack#566]: https://github.com/jamescrowley321/identity-stack/issues/566
 [identity-stack#582]: https://github.com/jamescrowley321/identity-stack/pull/582
-[identity-stack-planning#47]: https://github.com/jamescrowley321/identity-stack-planning/pull/47
-[identity-stack-planning#94]: https://github.com/jamescrowley321/identity-stack-planning/issues/94
-[identity-stack-planning#147]: https://github.com/jamescrowley321/identity-stack-planning/issues/147
+[identity-brain#47]: https://github.com/jamescrowley321/identity-brain/pull/47
+[identity-brain#94]: https://github.com/jamescrowley321/identity-brain/issues/94
+[identity-brain#147]: https://github.com/jamescrowley321/identity-brain/issues/147
 [identity-model#1049]: https://github.com/jamescrowley321/identity-model/issues/1049
 [identity-model#1050]: https://github.com/jamescrowley321/identity-model/issues/1050
 [identity-model#1051]: https://github.com/jamescrowley321/identity-model/issues/1051

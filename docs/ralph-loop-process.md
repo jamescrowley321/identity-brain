@@ -206,8 +206,7 @@ _bmad-output/implementation-artifacts/ralph-prompts/run.sh <loop-name> [repo] [b
 _bmad-output/implementation-artifacts/ralph-prompts/run.sh ory-frontend-logout identity-stack
 ```
 
-`repo` is the local directory name under `~/repos/auth/` and defaults to `py-identity-model`
-(the local checkout of `identity-model`); `base` defaults to `main`.
+`repo` is the local directory name under `~/repos/auth/` and defaults to `identity-model`; `base` defaults to `main`.
 
 ### Monitoring
 
@@ -227,7 +226,7 @@ git worktree list
 
 ### Available Prompts
 
-The prompt set is the source of truth — see [`_bmad-output/implementation-artifacts/ralph-prompts/`](https://github.com/jamescrowley321/identity-stack-planning/tree/main/_bmad-output/implementation-artifacts/ralph-prompts/) (plus `phases/`, `review-agents/` and `hats/`). The directory listing is authoritative; this list drifts. On 2026-11-01 it held:
+The prompt set is the source of truth — see [`_bmad-output/implementation-artifacts/ralph-prompts/`](https://github.com/jamescrowley321/identity-brain/tree/main/_bmad-output/implementation-artifacts/ralph-prompts/) (plus `phases/`, `review-agents/` and `hats/`). The directory listing is authoritative; this list drifts. On 2026-11-01 it held:
 
 - **General:** `run-next-task.md`, `planning-reality-audit.md`, `retro-review-sweep.md`
 - **identity-stack:** `ory-frontend-logout.md`
@@ -261,7 +260,7 @@ flowchart LR
         T18["T18: SSO config"]
         T72["T72: FGA/ReBAC"]
     end
-    subgraph pim["py-identity-model"]
+    subgraph pim["identity-model"]
         T34["T34: token validation"]
     end
 

@@ -20,7 +20,7 @@ Don't run either alongside this loop. One ralph workstream per repo.
   - D1: azp becomes opt-in (`validate_azp`, default off), after CIT-5.
   - D2: `jwks_uri` is required unconditionally; `require_key_set=False` no longer skips it. Breaking, no deprecation cycle.
   - D3: at_hash/c_hash presence is required per bound value (access token, code), only when that value came back in the same response as the ID Token.
-- Epic 25 design: `identity-stack-planning/_bmad-output/planning-artifacts/epics/epic-25-injected-config.md`
+- Epic 25 design: `identity-brain/_bmad-output/planning-artifacts/epics/epic-25-injected-config.md`
   (ONE `cache_max_entries`, client-owned caches, Python entry points take `http_client=`).
   CIT design: `.../epics/epic-oidc-spec-citations.md` + `docs/oidc-citation-audit-2026-10-03/`.
 

@@ -1,7 +1,7 @@
 # Planning ⇄ Reality ⇄ GitHub-Issues Audit
 
 A **read-first reconciliation audit**. One-shot fan-out, not a fix loop. Goal:
-find every place where the `identity-stack-planning` artifacts, the planned
+find every place where the `identity-brain` artifacts, the planned
 repos' actual state, and their open GitHub issues **disagree**, and produce a
 ranked report with a concrete recommended action per finding — then land the
 safe planning-doc corrections as a single PR and hand the owner a decision list
@@ -9,7 +9,7 @@ for everything that changes a sibling repo.
 
 The planning repo drifts constantly (a sprint table said every CONS story was
 "planned" weeks after they all shipped; `pim-shipped-audit.md` still greps the
-pre-rename slug `jamescrowley321/py-identity-model`). Treat **every status,
+pre-rename slug `jamescrowley321/identity-model`). Treat **every status,
 direction, slug, and cross-reference in the artifacts as suspect** and verify it
 against ground truth.
 
@@ -23,7 +23,7 @@ NOT equal the GitHub slug):
 
 | Local dir | GitHub slug | Notes |
 |-----------|-------------|-------|
-| `py-identity-model/` | `jamescrowley321/identity-model` | survivor of the consolidation; PyPI pkg is still `py-identity-model`. **Old slug `jamescrowley321/py-identity-model` is STALE — flag every occurrence.** |
+| `py-identity-model/` | `jamescrowley321/identity-model` | survivor of the consolidation; PyPI pkg is still `py-identity-model`. **Old slug `jamescrowley321/identity-model` is STALE — flag every occurrence.** |
 | `identity-stack/` | `jamescrowley321/identity-stack` | FastAPI + React + Terraform |
 | `terraform-provider-descope/` | `jamescrowley321/terraform-provider-descope` | fork (`gh repo set-default jamescrowley321/terraform-provider-descope` if needed) |
 | — | `jamescrowley321/identity-model-legacy` | **archived read-only**; issues/PRs frozen; anything still pointing here as "active" is stale |

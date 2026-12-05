@@ -40,7 +40,7 @@ sources; the choices that remain the owner's are listed under "Owner decisions n
   a comparison of only familiar candidates tests familiarity.
 - It is the only candidate whose tenant model (organizations inside one issuer) is first-class
   and free when self-hosted. Ory Organizations need a paid tier. Keycloak Organizations are
-  planned separately: [identity-stack#552](https://github.com/jamescrowley321/identity-stack/issues/552) (the Keycloak provider epic), plan in [identity-stack-planning#155](https://github.com/jamescrowley321/identity-stack-planning/pull/155) (the pull request
+  planned separately: [identity-stack#552](https://github.com/jamescrowley321/identity-stack/issues/552) (the Keycloak provider epic), plan in [identity-brain#155](https://github.com/jamescrowley321/identity-brain/pull/155) (the pull request
   adding `epic-keycloak-provider.md`).
 - A third issuer tests the claim in `identity-stack/backend/app/middleware/providers.py` that
   adding a provider is "configuration, not new validation code". At `afdb347` that is true of
@@ -678,7 +678,7 @@ So that the G5 comparison has Zitadel's answers from evidence.
 
 **Given** the run
 **When** it finishes
-**Then** `docs/` in identity-stack records Zitadel-specific limits found, and a pull request to identity-stack-planning records the measured G5 answers: the flow matrix, the tenancy mapping as built, container count, memory at idle, cold-start time and the steps to upgrade a pinned version
+**Then** `docs/` in identity-stack records Zitadel-specific limits found, and a pull request to identity-brain records the measured G5 answers: the flow matrix, the tenancy mapping as built, container count, memory at idle, cold-start time and the steps to upgrade a pinned version
 
 **Given** the existing suites
 **When** `make test-all` runs

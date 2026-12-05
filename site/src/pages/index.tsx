@@ -257,7 +257,7 @@ export default function Home(): ReactNode {
               </p>
               <Link
                 className={styles.actionSecondary}
-                href="https://github.com/jamescrowley321/identity-stack-planning/issues">
+                href="https://github.com/jamescrowley321/identity-brain/issues">
                 Open issues
               </Link>
             </div>
@@ -266,12 +266,12 @@ export default function Home(): ReactNode {
               <p className={styles.lede}>
                 Start at <code>AGENTS.md</code> for what is authoritative and what must not be
                 touched. Two files publish at the site root to be fetched rather than read:{' '}
-                <a href="/identity-stack-planning/llms.txt">llms.txt</a> and{' '}
-                <a href="/identity-stack-planning/workspace.yml">workspace.yml</a>.
+                <a href="/identity-brain/llms.txt">llms.txt</a> and{' '}
+                <a href="/identity-brain/workspace.yml">workspace.yml</a>.
               </p>
               <Link
                 className={styles.actionSecondary}
-                href="https://github.com/jamescrowley321/identity-stack-planning/blob/main/AGENTS.md">
+                href="https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md">
                 Read AGENTS.md
               </Link>
             </div>
