@@ -246,7 +246,7 @@ The identity-stack reference architecture splits authorization into two layers, 
 ### Why ReBAC in a dedicated engine
 
 - **Graph evaluation at scale** — "Can user X view document Y through any chain of relationships?" is a graph traversal problem. Zanzibar engines are purpose-built for this; SQL is not.
-- **Proxied, not owned** — The canonical model doesn't store relation tuples locally. Today `require_fga` calls the Descope FGA check API directly (`backend/app/dependencies/fga.py`, checked 2026-11-01). The intent is a provider-neutral port, so that swapping Descope FGA for Ory Keto or OpenFGA means changing the adapter, not the data model; that port is not built.
+- **Proxied, not owned** — The canonical model doesn't store relation tuples locally. `require_fga` goes through a provider-neutral relationship-store port: `RELATIONSHIP_STORES` in `backend/app/dependencies/identity.py` pairs Descope principals with Descope FGA and canonical principals (Ory, Keycloak, Zitadel) with OpenFGA, keyed on canonical user ids (identity-stack `832a464`, checked 2026-12-05). Adding another engine, such as Ory Keto, means adding an adapter, not changing the data model.
 - **Different lifecycle** — RBAC assignments change when an admin updates a role. FGA tuples change when a user shares a document. Different write patterns, different consistency requirements.
 
 ### What stays in the IdP
