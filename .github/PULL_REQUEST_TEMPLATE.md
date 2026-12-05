@@ -21,8 +21,8 @@ If any part of this PR was AI-assisted, check the box and fill in the harness an
 
 ## Checklist
 
-- [ ] `npm run build` succeeds (fails on any broken internal link)
+- [ ] `npm run build` in `site/` succeeds (fails on any broken internal link)
 - [ ] No status words added to a markdown file — status lives in GitHub issues
 - [ ] No invented identifier scheme; work referenced as `repo#N`
 - [ ] Anything that will age is dated
-- [ ] New documents have the four front-matter keys and a `sidebars.ts` entry
+- [ ] New documents have the four front-matter keys and a `site/sidebars.ts` entry

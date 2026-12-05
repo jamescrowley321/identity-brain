@@ -26,16 +26,9 @@ BMAD-METHOD v6.12.0 is installed at `_bmad/`, which is tracked. The `/bmad-*` sk
 This repository's own skills — `ralph-audit` and `ralph-status` — are tracked. The `bmad-*`
 ones are not.
 
-## Worktrees
+## Worktrees and child repositories
 
-Work happens on a feature branch in a dedicated git worktree, never in the primary checkout.
-Concurrent sessions switch branches underneath each other otherwise.
-
-Create worktrees under `/tmp`, not inside the repository: a worktree in a git-ignored path
-makes some lint and typecheck tooling silently skip the tree it is meant to be checking.
-
-## Reading sibling repositories
-
-You have full filesystem access to the sibling checkouts listed in `AGENTS.md`. Read them to
-ground planning work — and read `~/repos/auth/CLAUDE.md` for the build, test and lint commands
-of each. Never modify them from this context.
+The rules are tool-neutral and live in `AGENTS.md` (*Child repositories*, *Worktrees*): every
+worktree goes in `.worktrees/<repo>/<branch-slug>/`, and changes to a child are made in its
+worktree and land through its own pull request. Before working in a child, read
+its `AGENTS.md` explicitly; do not assume it was loaded.

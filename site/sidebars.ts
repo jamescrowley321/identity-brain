@@ -19,7 +19,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'How work gets done',
       collapsed: false,
-      items: ['ralph-loop-process', 'review-process', 'ralph-loop-efficiency'],
+      items: ['workspace-layout', 'ralph-loop-process', 'review-process', 'ralph-loop-efficiency'],
     },
     {
       type: 'category',

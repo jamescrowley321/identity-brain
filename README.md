@@ -12,7 +12,8 @@ started.*
 
 Planning and orchestration hub for a multi-repo identity platform. **Zero application code** —
 only the architecture decisions, domain research, and autonomous-execution prompts that drive
-development across four sibling repositories.
+development across four code repositories, which are cloned into it under `repos/` so agents
+opened here work on them directly.
 
 It is also a case study in **agentic software development**: AI agents plan the work
 (BMAD-METHOD), execute it autonomously (Ralph Orchestrator), and review it adversarially in
@@ -88,7 +89,8 @@ links; it does not restate.
 | [`_bmad-output/implementation-artifacts/`](_bmad-output/implementation-artifacts/) | Ralph loop prompts, the runner guide, and the artifact → issue map |
 | [`_archive/README.md`](_archive/README.md) | What was retired, why, and the `git show` that prints it back. The files live only in git history |
 | [`AGENTS.md`](AGENTS.md) | Instructions for AI agents working in this repo |
-| `static/` | `llms.txt` and `workspace.yml`, published at the site root |
+| [`repos/`](repos/README.md) | The code repositories, cloned here as independent children (git-ignored). See [workspace layout](docs/workspace-layout.md) |
+| `site/` | The documentation site's toolchain. `site/static/` holds `llms.txt` and `workspace.yml`, published at the site root |
 | `.claude/skills/` | This repo's own skills, `ralph-audit` and `ralph-status` |
 | `_bmad/` | Vendored BMAD-METHOD v6 install — not edited by hand |
 
@@ -115,7 +117,7 @@ only stable identifiers.
 
 ## For agents
 
-Start at **[AGENTS.md](AGENTS.md)** — what is authoritative, how work is named, which sibling
+Start at **[AGENTS.md](AGENTS.md)** — what is authoritative, how work is named, which child
 repository to ground against, and what not to touch. Claude Code reads
 [`CLAUDE.md`](CLAUDE.md), which imports it.
 
@@ -124,7 +126,7 @@ Two machine-readable files publish at the site root:
 | File | Holds |
 |---|---|
 | [`llms.txt`](https://jamescrowley321.github.io/identity-stack-planning/llms.txt) | Curated index in [llmstxt.org](https://llmstxt.org/) format — what to read, in what order, with the three governing rules stated up front |
-| [`workspace.yml`](https://jamescrowley321.github.io/identity-stack-planning/workspace.yml) | The facts that drift: local directory to GitHub repository mapping, package identities, tracks, and the do-not-touch list |
+| [`workspace.yml`](https://jamescrowley321.github.io/identity-stack-planning/workspace.yml) | The facts that drift: the child repositories cloned into `repos/<owner>/<repo>/`, package identities, tracks, and the do-not-touch list |
 
 `workspace.yml` is a mirror, not a source. The prose is authoritative; the manifest carries
 its own verification date.

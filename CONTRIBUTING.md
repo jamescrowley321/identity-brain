@@ -47,7 +47,7 @@ Documents are read by people and by agents, so write to be checked:
 ```bash
 git switch -c docs/<short-description>
 # edit
-npm run build          # builds the site; fails on any broken internal link
+cd site && npm run build   # builds the site; fails on any broken internal link
 ```
 
 - **Conventional commits**, Angular convention: `docs:`, `feat:`, `fix:`, `chore:`, `ci:`.
@@ -58,13 +58,13 @@ The site build is the only mechanical check, and it is real: `onBrokenLinks` is 
 so a link to a file that does not exist fails the build rather than shipping a dead link.
 Broken anchors only warn (`onBrokenAnchors: 'warn'`). CI runs the build only on push to `main`
 (`.github/workflows/deploy.yml`), not on pull requests, so run it locally before you open one.
-`package.json` asks for Node 26 or newer, which is what CI uses; run `npm ci` once first.
+`site/package.json` asks for Node 26 or newer, which is what CI uses; run `npm ci` in `site/` once first.
 
 ## Adding a document
 
 1. Write it in `docs/` with the four front-matter keys.
-2. Add it to `sidebars.ts` so it appears on the published site.
-3. Run `npm run build` to confirm it parses and its links resolve.
+2. Add it to `site/sidebars.ts` so it appears on the published site.
+3. Run `npm run build` in `site/` to confirm it parses and its links resolve.
 
 A document that is a dated design decision follows the form of
 [`reground-2026-09-15-design.md`](docs/reground-2026-09-15-design.md): evidence first, then the

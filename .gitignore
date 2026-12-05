@@ -25,7 +25,14 @@ _bmad/custom/config.user.toml
 # Scoped to bmad-* so this repo's own skills (ralph-audit, ralph-status) stay tracked.
 .claude/skills/bmad-*/
 
-# Docusaurus
-/build
-/.docusaurus
-/node_modules
+# Docusaurus (the site toolchain lives in site/)
+/site/build
+/site/.docusaurus
+/site/node_modules
+
+# Child repositories cloned into this hub, and every worktree (this repository's and
+# each child's). Each child is an independent git repository; only repos/README.md is
+# tracked here.
+/repos/*
+!/repos/README.md
+/.worktrees/
