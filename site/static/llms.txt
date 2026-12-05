@@ -23,6 +23,7 @@ Machine-readable repository and track facts: https://jamescrowley321.github.io/i
 
 ## How the work gets done
 
+- [Workspace layout](https://jamescrowley321.github.io/identity-stack-planning/docs/workspace-layout): The planning-hub pattern — code repositories cloned into this one as children under repos/<owner>/<repo>/, their worktrees under .worktrees/, and where every kind of information lives.
 - [Ralph loop process](https://jamescrowley321.github.io/identity-stack-planning/docs/ralph-loop-process): The phase pipeline, task-state persistence, and worktree isolation that take a story to a merged pull request.
 - [Review process](https://jamescrowley321.github.io/identity-stack-planning/docs/review-process): The five independent review lenses, what each catches, and the triage order. Every reviewer runs in a fresh context with no access to the implementation.
 - [Ralph loop efficiency](https://jamescrowley321.github.io/identity-stack-planning/docs/ralph-loop-efficiency): Token-waste audit and the prompt sizing that came out of it.

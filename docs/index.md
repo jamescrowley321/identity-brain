@@ -32,6 +32,8 @@ maps each planning artifact to the issue tracking it.
 
 ## How work gets done
 
+- **[Workspace layout](workspace-layout.md)** — the code repositories cloned into this one as
+  children, where their worktrees go, and where each kind of information lives.
 - **[Ralph loop process](ralph-loop-process.md)** — how a story becomes a merged pull request:
   phase pipeline, task-state persistence, worktree isolation.
 - **[Review process](review-process.md)** — the five review lenses, what each catches, and the

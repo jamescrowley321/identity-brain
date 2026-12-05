@@ -39,11 +39,13 @@ const config: Config = {
       'classic',
       {
         docs: {
-          path: 'docs',
+          // The documents live at the repository root, beside the planning artifacts;
+          // only the site toolchain lives in site/. See docs/workspace-layout.md.
+          path: '../docs',
           routeBasePath: 'docs',
           sidebarPath: './sidebars.ts',
-          editUrl:
-            'https://github.com/jamescrowley321/identity-stack-planning/tree/main/',
+          editUrl: ({docPath}) =>
+            `https://github.com/jamescrowley321/identity-stack-planning/tree/main/docs/${docPath}`,
           showLastUpdateTime: true,
         },
         blog: false,

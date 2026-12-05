@@ -1,16 +1,17 @@
 # Machine-readable facts about this workspace.
 #
 # This file is a MIRROR, not a source. The prose documents are authoritative; this
-# exists so an agent can get the facts that bite it — chiefly the local-directory to
-# GitHub-repository mismatch — without parsing 300 KB of markdown.
+# exists so an agent can get the facts that bite it without parsing 300 KB of markdown.
+# It mirrors the list of child repositories cloned into repos/<owner>/<repo>/, whose
+# source is the table in AGENTS.md; see docs/workspace-layout.md.
 #
 # Rendering the prose from this file was considered and rejected: it needs template
 # syntax inside the markdown, which shows raw on github.com, and half the readership
 # is on github.com.
 
 schema: identity-stack-planning/workspace
-version: 1
-verified: 2026-09-16
+version: 2
+verified: 2026-12-04
 verified_against: source tree and the GitHub API, not other planning documents
 
 project:
@@ -46,12 +47,16 @@ naming:
     - conformance vector ids defined in spec/  # REV-001
     - provider claim names        # dct, tenants
 
-# The local directory names do not all match their GitHub remotes. This is the single
-# most common way an agent gets a repository name wrong in a document.
+# Child repositories. Each is cloned to repos/<owner>/<repo>/ at the root of this
+# repository (git-ignored), so the local directory always equals the GitHub name.
+# Version 2 replaced local_path/name_matches_directory with that rule.
+workspace:
+  child_path: repos/{github}
+  child_worktrees: .worktrees/{repo}/{branch-slug}
+  hub_contains_toolchain: false   # the docs site lives in site/
+
 repositories:
   - github: jamescrowley321/identity-model
-    local_path: ~/repos/auth/py-identity-model
-    name_matches_directory: false
     role: >-
       The live polyglot OIDC/OAuth2 client monorepo and the survivor of consolidation.
       Ground all library work here.
@@ -72,8 +77,6 @@ repositories:
     conformance_providers: [keycloak, identityserver, node-oidc-provider, descope]
 
   - github: jamescrowley321/identity-stack
-    local_path: ~/repos/auth/identity-stack
-    name_matches_directory: true
     role: >-
       Proving ground. FastAPI backend, React frontend, Terraform infrastructure, canonical
       Postgres identity. Not a product.
@@ -83,24 +86,19 @@ repositories:
         note: the only dependency between any two tracks
 
   - github: jamescrowley321/terraform-provider-descope
-    local_path: ~/repos/auth/terraform-provider-descope
-    name_matches_directory: true
     role: >-
       Terraform provider for one identity provider. A fork of descope/terraform-provider-descope;
       pull requests go to the fork. Tooling for a provider, not a dependency of the library.
 
   - github: jamescrowley321/oss-admin
-    local_path: ~/repos/auth/oss-admin
-    name_matches_directory: true
     private: true
     role: One Terraform root per administered repository — GitHub settings, branch protection, CI secrets.
     administers: [identity-model, identity-stack, terraform-provider-descope]
     does_not_administer: [identity-stack-planning]
 
   - github: jamescrowley321/identity-model-legacy
-    local_path: ~/repos/auth/identity-model-legacy
-    name_matches_directory: true
     archived: true
+    clone: false
     do_not_ground_on: true
     reason: >-
       Superseded by the survivor monorepo. Its capability matrix is stale — it marks Python
@@ -137,6 +135,8 @@ do_not_touch:
     reason: Loop prompts may be mid-run; editing one changes a loop already executing against it.
   - path: _archive/
     reason: Only the index is tracked. The artifacts live in git history by design.
+  - path: repos/ and .worktrees/
+    reason: Child clones and their worktrees. Never committed here; changes go through the child's pull request.
 
 conventions:
   commits: conventional (Angular)

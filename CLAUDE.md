@@ -31,11 +31,14 @@ ones are not.
 Work happens on a feature branch in a dedicated git worktree, never in the primary checkout.
 Concurrent sessions switch branches underneath each other otherwise.
 
-Create worktrees under `/tmp`, not inside the repository: a worktree in a git-ignored path
-makes some lint and typecheck tooling silently skip the tree it is meant to be checking.
+- **This repository's own worktrees** go outside it, under `/tmp`: a worktree inside its own
+  repository's git-ignored path makes some lint and typecheck tooling skip it.
+- **A child repository's worktrees** go in `.worktrees/<repo>/<branch-slug>/` at this
+  repository's root — git-ignored, and they survive a reboot. See
+  [Workspace layout](docs/workspace-layout.md).
 
-## Reading sibling repositories
+## Reading child repositories
 
-You have full filesystem access to the sibling checkouts listed in `AGENTS.md`. Read them to
-ground planning work — and read `~/repos/auth/CLAUDE.md` for the build, test and lint commands
-of each. Never modify them from this context.
+You have full filesystem access to the child clones under `repos/` listed in `AGENTS.md`.
+Read them to ground planning work, and read each one's own `CLAUDE.md`/`AGENTS.md` for its
+build, test and lint commands. Never modify them from this context.

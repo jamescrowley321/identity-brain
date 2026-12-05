@@ -88,7 +88,8 @@ links; it does not restate.
 | [`_bmad-output/implementation-artifacts/`](_bmad-output/implementation-artifacts/) | Ralph loop prompts, the runner guide, and the artifact → issue map |
 | [`_archive/README.md`](_archive/README.md) | What was retired, why, and the `git show` that prints it back. The files live only in git history |
 | [`AGENTS.md`](AGENTS.md) | Instructions for AI agents working in this repo |
-| `static/` | `llms.txt` and `workspace.yml`, published at the site root |
+| [`repos/`](repos/README.md) | The code repositories, cloned here as independent children (git-ignored). See [workspace layout](docs/workspace-layout.md) |
+| `site/` | The documentation site's toolchain. `site/static/` holds `llms.txt` and `workspace.yml`, published at the site root |
 | `.claude/skills/` | This repo's own skills, `ralph-audit` and `ralph-status` |
 | `_bmad/` | Vendored BMAD-METHOD v6 install — not edited by hand |
 

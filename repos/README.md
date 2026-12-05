@@ -1,0 +1,15 @@
+# repos/
+
+Child repositories, cloned here as `repos/<owner>/<repo>/`. Each is an independent git
+repository with its own history, branches and pull requests. This hub ignores everything in
+this folder except this file.
+
+```bash
+for r in identity-model identity-stack terraform-provider-descope oss-admin; do
+  git clone "git@github.com:jamescrowley321/$r.git" "repos/jamescrowley321/$r"
+done
+```
+
+Which repositories belong here, and why, is the table under *Where to ground* in
+[`AGENTS.md`](../AGENTS.md). The layout and its rules are in
+[Workspace layout](../docs/workspace-layout.md).
