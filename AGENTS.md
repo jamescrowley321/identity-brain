@@ -95,7 +95,8 @@ rules are in [Workspace layout](docs/workspace-layout.md).
 This table is the registry of child repositories; [`workspace.yml`](site/static/workspace.yml)
 mirrors it. A repository checked out somewhere else is equally valid to read; confirm it with
 `git remote -v` before writing its name into a document, because older local directory names
-do not all match their remotes.
+do not all match their remotes — under `~/repos/auth/`, `identity-model` has been checked out
+as `py-identity-model/`.
 
 **Never modify a child repository from this context.** Planning artifacts live here. Code
 changes happen in a separate session started in a worktree of the child, under

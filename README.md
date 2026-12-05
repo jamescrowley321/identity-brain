@@ -125,7 +125,7 @@ Two machine-readable files publish at the site root:
 | File | Holds |
 |---|---|
 | [`llms.txt`](https://jamescrowley321.github.io/identity-stack-planning/llms.txt) | Curated index in [llmstxt.org](https://llmstxt.org/) format — what to read, in what order, with the three governing rules stated up front |
-| [`workspace.yml`](https://jamescrowley321.github.io/identity-stack-planning/workspace.yml) | The facts that drift: local directory to GitHub repository mapping, package identities, tracks, and the do-not-touch list |
+| [`workspace.yml`](https://jamescrowley321.github.io/identity-stack-planning/workspace.yml) | The facts that drift: the child repositories cloned into `repos/<owner>/<repo>/`, package identities, tracks, and the do-not-touch list |
 
 `workspace.yml` is a mirror, not a source. The prose is authoritative; the manifest carries
 its own verification date.
