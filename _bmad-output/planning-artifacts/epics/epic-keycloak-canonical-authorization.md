@@ -266,5 +266,5 @@ skipped Keycloak case. Closes identity-stack#638.
 - The same two-way sync for Zitadel and Ory. They have the same gap (push only, no pull, no
   reconciliation); S5's provider-neutral pass is where they plug in, as follow-ups.
 - The library's Keycloak claim helpers (identity-model#1051, under
-  [identity-stack-planning#147](https://github.com/jamescrowley321/identity-stack-planning/issues/147)):
+  [identity-brain#147](https://github.com/jamescrowley321/identity-brain/issues/147)):
   identity-stack no longer consumes them; whether the library keeps them is decided there.

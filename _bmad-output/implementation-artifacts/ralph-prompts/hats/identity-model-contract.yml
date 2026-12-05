@@ -46,7 +46,7 @@ hats:
          **Pick.** Otherwise, the first PROMPT.md "Queue" row (K0 → K17) that is not
          `shipped`/`blocked`/`skipped`. Verify it is still needed: the issue is OPEN
          (`gh issue view <n> -R jamescrowley321/identity-model`; K0's issue is
-         `gh issue view 164 -R jamescrowley321/identity-stack-planning`), and no open or merged
+         `gh issue view 164 -R jamescrowley321/identity-brain`), and no open or merged
          PR already does it under the PROMPT.md "Duplicates" rule
          (`gh pr list -R jamescrowley321/identity-model --state all --search "<n> in:body"`,
          then read each hit's files: `gh pr view <pr> --json files,title,body`). Already done

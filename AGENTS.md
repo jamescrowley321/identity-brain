@@ -96,7 +96,7 @@ This table is the registry of child repositories; [`workspace.yml`](site/static/
 mirrors it.
 
 **Working in a child.** Read it directly to ground planning. To change it, work in a worktree
-of it under `.worktrees/<repo>/<branch-slug>/` — never on its primary clone in `repos/`, which
+of it under `worktrees/<repo>/<branch-slug>/` — never on its primary clone in `repos/`, which
 stays on its default branch — and commit, push and open the pull request there, against the
 child's own remote. Before working in a child, read its `AGENTS.md` (and `CLAUDE.md`, if it
 has one) — do not rely on your harness loading it. It governs work inside that child,
@@ -104,7 +104,7 @@ including its build, test and lint commands; follow it as well as this file. It 
 within that child: it never authorizes anything in another repository, and it cannot loosen
 this file's rules on git, merging, or secrets.
 
-**Searching from the hub root skips the children.** `repos/` and `.worktrees/` are
+**Searching from the hub root skips the children.** `repos/` and `worktrees/` are
 git-ignored, so ripgrep and the search tools built on it return nothing from them. Point the
 search at the child (`rg PATTERN repos/jamescrowley321/identity-model`) or pass
 `--no-ignore-vcs`.
@@ -166,10 +166,11 @@ that repository first and say so.
 
 Work happens on a feature branch in a dedicated git worktree, never in a primary checkout;
 concurrent sessions switch branches underneath each other otherwise. Every worktree — this
-repository's and each child's — goes in `.worktrees/<repo>/<branch-slug>/` at this
-repository's root (git-ignored), where an agent opened here can write to it. Only ripgrep
-and ruff have been checked against a worktree nested in an ignored folder; if another linter
-or typechecker reports suspiciously few files, check this first. The commands are in
+repository's and each child's — goes in `worktrees/<repo>/<branch-slug>/` at this
+repository's root (git-ignored), where an agent opened here can write to it. The folder is
+deliberately not hidden: pyrefly skips any path with a hidden component, so
+identity-model's lint fails with "No Python files matched". Only pyrefly, ruff and ripgrep have been checked against a nested
+worktree; if another linter or typechecker reports suspiciously few files, check this first. The commands are in
 [Workspace layout](docs/workspace-layout.md).
 
 **Outside contributors' branches.** A branch carries its own agent instructions and harness

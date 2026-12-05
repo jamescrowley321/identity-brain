@@ -5,12 +5,12 @@ you need next time goes in files: `.ralph/stack-ledger.md` and `.ralph/specs/<is
 ## Goal
 
 Go and Rust (and Python, where Python is weaker than the spec) match the **Python 5.0 public
-contract** recorded in `spec/contract/` (identity-stack-planning#164). One capability per story,
+contract** recorded in `spec/contract/` (identity-brain#164). One capability per story,
 all three languages together, so that at the end every manifest entry this queue touches reads
 `matches` in every language, and a mechanical gate (contract vectors + per-language drift tests)
 fails on any new divergence.
 
-## The contract (identity-stack-planning#164; overrides anything below)
+## The contract (identity-brain#164; overrides anything below)
 
 - **Python 5.0 sets the interface shape:** entry points, required inputs, defaults, what a
   missing or empty input means, error kinds. Go and Rust express it in their own idiom
@@ -73,7 +73,7 @@ vectors.
 
 | # | Issue | Langs | Story | Notes |
 |---|---|---|---|---|
-| K0 | identity-stack-planning#164 (step 2) | py, go, rust | Contract gate: a configuration-error vector category in `spec/vectors/` (a call missing or emptying a MUST input → typed configuration error before any request) and a drift test per language that loads `spec/contract/*.json` and checks it against the public API: every listed entry point exists, every `required: always` input is required (omitting or emptying it → typed configuration error). Entries marked `diverges`/`missing` become strict known-gaps linked to their issues; `matches` must pass. | First merges `origin/docs/164-v5-contract-manifest` into its branch with a merge commit (skip if the root already has `spec/contract/`). May also edit `Makefile` and `.github/workflows/ci.yml`, only to run the drift tests and contract vectors inside the **existing** unit-test targets/jobs. Not `capabilities.md` generation (later). Commits: `test(spec)` for vectors and manifest, `test(py)`/`test(go)`/`test(rust)` for drift tests, `ci:` for wiring. `Part of #164` is a planning-repo issue: write `Part of jamescrowley321/identity-stack-planning#164`. |
+| K0 | identity-brain#164 (step 2) | py, go, rust | Contract gate: a configuration-error vector category in `spec/vectors/` (a call missing or emptying a MUST input → typed configuration error before any request) and a drift test per language that loads `spec/contract/*.json` and checks it against the public API: every listed entry point exists, every `required: always` input is required (omitting or emptying it → typed configuration error). Entries marked `diverges`/`missing` become strict known-gaps linked to their issues; `matches` must pass. | First merges `origin/docs/164-v5-contract-manifest` into its branch with a merge commit (skip if the root already has `spec/contract/`). May also edit `Makefile` and `.github/workflows/ci.yml`, only to run the drift tests and contract vectors inside the **existing** unit-test targets/jobs. Not `capabilities.md` generation (later). Commits: `test(spec)` for vectors and manifest, `test(py)`/`test(go)`/`test(rust)` for drift tests, `ci:` for wiring. `Part of #164` is a planning-repo issue: write `Part of jamescrowley321/identity-brain#164`. |
 | K1 | #1218 | go, rust | ID Token validation requires the OP issuer (OIDC Core §3.1.3.7 step 2); typed configuration error before any JWKS fetch | `fix(go)!`, `fix(rust)!`. Was cert-go/cert-rust C1. |
 | K2 | #1137 | go, rust | UserInfo requires `expected_sub` (§5.3.2), typed `sub` errors, unverified-JWT handling per the issue | `feat(go)!`, `feat(rust)!`. Was C2. |
 | K3 | #1230 | py | UserInfo refuses an empty access token or `expected_sub` before the request | `fix(py)!`. |

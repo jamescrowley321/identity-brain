@@ -54,13 +54,13 @@ naming:
 # Version 2 replaced local_path/name_matches_directory with that rule.
 workspace:
   child_path: repos/{github}
-  worktrees: .worktrees/{name}/{branch-slug}   # {name} = the part of github after the slash; the hub's own and every child's; git-ignored
+  worktrees: worktrees/{name}/{branch-slug}   # {name} = the part of github after the slash; the hub's own and every child's; git-ignored
   agents_open_in: hub   # agents work on the children from the hub; each child's AGENTS.md governs its files
   hub_contains_toolchain: false   # the docs site lives in site/
   legacy_note: >-
-    Loop tooling (ralph-prompts/run.sh, the runner guide, the ralph-status and ralph-audit
-    skills) still looks for checkouts under ~/repos/auth/ and has not moved to this layout.
-    There, this repository's checkout is still named identity-stack-planning, its name
+    ralph-prompts/run.sh and the ralph-status skill use the hub's child clones first and fall
+    back to ~/repos/auth/; the runner guide and the ralph-audit skill still assume
+    ~/repos/auth/. There, this repository's checkout is still named identity-stack-planning, its name
     before 2026-12-04; check git remote -v.
 
 repositories:

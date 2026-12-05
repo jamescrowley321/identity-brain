@@ -16,7 +16,17 @@ iterate GitHub names.
 
 ## Step 1: Enumerate every worktree across all repos
 
-Ralph loops almost always run in an isolated worktree under `/tmp/`, and the
+Find every checkout first: the hub's child clones, the hub itself, and the legacy
+checkouts under `~/repos/auth/` (both layouts can be in use at once):
+
+```bash
+HUB="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+CHECKOUTS="$(ls -d "$HUB" "$HUB"/repos/*/*/ ~/repos/auth/identity-stack ~/repos/auth/identity-model \
+  ~/repos/auth/terraform-provider-descope ~/repos/auth/identity-stack-planning 2>/dev/null)"
+```
+
+Ralph loops almost always run in an isolated worktree — under the hub's `worktrees/`, or
+under `/tmp/` for loops launched before the hub layout — and the
 loop's `task-state*.md` lives in **that worktree's** `.claude/` — NOT in the
 primary checkout. So discovery must be worktree-driven: searching only the
 primary checkouts' `.claude/` misses every `/tmp` loop and reports a false
@@ -25,8 +35,8 @@ primary checkouts' `.claude/` misses every `/tmp` loop and reports a false
 List all worktrees (primary checkout + `/tmp/` isolation worktrees) for every repo:
 
 ```bash
-for repo in identity-stack identity-model terraform-provider-descope identity-stack-planning; do
-  git -C ~/repos/auth/$repo worktree list --porcelain 2>/dev/null | awk '/^worktree /{print $2}'
+for d in $CHECKOUTS; do
+  git -C "$d" worktree list --porcelain 2>/dev/null | awk '/^worktree /{print $2}'
 done | sort -u
 ```
 
@@ -36,8 +46,8 @@ For each worktree path from Step 1, search its `.claude/` for task-state files.
 This is the step that catches loops running in `/tmp`:
 
 ```bash
-for repo in identity-stack identity-model terraform-provider-descope identity-stack-planning; do
-  git -C ~/repos/auth/$repo worktree list --porcelain 2>/dev/null | awk '/^worktree /{print $2}'
+for d in $CHECKOUTS; do
+  git -C "$d" worktree list --porcelain 2>/dev/null | awk '/^worktree /{print $2}'
 done | sort -u | while read -r wt; do
   find "$wt/.claude" -maxdepth 2 -name 'task-state*.md' 2>/dev/null
 done
@@ -65,7 +75,7 @@ tracks the current task while the code lives in `/tmp/pim-T252`). Flag:
 For each repo, check for open PRs:
 
 ```bash
-for repo in identity-stack identity-model terraform-provider-descope identity-stack-planning; do
+for repo in identity-stack identity-model terraform-provider-descope identity-brain; do
   echo "== $repo =="
   gh pr list --repo jamescrowley321/$repo --state open \
     --json number,title,headRefName,isDraft,mergeStateStatus,statusCheckRollup --limit 20 2>/dev/null
