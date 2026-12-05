@@ -114,6 +114,7 @@ ledger's parent/tip columns from `gh pr view` and git. The contract loop's K sto
 | C2 | #1137 | Rust slice: UserInfo requires the expected `sub` | **Owned by identity-model-contract (K2)** — Stacker marks `skipped` with that note. |
 | C3 | #1004 | Rust slice: constant-time `state` check helper | **Owned by identity-model-contract (K7)** — Stacker marks `skipped` with that note. |
 | C4 | #1145 | Rebase the harness (#1206) onto the contract loop's shipped K1/K2/K7 branches, switch it to the library's required issuer, `expected_sub` and state check, delete the harness-side state compare, hosted run at the new head, and rewrite the #1206 body so hosted evidence comes first | **Gated** on contract K1/K2/K7 (see below). Evidence story. |
+| R5 | #998 | Rust only: refetch JWKS once on signature failure (+ rotated-key vector) | **Conditional:** only if a rotation module fails in R1/R4. Else `skipped` with the run link. |
 
 **C4 gate (Stacker, when C4 comes up):** the contract loop's K1, K2 and K7 PRs exist, open or
 merged —
@@ -123,7 +124,6 @@ Mentions in the harness or manifest PRs (#1206, #1207, #1224) don't count. Unmet
 row pending (never `blocked`: the gate re-opens) and publish `LOOP_COMPLETE` with
 "gated: contract K1/K2/K7 not shipped". Met → `git rebase --onto` the newest of the three K
 branches, `gh pr edit 1206 --base <it>` before `--force-with-lease`.
-| R5 | #998 | Rust only: refetch JWKS once on signature failure (+ rotated-key vector) | **Conditional:** only if a rotation module fails in R1/R4. Else `skipped` with the run link. |
 
 **Phase 2 rows (same queue; details in "Phase 2" below).** The loop is not done until these are
 `shipped`, `skipped` or `blocked`. If the phase-2 gate is unmet when a phase-2 row comes up, leave the row
