@@ -1,0 +1,434 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
+"""Snapshot workspace state for the resume-brain skill.
+
+Non-destructive: the only write is `git fetch` (remote-tracking refs), skipped with --no-fetch.
+
+Sections: processes, handoff files, primary checkouts, worktrees (joined to PRs),
+default-branch CI, merged local branches, stray directories, open PRs, stacks, and
+merged/closed PRs whose remote branch still exists.
+
+Usage: uv run gather_state.py [--no-fetch]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from datetime import date, timedelta
+from pathlib import Path
+
+OWNER = "jamescrowley321"
+REPOS = ["identity-model", "identity-stack", "identity-brain", "terraform-provider-descope", "oss-admin"]
+HARNESSES = {"claude", "pi", "ralph", "ralph-orchestrator"}
+RESIDUE = (".blind-peer-review/", ".ralph/", "node_modules/", ".pytest_cache/")
+ENV = {
+    **os.environ,
+    "GIT_TERMINAL_PROMPT": "0",
+    "GIT_SSH_COMMAND": "ssh -o BatchMode=yes -o ConnectTimeout=10",
+}
+
+
+def run(*args: str, cwd: str | Path | None = None, timeout: float = 120) -> subprocess.CompletedProcess[str]:
+    try:
+        return subprocess.run(args, cwd=cwd, env=ENV, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(args, 124, "", f"timeout after {timeout}s")
+    except FileNotFoundError as e:
+        return subprocess.CompletedProcess(args, 127, "", str(e))
+
+
+def git(path: str | Path, *args: str, timeout: float = 60) -> subprocess.CompletedProcess[str]:
+    return run("git", "-C", str(path), *args, timeout=timeout)
+
+
+def out(path: str | Path, *args: str) -> str:
+    return git(path, *args).stdout.strip()
+
+
+def ok(path: str | Path, *args: str) -> bool:
+    return git(path, *args).returncode == 0
+
+
+def age_days(p: Path) -> int:
+    return int((time.time() - p.stat().st_mtime) // 86400)
+
+
+def hr(title: str) -> None:
+    print(f"\n##### {title}")
+
+
+def none_if_empty(lines: list[str]) -> None:
+    print("\n".join(lines) if lines else "none")
+
+
+# ---------------------------------------------------------------- locations
+
+
+def find_hub() -> Path:
+    if env := os.environ.get("HUB"):
+        return Path(env)
+    # The primary checkout that holds this script, even when it runs from a hub worktree.
+    common = out(Path(__file__).parent, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    hub = Path(common).parent if common else Path()
+    return hub if (hub / ".git").exists() else Path.home() / "repos/identity-brain"
+
+
+HUB = find_hub()
+# Legacy workspace, from before the hub layout. Scanned while its checkouts and worktrees drain.
+WS = Path(os.environ.get("WS", Path.home() / "repos/auth"))
+
+
+@dataclass
+class Checkout:
+    repo: str
+    path: Path
+    label: str  # hub | hub-child | legacy
+
+
+def checkouts() -> list[Checkout]:
+    found = []
+    for r in REPOS:
+        if r == "identity-brain":
+            if (HUB / ".git").exists():
+                found.append(Checkout(r, HUB, "hub"))
+            continue
+        if (HUB / "repos" / OWNER / r / ".git").exists():
+            found.append(Checkout(r, HUB / "repos" / OWNER / r, "hub-child"))
+        if (WS / r / ".git").exists():
+            found.append(Checkout(r, WS / r, "legacy"))
+    return found
+
+
+# ---------------------------------------------------------------- GitHub + remote index
+
+
+@dataclass
+class PR:
+    branch: str
+    state: str
+    number: int
+    oid: str
+    updated: str
+    merge_commit: str
+
+
+def gh_json(*args: str) -> tuple[list | None, str]:
+    r = run("gh", *args, timeout=120)
+    if r.returncode != 0:
+        return None, (r.stderr or r.stdout).strip()[:120]
+    return json.loads(r.stdout or "[]"), ""
+
+
+def index_repo(repo: str, paths: list[Path], fetch: bool) -> tuple[list[PR], set[str]]:
+    data, _ = gh_json("pr", "list", "-R", f"{OWNER}/{repo}", "--state", "all", "--limit", "300",
+                      "--json", "number,state,headRefName,headRefOid,updatedAt,mergeCommit")
+    prs = [PR(p["headRefName"], p["state"], p["number"], p["headRefOid"], p["updatedAt"][:10],
+              (p.get("mergeCommit") or {}).get("oid", "")) for p in data or []]
+    heads: set[str] = set()
+    for p in paths:
+        if fetch:
+            git(p, "fetch", "-q", "--prune", "origin", timeout=60)
+        if not heads:
+            r = git(p, "ls-remote", "--heads", "origin", timeout=20)
+            heads = {line.split("refs/heads/", 1)[1] for line in r.stdout.splitlines() if "refs/heads/" in line}
+    return prs, heads
+
+
+def pr_for(prs: list[PR], branch: str) -> PR | None:
+    """The branch's PR: OPEN if one exists, otherwise the most recently updated."""
+    mine = [p for p in prs if p.branch == branch]
+    return max(mine, key=lambda p: (p.state == "OPEN", p.updated)) if mine else None
+
+
+# ---------------------------------------------------------------- sections
+
+
+def processes() -> None:
+    hr("PROCESSES (other sessions / loops may own work)")
+    chain, pid = set(), os.getpid()
+    while pid > 1:
+        chain.add(pid)
+        try:
+            pid = int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            break
+    for line in run("ps", "-eo", "pid=,etime=,args=").stdout.splitlines():
+        parts = line.split(None, 2)
+        if len(parts) < 3 or os.path.basename(parts[2].split()[0]) not in HARNESSES:
+            continue
+        pid_s, et, cmd = parts
+        try:
+            cwd = os.readlink(f"/proc/{pid_s}/cwd")
+        except OSError:
+            cwd = "?"
+        tag = "  <-- THIS SESSION" if int(pid_s) in chain else ""
+        print(f"{pid_s:<7} {et:<11} {cwd:<60} {cmd[:60]}{tag}")
+
+
+def handoff_files() -> None:
+    hr("HANDOFF FILES (newest first)")
+    files: list[Path] = [*WS.glob("resolution/*.md"), *WS.glob("PR-REVIEW-QUEUE.md")]
+    tmp = Path(f"/tmp/claude-{os.getuid()}")
+    for root in (HUB, WS):
+        enc = "".join(c if c.isalnum() else "-" for c in str(root))
+        for pat in ("continuation*.md", "handoff*.md", "HANDOFF*.md"):
+            files += tmp.glob(f"{enc}*/*/scratchpad/{pat}")
+    files = sorted({f for f in files if f.is_file()}, key=lambda f: f.stat().st_mtime, reverse=True)[:8]
+    none_if_empty([f"{time.strftime('%Y-%m-%d %H:%M', time.localtime(f.stat().st_mtime))}  {f}" for f in files])
+
+
+def primary_checkouts(cos: list[Checkout]) -> None:
+    hr("PRIMARY CHECKOUTS")
+    for c in cos:
+        status = out(c.path, "status", "--short", "--branch").splitlines()
+        print(f"{c.repo:<28} {c.label:<10} {status[0] if status else '?'}")
+        for d in status[1:6]:
+            print(f"    dirty: {d}")
+
+
+def worktree_list(path: Path) -> list[tuple[str, str]]:
+    """(path, branch) for every worktree of the checkout, primary first."""
+    rows, wt, br = [], None, ""
+    for line in out(path, "worktree", "list", "--porcelain").splitlines() + [""]:
+        if line.startswith("worktree "):
+            wt = line[9:]
+        elif line.startswith("branch "):
+            br = line[7:].removeprefix("refs/heads/")
+        elif line == "detached":
+            br = "(detached)"
+        elif not line and wt:
+            rows.append((wt, br))
+            wt, br = None, ""
+    return rows
+
+
+def head_flag(wt: str, pr: PR) -> str:
+    head = out(wt, "rev-parse", "HEAD")
+    if head == pr.oid:
+        return "pr-head"
+    if ok(wt, "merge-base", "--is-ancestor", pr.oid, head):
+        return f"ahead-of-pr({out(wt, 'rev-list', '--count', f'{pr.oid}..{head}')})"
+    if ok(wt, "merge-base", "--is-ancestor", head, pr.oid):
+        return "behind-pr"
+    if ok(wt, "cat-file", "-e", pr.oid) and ok(wt, "diff", "--quiet", pr.oid, head):
+        return "same-tree-as-pr"  # rewritten (rebase-merge/rebase) but identical content
+    cherry = git(wt, "cherry", "origin/main", "HEAD")
+    if cherry.returncode == 0 and not any(l.startswith("+") for l in cherry.stdout.splitlines()):
+        return "patches-in-main"  # every local commit already landed on main by patch-id
+    mc = pr.merge_commit
+    if pr.state == "MERGED" and mc and ok(wt, "cat-file", "-e", mc):
+        base = out(wt, "merge-base", mc, "HEAD")
+        touched = out(wt, "diff", "--name-only", base, "HEAD").splitlines() if base else []
+        if touched and ok(wt, "diff", "--quiet", mc, "HEAD", "--", *touched):
+            return "squashed-in-main"  # every file this branch touched matches the PR's merge commit
+    return "diverged"
+
+
+def worktree_row(c: Checkout, wt: str, br: str, prs: list[PR], heads: set[str]) -> str:
+    flags = []
+    pr = pr_for(prs, br)
+    if pr:
+        flags.append(f"PR={pr.state}#{pr.number}")
+    if not Path(wt).is_dir():
+        flags.append("MISSING(prunable)")
+    else:
+        mod = len(out(wt, "status", "--porcelain", "--untracked-files=no").splitlines())
+        unt = [l for l in out(wt, "status", "--porcelain").splitlines()
+               if l.startswith("??") and not any(r in l for r in RESIDUE)]
+        if mod:
+            flags.append(f"MODIFIED({mod})")
+        if unt:
+            flags.append(f"UNTRACKED({len(unt)})")
+        if pr:
+            flags.append(f"HEAD={head_flag(wt, pr)}")
+        if br != "(detached)":
+            if br not in heads:
+                flags.append("REMOTE-GONE" if pr else "NEVER-PUSHED")
+            if not ok(wt, "rev-parse", "-q", "--verify", "@{u}"):
+                flags.append("NO-UPSTREAM")
+        flags.append(f"age={age_days(Path(wt))}d")
+    return f"{c.repo[:16]:<16} {wt:<62} {br:<42} {' '.join(flags)}"
+
+
+def worktrees(cos: list[Checkout], index: dict) -> None:
+    hr("WORKTREES (non-primary) — PR=state#n of the branch's PR; HEAD=pr-head|ahead-of-pr|diverged")
+    print(f"{'REPO':<16} {'PATH':<62} {'BRANCH':<42} FLAGS")
+    jobs = [(c, wt, br) for c in cos for wt, br in worktree_list(c.path)[1:]]
+    with ThreadPoolExecutor(8) as ex:
+        rows = ex.map(lambda j: worktree_row(*j, *index[j[0].repo]), jobs)
+    none_if_empty(list(rows))
+
+
+def default_branch_ci() -> None:
+    hr("DEFAULT-BRANCH CI (latest run per workflow on main; red here turns every PR red)")
+    for r in REPOS:
+        data, err = gh_json("run", "list", "-R", f"{OWNER}/{r}", "--branch", "main", "--limit", "100",
+                            "--json", "workflowName,conclusion,status,createdAt,databaseId,event")
+        if data is None:
+            print(f"{r}  ERROR: gh run list failed: {err}")
+            continue
+        latest: dict[str, dict] = {}
+        for run_ in data:
+            if run_["event"] in ("push", "schedule", "workflow_dispatch"):
+                w = run_["workflowName"]
+                if w not in latest or run_["createdAt"] > latest[w]["createdAt"]:
+                    latest[w] = run_
+        red = [x for x in latest.values() if x["conclusion"] in ("failure", "timed_out")]
+        for x in red:
+            print(f"{r}\t{x['workflowName']}\t{x['conclusion']}\t{x['createdAt'][:10]}\trun {x['databaseId']}")
+        if not red:
+            print(f"{r}  all green ({len(latest)} workflows on push/schedule)")
+
+
+def merged_local_branches(cos: list[Checkout], index: dict) -> None:
+    hr("LOCAL BRANCHES NOT IN A WORKTREE whose PR merged/closed (delete candidates; -D needed after rebase-merge)")
+    rows: dict[str, list[str]] = {}
+    for c in cos:
+        in_wt = {br for _, br in worktree_list(c.path)}
+        prs = index[c.repo][0]
+        for b in out(c.path, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines():
+            if b in ("main", "master") or b in in_wt:
+                continue
+            pr = pr_for(prs, b)
+            if pr and pr.state != "OPEN":
+                rows.setdefault(c.repo, []).append(f"{c.repo}\t{pr.state}\t#{pr.number}\t{b}\t{c.path}")
+    lines = []
+    for repo in sorted(rows):
+        rs = sorted(rows[repo])
+        lines += rs[:15] + ([f"{repo}\t... ({len(rs) - 15} more not shown)"] if len(rs) > 15 else [])
+    none_if_empty(lines)
+
+
+def stray_directories(cos: list[Checkout]) -> None:
+    hr("STRAY DIRECTORIES under the hub (not a registered worktree, not a known child)")
+    registered = {wt for c in cos for wt, _ in worktree_list(c.path)}
+    lines = []
+    for x in sorted(HUB.glob("worktrees/*/*/")):
+        if x.is_dir() and str(x) not in registered:
+            kind = "git, not in any worktree list" if (x / ".git").exists() else "not git"
+            lines.append(f"{str(x):<70} {kind}  age={age_days(x)}d")
+    for x in sorted(HUB.glob("repos/*/*/")):
+        if x.is_dir() and x.name not in REPOS:
+            lines.append(f"{str(x):<70} unknown child (not in the AGENTS.md registry)")
+    none_if_empty(lines)
+
+    hr(f"LEGACY WORKSPACE {WS} (not one of the five repos)")
+    if not WS.is_dir():
+        print("absent")
+        return
+    for x in sorted(WS.iterdir()):
+        if not x.is_dir() or x.name in REPOS or x.name in ("resolution", "worktrees") or x.name.endswith("-worktrees"):
+            continue
+        if (x / ".git").exists():
+            branches = len(out(x, "for-each-ref", "refs/heads").splitlines())
+            dirty = len(out(x, "status", "--porcelain").splitlines())
+            print(f"{x.name:<32} git  branch={out(x, 'branch', '--show-current')}  local-branches={branches}"
+                  f"  dirty={dirty}  age={age_days(x)}d")
+        else:
+            print(f"{x.name:<32} (not git) age={age_days(x)}d")
+    for f in WS.glob("*-worktrees/*.pid"):
+        try:
+            os.kill(int(f.read_text().strip()), 0)
+        except (OSError, ValueError):
+            print(f"stale pid file: {f}")
+
+
+def open_prs() -> dict[str, list[dict]]:
+    hr("OPEN PRs")
+    found: dict[str, list[dict]] = {}
+    for r in REPOS:
+        print(f"== {OWNER}/{r}")
+        data, err = gh_json("pr", "list", "-R", f"{OWNER}/{r}", "--state", "open", "--limit", "100", "--json",
+                            "number,title,headRefName,baseRefName,isDraft,mergeStateStatus,author,updatedAt,statusCheckRollup")
+        if data is None:
+            print(f"ERROR: gh pr list failed: {err}")
+            continue
+        found[r] = data
+        for p in data[:50]:
+            fail = sorted({c.get("name") or c.get("context", "") for c in p.get("statusCheckRollup") or []
+                           if c.get("conclusion") in ("FAILURE", "TIMED_OUT")})
+            print(f"#{p['number']}\t{p['mergeStateStatus']}\t{'DRAFT' if p['isDraft'] else ''}\t"
+                  f"{p['headRefName']} -> {p['baseRefName']}\t{p['author']['login']}\tfail={','.join(fail)}\t"
+                  f"{p['updatedAt'][:10]}\t{p['title'][:70]}")
+    return found
+
+
+def stacks(prs: list[dict]) -> list[str]:
+    """Runs of open PRs each based on the previous one's branch, split where the tree forks.
+
+    A run starts at a PR whose base is no open PR's branch, or whose parent has more than one
+    child. Only runs of 2+ PRs, or forks, are returned.
+    """
+    by_head = {p["headRefName"]: p for p in prs}
+    kids: dict[str, list[dict]] = {}
+    for p in prs:
+        kids.setdefault(p["baseRefName"], []).append(p)
+    found = []
+    for p in prs:
+        parent = by_head.get(p["baseRefName"])
+        if parent and len(kids.get(parent["headRefName"], [])) == 1:
+            continue  # mid-run
+        chain = [p]
+        while len(kids.get(chain[-1]["headRefName"], [])) == 1:
+            chain.append(kids[chain[-1]["headRefName"]][0])
+        fork = len(kids.get(chain[-1]["headRefName"], []))
+        if len(chain) > 1 or fork > 1:
+            tail = f"  (forks into {fork})" if fork > 1 else ""
+            line = f"{len(chain)} PR(s) on {p['baseRefName']}: " + " <- ".join(f"#{x['number']}" for x in chain)
+            found.append((-len(chain), line + tail))
+    return [line for _, line in sorted(found)]
+
+
+def stack_section(open_by_repo: dict[str, list[dict]]) -> None:
+    hr("STACKS (open PRs chained by base branch; report each chain as one item)")
+    none_if_empty([f"{r}  {line}" for r, prs in open_by_repo.items() for line in stacks(prs)])
+
+
+def stale_remote_branches(index: dict) -> None:
+    hr("MERGED/CLOSED PRs (7d) whose remote branch still exists — delete candidates")
+    since = (date.today() - timedelta(days=7)).isoformat()
+    lines = []
+    for r in REPOS:
+        prs, heads = index.get(r, ([], set()))
+        open_branches = {p.branch for p in prs if p.state == "OPEN"}
+        for p in prs:
+            if p.state in ("MERGED", "CLOSED") and p.updated >= since and p.branch in heads \
+                    and p.branch not in open_branches:
+                lines.append(f"{r}#{p.number}\t{p.state}\t{p.branch}")
+    none_if_empty(lines)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--no-fetch", action="store_true", help="skip git fetch (fully read-only)")
+    a = ap.parse_args()
+
+    cos = checkouts()
+    print(f"hub: {HUB}   legacy: {WS}{'' if WS.is_dir() else ' (absent)'}")
+    with ThreadPoolExecutor(len(REPOS)) as ex:
+        futures = {r: ex.submit(index_repo, r, [c.path for c in cos if c.repo == r], not a.no_fetch)
+                   for r in REPOS}
+        index = {r: f.result() for r, f in futures.items()}
+
+    processes()
+    handoff_files()
+    primary_checkouts(cos)
+    worktrees(cos, index)
+    default_branch_ci()
+    merged_local_branches(cos, index)
+    stray_directories(cos)
+    stack_section(open_prs())
+    stale_remote_branches(index)
+
+
+if __name__ == "__main__":
+    main()
