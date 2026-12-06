@@ -3,10 +3,12 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Summarise recent Claude Code AND pi sessions for the identity-brain hub.
+"""Summarise recent Claude Code, Codex and pi sessions for the identity-brain hub.
 
 Sources:
   ~/.claude/projects/<dir matching the hub, its worktrees, legacy repos-auth or /tmp loop worktrees>/*.jsonl
+  ~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl, kept when the session's cwd is under one of those
+    paths; titles come from ~/.codex/session_index.jsonl
   ~/.pi/agent/sessions/<dir matching the same>/*.jsonl
 
 Per session: harness, title, cwd, last activity, last user prompt, PRs mentioned,
@@ -25,11 +27,17 @@ from pathlib import Path
 HOME = Path.home()
 CLAUDE = HOME / ".claude" / "projects"
 PI = HOME / ".pi" / "agent" / "sessions"
+CODEX = HOME / ".codex" / "sessions"
+CODEX_INDEX = HOME / ".codex" / "session_index.jsonl"
 # The hub (and every worktree under it: worktrees/<repo>/<slug> shares the prefix), then the
 # legacy workspace and its /tmp loop worktrees, which keep running until they drain.
 CLAUDE_MATCH = ("repos-identity-brain", "repos-auth", "-tmp-im-", "-tmp-identity", "-tmp-pim", "-tmp-is-",
                 "-tmp-oss", "-tmp-tpd")
 PI_MATCH = ("repos-identity-brain", "repos-auth")
+CWD_PREFIXES = (str(HOME / "repos/identity-brain"), str(HOME / "repos/auth"), "/tmp/im-", "/tmp/identity",
+                "/tmp/pim", "/tmp/is-", "/tmp/oss", "/tmp/tpd")
+# Codex injects these as user-role messages; they are not prompts James typed.
+CODEX_INJECTED = ("# AGENTS.md instructions", "<environment_context>", "<user_instructions>", "<INSTRUCTIONS>")
 PR_RE = re.compile(r"https://github\.com/jamescrowley321/[\w.-]+/pull/\d+")
 
 
@@ -96,6 +104,64 @@ def pi_summary(path):
     return s
 
 
+def in_workspace(cwd):
+    """True for a cwd inside the hub, the legacy workspace, or a /tmp loop worktree."""
+    cwd = cwd or ""
+    return any(cwd == p or cwd.startswith(p + "/") if p.startswith(str(HOME)) else cwd.startswith(p)
+               for p in CWD_PREFIXES)
+
+
+def codex_titles():
+    titles = {}
+    if CODEX_INDEX.is_file():
+        for line in CODEX_INDEX.open(errors="replace"):
+            try:
+                d = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if d.get("id") and d.get("thread_name"):
+                titles[d["id"]] = d["thread_name"]
+    return titles
+
+
+def codex_cwd(path):
+    """The session's cwd, from its first line (session_meta), without reading the whole file."""
+    try:
+        with path.open(errors="replace") as f:
+            d = json.loads(f.readline())
+        return (d.get("payload") or {}).get("cwd") if d.get("type") == "session_meta" else None
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def codex_summary(path, titles):
+    s = {"harness": "codex", "title": None, "cwd": None, "prompt": None, "prs": [], "last": None, "turns": 0}
+    for line in path.open(errors="replace"):
+        try:
+            d = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        p = d.get("payload") or {}
+        if d.get("type") == "session_meta":
+            s["cwd"] = p.get("cwd")
+            s["title"] = titles.get(p.get("id") or p.get("session_id"))
+            continue
+        if d.get("type") != "response_item" or p.get("type") != "message":
+            continue
+        txt = "\n".join(b.get("text", "") for b in p.get("content") or [] if isinstance(b, dict)).strip()
+        if not txt:
+            continue
+        for u in PR_RE.findall(txt):
+            if u not in s["prs"]:
+                s["prs"].append(u)
+        if p.get("role") == "user" and not txt.startswith(CODEX_INJECTED):
+            s["turns"] += 1
+            s["prompt"] = txt
+        elif p.get("role") == "assistant":
+            s["last"] = txt
+    return s
+
+
 def candidates(cutoff, exclude):
     out = []
     if CLAUDE.is_dir():
@@ -106,6 +172,11 @@ def candidates(cutoff, exclude):
         for d in PI.iterdir():
             if d.is_dir() and any(m in d.name for m in PI_MATCH):
                 out += [(f, pi_summary) for f in d.glob("*.jsonl")]
+    if CODEX.is_dir():
+        titles = codex_titles()
+        for f in CODEX.glob("*/*/*/rollout-*.jsonl"):
+            if f.stat().st_mtime >= cutoff and in_workspace(codex_cwd(f)):
+                out.append((f, lambda p, t=titles: codex_summary(p, t)))
     out = [(f, fn) for f, fn in out if f.stat().st_mtime >= cutoff and not any(x in f.stem for x in exclude)]
     out.sort(key=lambda p: p[0].stat().st_mtime, reverse=True)
     return out
@@ -126,7 +197,7 @@ def main():
         s = fn(f)
         # ralph iterations / headless subagents: no title and a single prompt
         loop = "ralph" in Path(s["cwd"] or "").name
-        if not a.all and s["harness"] == "claude" and not s["title"] and (s["turns"] <= 1 or loop):
+        if not a.all and s["harness"] in ("claude", "codex") and not s["title"] and (s["turns"] <= 1 or loop):
             skipped += 1
             continue
         shown += 1

@@ -25,8 +25,8 @@ BMAD-METHOD v6.12.0 is installed at `_bmad/`, which is tracked. The `/bmad-*` sk
 | `/resume-brain` | Where was I? Reconciles sessions, worktrees and PRs across the hub and its children, cleans up what is safe, starts the next item |
 
 This repository's own skills — `ralph-audit`, `ralph-status` and `resume-brain` — are tracked.
-The `bmad-*` ones are not. Skill helper scripts are standard-library Python run with
-`uv run`, not shell.
+The `bmad-*` ones are not. `resume-brain` is written once in `.agents/skills/` for every
+harness, and `.claude/skills/resume-brain/` is a generated copy: see *Skills* in `AGENTS.md`.
 
 ## Worktrees and child repositories
 

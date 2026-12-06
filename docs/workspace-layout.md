@@ -68,6 +68,7 @@ reviewing every one of those paths in the diff. The command is in `AGENTS.md`, u
 | What | Where | Never |
 |---|---|---|
 | Rules for agents | `AGENTS.md` (tool-neutral; harness files import it) | Restated per harness |
+| Skills | `.agents/skills/<name>/`, copied to `.claude/skills/` by `tools/sync_claude_skills.py` | Written for one harness |
 | What the work is, and why | [Program map](roadmap.md) | Status |
 | Status | GitHub issues in the repository doing the work | A markdown table |
 | Artifact → issue map | `_bmad-output/implementation-artifacts/status.md` | Status words |

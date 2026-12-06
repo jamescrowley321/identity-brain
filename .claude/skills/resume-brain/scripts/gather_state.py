@@ -28,7 +28,7 @@ from pathlib import Path
 
 OWNER = "jamescrowley321"
 REPOS = ["identity-model", "identity-stack", "identity-brain", "terraform-provider-descope", "oss-admin"]
-HARNESSES = {"claude", "pi", "ralph", "ralph-orchestrator"}
+HARNESSES = {"claude", "codex", "pi", "ralph", "ralph-orchestrator"}
 RESIDUE = (".blind-peer-review/", ".ralph/", "node_modules/", ".pytest_cache/")
 ENV = {
     **os.environ,

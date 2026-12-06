@@ -2,16 +2,19 @@
 name: resume-brain
 description: "Use this skill as the starting move whenever James asks a general question about his own coding work in the identity-brain hub or its child repositories (identity-model, identity-stack, terraform-provider-descope, oss-admin, and the hub itself) instead of naming one specific task. Typical shapes: \"what should I work on?\", \"what's in flight / open / half-done?\", \"triage my PRs\", \"where was I?\", \"morning, no plan yet\", resuming after a break, /clear or crash. Invoke it before running any gh or git commands yourself, because a hand-rolled PR list misses handoff notes, recent sessions, worktree WIP and live-session ownership. The skill gives the status across repos (BEHIND, red, conflicted, waiting on James), does safe cleanup and rebases, then starts the top item. It is a code-workspace sweep, not a calendar/Slack brief or standup. Don't use it for a single named action: making one worktree, listing PRs in an unrelated repo, dependabot consolidation, one ralph loop's status, or writing a continuation prompt."
 argument-hint: "[--report-only] [--repo <name>] [--days <n>]"
-allowed-tools: Bash, Read, Grep, Glob, Edit, Write, Agent, Artifact
 ---
 
 # Resume work
 
-Several sessions (Claude, pi, ralph loops, cloud `ccr-` sessions) work in this
+Several sessions (Claude Code, Codex, pi, ralph loops, cloud `ccr-` sessions) work in this
 workspace and then close. Each leaves residue: handoff files, half-finished
 worktrees, PRs that have gone BEHIND or red, branches that merged but were never
 deleted. This skill rebuilds one picture of all of it from **live state**, cleans up
 what is safe to clean, and gets back to work.
+
+**Any harness.** Nothing here depends on one agent: the scripts are plain Python, the
+steps are shell commands, and the task list is a local web page. Where a step names a
+harness feature (subagents, a scratchpad), skip it if yours has none.
 
 The core risk is acting on stale information, in two directions. Trusting an old
 handoff can mean redoing or reverting merged work. Treating an orphan as abandoned
@@ -31,13 +34,16 @@ It still records and publishes the task list.
 ## Phase 1 — Gather (parallel, read-only)
 
 The scripts are standard-library Python run with `uv`. From the hub root (or any hub
-worktree), run these together:
+worktree), with `S=.agents/skills/resume-brain/scripts`, run these together:
 
 ```bash
-uv run .claude/skills/resume-brain/scripts/gather_state.py          # ~30s; add --no-fetch for --report-only
-uv run .claude/skills/resume-brain/scripts/recent_sessions.py --days 7 --exclude <this-session-id>
-uv run .claude/skills/resume-brain/scripts/taskdb.py last   # the previous run's task list
+uv run $S/gather_state.py          # ~30s; add --no-fetch for --report-only
+uv run $S/recent_sessions.py --days 7 --exclude <this-session-id>
+uv run $S/taskdb.py last           # the previous run's task list
 ```
+
+Pick a working directory for this run's files: your harness's scratchpad if it has one,
+otherwise `mktemp -d`. `<tmp>` below means that directory.
 
 `taskdb.py last` prints the task list the previous run recorded. Treat it like a
 handoff: a list of things to re-verify, not facts. Its main use is noticing an item
@@ -81,9 +87,9 @@ skips even that with `--no-fetch`. How to read its WORKTREES flags:
 - An empty section prints `none` (CI prints `all green`); an `ERROR:` line means
   the data is missing, not clean.
 
-`recent_sessions.py` reads both Claude and **pi** transcripts for the hub, its
-worktrees and the legacy workspace, and skips untitled one-shot subagent sessions and
-untitled ralph-loop iterations (`--all` includes them).
+`recent_sessions.py` reads **Claude Code, Codex and pi** transcripts for the hub, its
+worktrees, the legacy workspace and `/tmp` loop worktrees, and skips untitled one-shot
+subagent sessions and untitled ralph-loop iterations (`--all` includes them).
 
 Also read:
 - The newest 2–3 files the gather script lists under HANDOFF FILES (continuation
@@ -97,16 +103,18 @@ Also read:
   no running process is just a worktree. Note any run data it holds (`.ralph/`)
   before anyone removes it.
 
-Your own session id is the scratchpad path segment after the project dir. Exclude
-it so you don't summarise yourself. In the PROCESSES section, `<-- THIS SESSION`
-marks you.
+Exclude your own session so you don't summarise yourself. `--exclude` matches any part
+of the session file name. In Claude Code the id is the scratchpad path segment after the
+project dir; in other harnesses, it is the newest POSSIBLY-LIVE session whose cwd is
+yours and whose last prompt is this request. In the PROCESSES section,
+`<-- THIS SESSION` marks your own process.
 
 ## Phase 2 — Find out who owns what
 
 Before you touch anything, work out which work belongs to a session that may still
 be alive:
 
-- **Live processes.** Every `claude`, `pi` or `ralph` process other than yours is a
+- **Live processes.** Every `claude`, `codex`, `pi` or `ralph` process other than yours is a
   potential owner. The script prints each one's cwd; one whose cwd is outside the hub
   and outside `~/repos/auth` (a different repo) owns nothing here. A cwd inside
   `worktrees/<repo>/<slug>/` owns that worktree and its PR.
@@ -143,7 +151,7 @@ Put each item into one bucket:
 | **Done — clean up** | PR merged or closed, but its branch or worktree still exists |
 | **Needs James** | Only the owner can act: merges, policy or design decisions, review sign-off, anything in `oss-admin` |
 | **Ready to merge** | CLEAN, green and reviewed. Merging is James's, so this is a list for him, not a to-do for you |
-| **Unblock mechanically** | BEHIND, DIRTY (conflict), red on a known flake, or a stack needing a restack. Claude can fix these |
+| **Unblock mechanically** | BEHIND, DIRTY (conflict), red on a known flake, or a stack needing a restack. The agent can fix these |
 | **Real work pending** | An open issue or review finding with no PR yet, or a worktree with unpushed or dirty WIP that isn't yet on a PR |
 | **Owned elsewhere** | Belongs to a live or cloud session. Hands off |
 | **Unknown / orphan** | A worktree, branch or stray directory you can't tie to any PR, issue or handoff |
@@ -268,18 +276,18 @@ your recommendation>
 **Stale handoff corrections:** <where a handoff file was wrong, so it can be updated
 or deleted>
 
-**Task list:** <artifact link>
+**Task list:** <app URL from `taskdb.py open`>
 ```
 
-### Record and publish the task list
+### Record the run and show the task list
 
-Each run is stored in SQLite (`~/.local/share/resume-work/tasks.db`) and shown on one
-private artifact page, so James has a list to open between sessions and the next run
-can diff against this one.
+Each run is stored in SQLite (`~/.local/share/resume-work/tasks.db`) and shown by a small
+local app, so James has a list to open between sessions and the next run can diff
+against this one. The app renders the latest recorded run on every page load and saves
+James's ticks into the same database.
 
-1. Write the reconciled items from Phase 3 to a JSON file in the scratchpad, using
-   the schema in `scripts/taskdb.py`. Key every item stably, so the diff tracks it
-   across runs:
+1. Write the reconciled items from Phase 3 to `<tmp>/items.json`, using the schema in
+   `scripts/taskdb.py`. Key every item stably, so the diff tracks it across runs:
    - PRs and issues: `<repo>#<n>`
    - worktrees: `wt:<path>`, relative to the hub root (e.g.
      `wt:worktrees/identity-stack/fix-718`), absolute outside it
@@ -294,39 +302,37 @@ can diff against this one.
    **List items in the order James should work them**; the page keeps that order
    within each bucket. Whatever James has named as the current priority goes first.
 
-   **Give every actionable item a `prompt`**: a paste-ready Claude Code prompt that a
-   fresh session opened in the hub can run with no other context, so James can copy,
-   paste and move to the next row. Each one names the full PR/issue URL, the
-   worktree to use (or create under `worktrees/<repo>/<branch-slug>/`), the child
-   `AGENTS.md` to read first, the concrete steps, and what to report back. For a
-   review-and-merge row, the prompt writes James a short review brief and never
-   merges. Leave `prompt` empty for rows only James can do by hand (a UI toggle, a
-   token in devtools).
-2. Before recording, read the ticks James made on the page: `mkdir -p <scratchpad>/ticks`,
-   then ArtifactData `list` on collection `ticks` of the saved page URL with
-   `out_dir: <scratchpad>/ticks`, then `uv run …/taskdb.py ticks <scratchpad>/ticks`. A
-   ticked key means James says it's done: re-verify it against live state, and drop it
-   unless live state shows it still open (then say so). Never write to `ticks`: they
-   are James's.
-3. `uv run …/taskdb.py record <file>` stores the run and prints what changed since the
-   last one. Put that delta into the report.
-4. `uv run …/taskdb.py render <scratchpad>/task-list.html` writes the page.
-5. Publish it with the Artifact tool:
-   - `uv run …/taskdb.py url` prints the saved page URL. If one is saved, `read` that
-     URL, then publish with `url` and `file_path`, so the link never changes.
-   - If none is saved, publish fresh, with `icon: "checklist"` and
-     `capabilities: {"db": {}}` (ticks are saved in the page's database), and store
-     the new link with `uv run …/taskdb.py url <link>`. On a republish, omit
-     `capabilities` so the stored declaration carries forward.
+   **Give every actionable item a `prompt`**: a paste-ready prompt that a fresh agent
+   session opened in the hub can run with no other context, in Claude Code, Codex or pi
+   alike, so James can copy, paste and move to the next row. Name no harness-specific
+   tools or slash commands in it. Each one names the full PR/issue URL, the worktree to
+   use (or create under `worktrees/<repo>/<branch-slug>/`), the child `AGENTS.md` to
+   read first, the concrete steps, and what to report back. For a review-and-merge row,
+   the prompt writes James a short review brief and never merges. Leave `prompt` empty
+   for rows only James can do by hand (a UI toggle, a token in devtools).
+2. Before recording, `uv run $S/taskdb.py ticks` prints the keys James ticked done in
+   the app. A ticked key means James says it's done: re-verify it against live state,
+   and drop it unless live state shows it still open (then say so). Never write ticks
+   yourself: they are James's.
+3. `uv run $S/taskdb.py record <tmp>/items.json` stores the run and prints what changed
+   since the last one. Put that delta into the report.
+4. `uv run $S/taskdb.py open` starts the app in the background if it isn't already
+   running and prints its URL (`http://127.0.0.1:8765/` unless `--port` or
+   `RESUME_WORK_PORT` says otherwise). An app that is already running shows the new run
+   on the next reload, so there is nothing to republish. Put the URL in the report.
+   `taskdb.py render <file>` writes a static snapshot instead, for sharing; ticks don't
+   save there.
 
-The page is private, but it can be shared, so treat it like a PR body. Leave out
-anything from outside this workspace: other repos' process paths, other employers'
-work, credentials. Only hub and child-repository items go into the JSON.
+The app listens on 127.0.0.1 only, but treat its content like a PR body anyway: James
+may screenshot or paste it. Leave out anything from outside this workspace: other repos'
+process paths, other employers' work, credentials. Only hub and child-repository items
+go into the JSON.
 
 Then start the top "Unblock mechanically" or "Real work pending" item that needs no
 decision from James. The user asked to restart work, not just for a status page.
-Large independent items can go to parallel subagents, each given its own worktree
-under `worktrees/<repo>/<branch-slug>/` and a self-contained brief. Run ralph loops
+If your harness has subagents, large independent items can go to them in parallel,
+each given its own worktree under `worktrees/<repo>/<branch-slug>/` and a
+self-contained brief. Run ralph loops
 in a separate session, never from this one: hand James the launch recipe instead.
 
 If a handoff file is now fully superseded, say so in the report. Delete it only

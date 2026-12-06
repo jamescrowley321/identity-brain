@@ -3,16 +3,22 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Persistent task list for the resume-brain skill (SQLite) + artifact page renderer.
+"""Persistent task list for the resume-brain skill (SQLite), and the local app that shows it.
 
 DB: ~/.local/share/resume-work/tasks.db (override with RESUME_WORK_DB).
 
 Commands
   last                      Print the previous run's items and actions (context for a new run).
   record <items.json>       Store a run. Prints what changed since the previous run.
-  render <out.html>         Write the artifact page for the latest run.
-  url [<artifact-url>]      Get or set the published artifact URL (republish to the same page).
-  ticks <dir>               Print the keys James ticked on the page (dir = ArtifactData list of "ticks").
+  ticks                     Print the keys James ticked done in the app.
+  render <out.html>         Write a static snapshot of the latest run (no ticking).
+  serve [--port N]          Run the app in the foreground on http://127.0.0.1:N (default 8765).
+  open [--port N]           Start the app in the background if it is not running; print its URL.
+  stop [--port N]           Stop a background app started by `open`.
+
+The app is a page plus a tiny JSON API, bound to 127.0.0.1 only. Every page load renders the
+latest recorded run, so a long-running app always shows the newest list. Ticks are stored in
+the same DB (table `ticks`), keyed by item key, and survive across runs.
 
 items.json:
 {
@@ -24,9 +30,9 @@ items.json:
      "repo": "identity-stack", "kind": "pr|issue|worktree|branch|ci|handoff",
      "title": "Keycloak lost-connection recovery",
      "url": "https://github.com/...", "bucket": "<see BUCKETS>",
-     "state": "DIRTY, WIP in fix-714-pi", "next": "commit WIP, rebase, @claude review",
-     "owner": "claude|james|<session>",
-     "prompt": "paste-ready Claude Code prompt that does the next step (optional)"}
+     "state": "DIRTY, WIP in fix-714-pi", "next": "commit WIP, rebase, request review",
+     "owner": "agent|james|<session>",
+     "prompt": "paste-ready agent prompt that does the next step (optional)"}
   ]
 }
 Items are shown in the order listed, within each bucket: list them in the order James should work them.
@@ -34,13 +40,19 @@ Items are shown in the order listed, within each bucket: list them in the order 
 KEYS: <repo>#<n> PRs/issues · wt:<path relative to the hub root, absolute outside it>
       · br:<repo>:<branch> · ci:<repo>:<workflow> · note:<repo>:<short-slug> (no PR or issue yet)
 """
+
+import argparse
 import html
-import re
 import json
 import os
+import re
+import signal
 import sqlite3
+import subprocess
 import sys
 import time
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 BUCKETS = [
@@ -54,12 +66,15 @@ BUCKETS = [
 ]
 BUCKET_KEYS = {k for k, _ in BUCKETS}
 DB = Path(os.environ.get("RESUME_WORK_DB", Path.home() / ".local/share/resume-work/tasks.db"))
+APP = "resume-brain"
+DEFAULT_PORT = 8765
 SCHEMA = """
 create table if not exists runs(id integer primary key, ts text, summary text, live_elsewhere text);
 create table if not exists items(run_id int, key text, repo text, kind text, title text, url text,
   bucket text, state text, next text, owner text, primary key(run_id, key));
 create table if not exists actions(run_id int, seq int, text text);
 create table if not exists meta(k text primary key, v text);
+create table if not exists ticks(id text primary key, key text, done int, updated_at text);
 """
 MIGRATIONS = {"prompt": "alter table items add column prompt text default ''",
               "seq": "alter table items add column seq int default 0"}
@@ -67,7 +82,7 @@ MIGRATIONS = {"prompt": "alter table items add column prompt text default ''",
 
 def conn():
     DB.parent.mkdir(parents=True, exist_ok=True)
-    c = sqlite3.connect(DB)
+    c = sqlite3.connect(DB, timeout=10)
     c.row_factory = sqlite3.Row
     c.executescript(SCHEMA)
     have = {r["name"] for r in c.execute("pragma table_info(items)")}
@@ -78,7 +93,7 @@ def conn():
 
 
 def doc_id(key):
-    """Page-db document id for an item key (db segments allow [A-Za-z0-9_-.~:@+] only)."""
+    """Stable, URL-safe id for an item key."""
     return re.sub(r"[^A-Za-z0-9_\-.~:@+]", "~", key)[:200]
 
 
@@ -123,12 +138,13 @@ def cmd_record(c, path):
     keys = [i["key"] for i in data["items"]]
     if len(keys) != len(set(keys)):
         sys.exit("duplicate keys in items")
+    for i in data["items"]:
+        if i.get("url") and not i["url"].startswith("https://"):
+            sys.exit(f"{i['key']}: url must be https")
     ts = time.strftime("%Y-%m-%d %H:%M")
     cur_id = c.execute("insert into runs(ts, summary, live_elsewhere) values(?,?,?)",
                        (ts, data.get("summary", ""), data.get("live_elsewhere", ""))).lastrowid
     for n, i in enumerate(data["items"]):
-        if i.get("url") and not i["url"].startswith("https://"):
-            sys.exit(f"{i['key']}: url must be https")
         c.execute("insert into items(run_id,key,repo,kind,title,url,bucket,state,next,owner,prompt,seq) "
                   "values(?,?,?,?,?,?,?,?,?,?,?,?)",
                   (cur_id, i["key"], i.get("repo", ""), i.get("kind", ""), i.get("title", ""), i.get("url", ""),
@@ -146,37 +162,26 @@ def cmd_record(c, path):
             print(f"  {k}: {prev[k]['bucket']} -> {cur[k]['bucket']}")
 
 
-def cmd_url(c, url=None):
-    if url:
-        c.execute("insert or replace into meta values('artifact_url', ?)", (url,))
-        c.commit()
-    r = c.execute("select v from meta where k='artifact_url'").fetchone()
-    print(r["v"] if r else "")
+def ticks_of(c):
+    return {r["id"]: {"done": bool(r["done"]), "key": r["key"], "updatedAt": r["updated_at"]}
+            for r in c.execute("select * from ticks")}
 
 
-def cmd_ticks(c, d):
-    """Ticked keys from an ArtifactData list of the page's "ticks" collection (saved as JSON files)."""
-    ids = last_two(c)
-    by_doc = {doc_id(k): k for k in (items_of(c, ids[0]) if ids else {})}
-    root = Path(d)
-    if not root.is_dir():
-        sys.exit(f"tick dir not found: {d}")
-    for f in sorted(root.rglob("*.json")):
-        doc = json.loads(f.read_text())
-        v = doc.get("data", doc)
-        if v.get("done"):
-            did = doc.get("id", f.stem)
-            print(v.get("key") or by_doc.get(did) or did, v.get("updatedAt", ""))
+def cmd_ticks(c):
+    """Keys James ticked done, newest first."""
+    for t in sorted(ticks_of(c).values(), key=lambda t: t["updatedAt"] or "", reverse=True):
+        if t["done"]:
+            print(t["key"], t["updatedAt"] or "")
 
 
 def e(s):
     return html.escape(s or "")
 
 
-def cmd_render(c, out):
+def render_page(c, live=True):
     ids = last_two(c)
     if not ids:
-        sys.exit("no runs recorded")
+        return EMPTY
     run = c.execute("select * from runs where id=?", (ids[0],)).fetchone()
     cur = items_of(c, ids[0])
     prev = items_of(c, ids[1]) if len(ids) == 2 else {}
@@ -211,20 +216,151 @@ def cmd_render(c, out):
     chips = "".join(f'<button type="button" class="chip" data-r="{e(r)}">{e(r)}</button>' for r in repos)
     stats = "".join(f'<div class="stat b-{b}"><b>{counts[b]}</b><span>{label}</span></div>'
                     for b, label in BUCKETS if counts[b])
-    page = TEMPLATE.format(
+    return TEMPLATE.format(
         ts=e(run["ts"]), run=run["id"], summary=e(run["summary"]), live=e(run["live_elsewhere"]),
         stats=stats, sections=sections, chips=chips,
         actions="".join(f"<li>{e(a)}</li>" for a in acts) or "<li>None this run.</li>",
         resolved=f'<section><h2>Resolved since last run <span class="n">{len(gone)}</span></h2><ul class="plain">{resolved}</ul></section>' if gone else "",
         delta=f"{len(new)} new · {len(gone)} resolved · {len(moved)} moved since run #{ids[1]}" if prev else "First recorded run",
+        initial=json.dumps(ticks_of(c)).replace("<", "\\u003c"), live_flag="true" if live else "false",
     )
-    Path(out).write_text(page)
+
+
+def cmd_render(c, out):
+    if not last_two(c):
+        sys.exit("no runs recorded")
+    Path(out).write_text(render_page(c, live=False))
     print(out)
 
 
-TEMPLATE = """<title>Identity Brain Task List</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+# ---------------------------------------------------------------- local app
+
+
+def make_handler(port):
+    allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+
+    class Handler(BaseHTTPRequestHandler):
+        server_version = APP
+
+        def log_message(self, *a):  # quiet
+            pass
+
+        def send(self, code, body, ctype="application/json"):
+            data = body.encode() if isinstance(body, str) else body
+            self.send_response(code)
+            self.send_header("Content-Type", f"{ctype}; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.end_headers()
+            self.wfile.write(data)
+
+        def guarded(self):
+            # Refuse other Host names (DNS rebinding) and cross-site writes.
+            if self.headers.get("Host") not in allowed_hosts:
+                self.send(403, '{"error":"host"}')
+                return False
+            origin = self.headers.get("Origin")
+            if self.command != "GET" and origin and origin.removeprefix("http://") not in allowed_hosts:
+                self.send(403, '{"error":"origin"}')
+                return False
+            return True
+
+        def do_GET(self):
+            if not self.guarded():
+                return
+            if self.path in ("/", "/index.html"):
+                with conn() as c:
+                    self.send(200, render_page(c), "text/html")
+            elif self.path == "/api/ticks":
+                with conn() as c:
+                    self.send(200, json.dumps(ticks_of(c)))
+            elif self.path == "/api/health":
+                with conn() as c:
+                    ids = last_two(c)
+                self.send(200, json.dumps({"app": APP, "run": ids[0] if ids else None, "pid": os.getpid()}))
+            else:
+                self.send(404, '{"error":"not found"}')
+
+        def do_PUT(self):
+            if not self.guarded():
+                return
+            m = re.fullmatch(r"/api/ticks/([A-Za-z0-9_\-.~:@+]{1,200})", self.path)
+            if not m or not self.headers.get("Content-Type", "").startswith("application/json"):
+                self.send(400, '{"error":"bad request"}')
+                return
+            try:
+                body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 4096)))
+                done, key = bool(body["done"]), str(body.get("key", ""))[:300]
+            except (ValueError, KeyError, TypeError):
+                self.send(400, '{"error":"bad json"}')
+                return
+            ts = time.strftime("%Y-%m-%dT%H:%M:%S")
+            with conn() as c:
+                c.execute("insert or replace into ticks values(?,?,?,?)", (m.group(1), key, int(done), ts))
+            self.send(200, json.dumps({"done": done, "key": key, "updatedAt": ts}))
+
+    return Handler
+
+
+def health(port):
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1) as r:
+            data = json.loads(r.read())
+        return data if data.get("app") == APP else {"foreign": True}
+    except (OSError, ValueError):
+        return None
+
+
+def cmd_serve(port):
+    conn().close()
+    srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(port))
+    print(f"http://127.0.0.1:{port}/", flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+def cmd_open(port):
+    h = health(port)
+    if h and h.get("foreign"):
+        sys.exit(f"port {port} is in use by something else; pass --port")
+    if not h:
+        log = DB.parent / "app.log"
+        DB.parent.mkdir(parents=True, exist_ok=True)
+        with log.open("ab") as f:
+            subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "serve", "--port", str(port)],
+                             stdout=f, stderr=f, stdin=subprocess.DEVNULL, start_new_session=True)
+        for _ in range(50):
+            time.sleep(0.1)
+            if health(port):
+                break
+        else:
+            sys.exit(f"app did not start; see {log}")
+    print(f"http://127.0.0.1:{port}/")
+
+
+def cmd_stop(port):
+    h = health(port)
+    if not h or h.get("foreign"):
+        print("not running")
+        return
+    os.kill(h["pid"], signal.SIGTERM)
+    print(f"stopped pid {h['pid']}")
+
+
+EMPTY = """<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Identity Brain Task List</title>
+<p style="font:16px system-ui;margin:3rem auto;max-width:40ch">No run recorded yet. Run the resume-brain skill.</p></html>"""
+
+TEMPLATE = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity Brain Task List</title>
+<link rel="icon" href="data:,">
 <style>
 /* layout: header + bucket counts, repo filter, then one column of bucket sections (needs-you first) */
 :root{{--bg:#f5f6f8;--fg:#1b2230;--muted:#5c6779;--line:#d8dde5;--card:#fff;--accent:#2f5bd3;
@@ -275,6 +411,8 @@ pre{{margin:8px 0 0;background:var(--bg);border:1px solid var(--line);border-rad
 li.flash{{outline:2px solid var(--accent)}}
 @media (prefers-reduced-motion:reduce){{*{{transition:none!important}}}}
 </style>
+</head>
+<body>
 <main>
 <header>
 <h1>Identity brain task list</h1>
@@ -283,7 +421,7 @@ li.flash{{outline:2px solid var(--accent)}}
 <p class="meta"><b>Live elsewhere:</b> {live}</p>
 </header>
 <div class="bar"><button type="button" class="btn" id="next">Copy next prompt</button><button type="button" class="btn ghost" id="hide" aria-pressed="false">Hide done</button>
-<div class="meter"><i id="meter"></i></div><span class="count" id="count"></span><span class="sync" id="sync">Connecting…</span></div>
+<div class="meter"><i id="meter"></i></div><span class="count" id="count"></span><span class="sync" id="sync" role="status"></span></div>
 <div class="stats">{stats}</div>
 <div class="filters" role="group" aria-label="Filter by repo"><button type="button" class="chip" data-r="" aria-pressed="true">all repos</button>{chips}</div>
 {sections}
@@ -291,8 +429,9 @@ li.flash{{outline:2px solid var(--accent)}}
 <section><h2>Housekeeping done this run</h2><div class="panel"><ul>{actions}</ul></div></section>
 </main>
 <script>
+var LIVE={live_flag}, state={initial};
 var $=function(s,el){{return (el||document).querySelector(s)}}, $$=function(s){{return Array.prototype.slice.call(document.querySelectorAll(s))}};
-var state={{}}, db=null, ready=false, writing={{}};
+var writing={{}};
 var rows=$$('section li[data-id]');
 $$('.chip').forEach(function(b){{b.addEventListener('click',function(){{
   var r=b.dataset.r;$$('.chip').forEach(function(x){{x.setAttribute('aria-pressed',x===b?'true':'false')}});
@@ -320,43 +459,43 @@ $('#next').addEventListener('click',function(){{
 $('#hide').addEventListener('click',function(){{var on=document.body.classList.toggle('hide-done');this.setAttribute('aria-pressed',on?'true':'false')}});
 function toggle(li,done){{
   var id=li.dataset.id;state[id]=Object.assign({{}},state[id]||{{}},{{done:done,key:li.dataset.key}});paint();
-  if(!db){{$('#sync').textContent='Not saved: storage unavailable in this view';return}}
-  var p=(writing[id]||Promise.resolve()).then(function(){{return db.doc('ticks/'+id).set(Object.assign({{}},state[id],{{updatedAt:new Date().toISOString()}}))}});
-  writing[id]=p.then(function(){{$('#sync').textContent='Saved'}},function(e){{$('#sync').textContent='Not saved ('+((e&&e.code)||'error')+')'}});
+  if(!LIVE){{$('#sync').textContent='Snapshot: ticks are not saved';return}}
+  $('#sync').textContent='Saving…';
+  writing[id]=(writing[id]||Promise.resolve()).then(function(){{
+    return fetch('/api/ticks/'+encodeURIComponent(id),{{method:'PUT',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{done:done,key:li.dataset.key}})}});
+  }}).then(function(r){{if(!r.ok)throw r.status;$('#sync').textContent='Saved'}},function(e){{$('#sync').textContent='Not saved ('+e+')'}});
 }}
 paint();
-(async function(){{
-  try{{db=window.claude?await window.claude.use('db'):null}}catch(e){{db=null}}
-  if(!db){{$('#sync').textContent="Ticks won't save in this view";return}}
-  var timer=setTimeout(function(){{if(!ready)$('#sync').textContent="Can't reach saved state yet"}},10000);
-  db.collection('ticks').onSnapshot(function(snap){{
-    snap.docs.forEach(function(d){{var v=d.data();if(v)state[d.id]=v}});
-    if(!snap.metadata.fromCache){{ready=true;clearTimeout(timer);$('#sync').textContent='Synced'}}
-    paint();
-  }},function(e){{clearTimeout(timer);$('#sync').textContent='Sync stopped ('+((e&&e.code)||'error')+')'}});
-}})();
+$('#sync').textContent=LIVE?'Saved locally':'Snapshot: ticks are not saved';
 </script>
+</body>
+</html>
 """
 
 
 def main():
-    a = sys.argv[1:]
-    if a[:1] in ([], ["last"], ["url"]) and len(a) < 2 and not DB.exists():
-        print("(no previous run)" if a[:1] != ["url"] else "")  # read-only: don't create the DB
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd")
+    sub.add_parser("last")
+    sub.add_parser("record").add_argument("file")
+    sub.add_parser("ticks")
+    sub.add_parser("render").add_argument("out")
+    for name in ("serve", "open", "stop"):
+        sub.add_parser(name).add_argument("--port", type=int, default=int(os.environ.get("RESUME_WORK_PORT", DEFAULT_PORT)))
+    a = ap.parse_args()
+    cmd = a.cmd or "last"
+    if cmd in ("last", "ticks") and not DB.exists():
+        print("(no previous run)" if cmd == "last" else "")  # read-only: don't create the DB
         return
-    c = conn()
-    if not a or a[0] == "last":
-        cmd_last(c)
-    elif a[0] == "record" and len(a) == 2:
-        cmd_record(c, a[1])
-    elif a[0] == "render" and len(a) == 2:
-        cmd_render(c, a[1])
-    elif a[0] == "ticks" and len(a) == 2:
-        cmd_ticks(c, a[1])
-    elif a[0] == "url":
-        cmd_url(c, a[1] if len(a) > 1 else None)
-    else:
-        sys.exit(__doc__)
+    if cmd == "serve":
+        return cmd_serve(a.port)
+    if cmd == "open":
+        return cmd_open(a.port)
+    if cmd == "stop":
+        return cmd_stop(a.port)
+    with conn() as c:
+        {"last": lambda: cmd_last(c), "record": lambda: cmd_record(c, a.file),
+         "ticks": lambda: cmd_ticks(c), "render": lambda: cmd_render(c, a.out)}[cmd]()
 
 
 if __name__ == "__main__":
