@@ -10,7 +10,7 @@ DB: ~/.local/share/resume-work/tasks.db (override with RESUME_WORK_DB).
 Commands
   last                      Print the previous run's items and actions (context for a new run).
   record <items.json>       Store a run. Prints what changed since the previous run.
-  ticks                     Print the keys James ticked done in the app.
+  ticks                     Print the keys James ticked done in the latest run's page.
   render <out.html>         Write a static snapshot of the latest run (no ticking).
   serve [--port N]          Run the app in the foreground on http://127.0.0.1:N (default 8765).
   open [--port N]           Start the app in the background if it is not running; print its URL.
@@ -18,7 +18,9 @@ Commands
 
 The app is a page plus a tiny JSON API, bound to 127.0.0.1 only. Every page load renders the
 latest recorded run, so a long-running app always shows the newest list. Ticks are stored in
-the same DB (table `ticks`), keyed by item key, and survive across runs.
+the same DB (table `run_ticks`), per run: a tick marks an item done in the run it was shown in,
+so an item that comes back in a later run starts unticked. A page left open on an older run
+is refused (409) rather than ticking into the new one.
 
 items.json:
 {
@@ -74,7 +76,7 @@ create table if not exists items(run_id int, key text, repo text, kind text, tit
   bucket text, state text, next text, owner text, primary key(run_id, key));
 create table if not exists actions(run_id int, seq int, text text);
 create table if not exists meta(k text primary key, v text);
-create table if not exists ticks(id text primary key, key text, done int, updated_at text);
+create table if not exists run_ticks(run_id int, id text, done int, updated_at text, primary key(run_id, id));
 """
 MIGRATIONS = {"prompt": "alter table items add column prompt text default ''",
               "seq": "alter table items add column seq int default 0"}
@@ -163,15 +165,25 @@ def cmd_record(c, path):
 
 
 def ticks_of(c):
-    return {r["id"]: {"done": bool(r["done"]), "key": r["key"], "updatedAt": r["updated_at"]}
-            for r in c.execute("select * from ticks")}
+    """Ticks on the latest run, by item doc id."""
+    ids = last_two(c)
+    if not ids:
+        return {}
+    return {r["id"]: {"done": bool(r["done"]), "updatedAt": r["updated_at"]}
+            for r in c.execute("select * from run_ticks where run_id=?", (ids[0],))}
 
 
 def cmd_ticks(c):
-    """Keys James ticked done, newest first."""
-    for t in sorted(ticks_of(c).values(), key=lambda t: t["updatedAt"] or "", reverse=True):
-        if t["done"]:
-            print(t["key"], t["updatedAt"] or "")
+    """Keys James ticked done on the latest run's page, newest first.
+
+    Keys come from the recorded items, never from what the browser sent, so nothing but a key
+    this skill wrote can reach the agent through this command.
+    """
+    ids = last_two(c)
+    by_doc = {doc_id(k): k for k in items_of(c, ids[0])} if ids else {}
+    for i, t in sorted(ticks_of(c).items(), key=lambda kv: kv[1]["updatedAt"] or "", reverse=True):
+        if t["done"] and i in by_doc:
+            print(by_doc[i], t["updatedAt"] or "")
 
 
 def e(s):
@@ -292,14 +304,21 @@ def make_handler(port):
                 return
             try:
                 body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 4096)))
-                done, key = bool(body["done"]), str(body.get("key", ""))[:300]
+                done, run = bool(body["done"]), int(body["run"])
             except (ValueError, KeyError, TypeError):
                 self.send(400, '{"error":"bad json"}')
                 return
             ts = time.strftime("%Y-%m-%dT%H:%M:%S")
             with conn() as c:
-                c.execute("insert or replace into ticks values(?,?,?,?)", (m.group(1), key, int(done), ts))
-            self.send(200, json.dumps({"done": done, "key": key, "updatedAt": ts}))
+                ids = last_two(c)
+                if not ids or run != ids[0]:
+                    self.send(409, '{"error":"page is for an older run; reload"}')
+                    return
+                if m.group(1) not in {doc_id(k) for k in items_of(c, run)}:
+                    self.send(404, '{"error":"no such item in this run"}')
+                    return
+                c.execute("insert or replace into run_ticks values(?,?,?,?)", (run, m.group(1), int(done), ts))
+            self.send(200, json.dumps({"done": done, "updatedAt": ts}))
 
     return Handler
 
@@ -429,7 +448,7 @@ li.flash{{outline:2px solid var(--accent)}}
 <section><h2>Housekeeping done this run</h2><div class="panel"><ul>{actions}</ul></div></section>
 </main>
 <script>
-var LIVE={live_flag}, state={initial};
+var LIVE={live_flag}, RUN={run}, state={initial};
 var $=function(s,el){{return (el||document).querySelector(s)}}, $$=function(s){{return Array.prototype.slice.call(document.querySelectorAll(s))}};
 var writing={{}};
 var rows=$$('section li[data-id]');
@@ -458,12 +477,12 @@ $('#next').addEventListener('click',function(){{
 }});
 $('#hide').addEventListener('click',function(){{var on=document.body.classList.toggle('hide-done');this.setAttribute('aria-pressed',on?'true':'false')}});
 function toggle(li,done){{
-  var id=li.dataset.id;state[id]=Object.assign({{}},state[id]||{{}},{{done:done,key:li.dataset.key}});paint();
+  var id=li.dataset.id;state[id]=Object.assign({{}},state[id]||{{}},{{done:done}});paint();
   if(!LIVE){{$('#sync').textContent='Snapshot: ticks are not saved';return}}
   $('#sync').textContent='Saving…';
   writing[id]=(writing[id]||Promise.resolve()).then(function(){{
-    return fetch('/api/ticks/'+encodeURIComponent(id),{{method:'PUT',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{done:done,key:li.dataset.key}})}});
-  }}).then(function(r){{if(!r.ok)throw r.status;$('#sync').textContent='Saved'}},function(e){{$('#sync').textContent='Not saved ('+e+')'}});
+    return fetch('/api/ticks/'+encodeURIComponent(id),{{method:'PUT',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{done:done,run:RUN}})}});
+  }}).then(function(r){{if(!r.ok)throw r.status;$('#sync').textContent='Saved'}}).catch(function(e){{$('#sync').textContent=e===409?'Not saved: a newer run exists, reload':'Not saved ('+e+')'}});
 }}
 paint();
 $('#sync').textContent=LIVE?'Saved locally':'Snapshot: ticks are not saved';

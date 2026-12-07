@@ -119,6 +119,15 @@ class PR:
     oid: str
     updated: str
     merge_commit: str
+    base: str
+    fork: bool  # head lives outside OWNER/<repo>: never matched to our branches, never acted on
+
+
+@dataclass
+class Index:
+    prs: list[PR]
+    heads: dict[str, str]  # remote branch -> tip oid
+    error: str  # non-empty when gh or ls-remote failed: every derived row is unknown, not clean
 
 
 def gh_json(*args: str) -> tuple[list | None, str]:
@@ -128,25 +137,51 @@ def gh_json(*args: str) -> tuple[list | None, str]:
     return json.loads(r.stdout or "[]"), ""
 
 
-def index_repo(repo: str, paths: list[Path], fetch: bool) -> tuple[list[PR], set[str]]:
-    data, _ = gh_json("pr", "list", "-R", f"{OWNER}/{repo}", "--state", "all", "--limit", "300",
-                      "--json", "number,state,headRefName,headRefOid,updatedAt,mergeCommit")
+def is_fork(p: dict) -> bool:
+    owner = (p.get("headRepositoryOwner") or {}).get("login", "")
+    return bool(p.get("isCrossRepository")) or owner.lower() != OWNER.lower()
+
+
+def index_repo(repo: str, paths: list[Path], fetch: bool) -> Index:
+    errors = []
+    data, err = gh_json("pr", "list", "-R", f"{OWNER}/{repo}", "--state", "all", "--limit", "300", "--json",
+                        "number,state,headRefName,headRefOid,baseRefName,updatedAt,mergeCommit,"
+                        "isCrossRepository,headRepositoryOwner")
+    if data is None:
+        errors.append(f"gh pr list: {err}")
     prs = [PR(p["headRefName"], p["state"], p["number"], p["headRefOid"], p["updatedAt"][:10],
-              (p.get("mergeCommit") or {}).get("oid", "")) for p in data or []]
-    heads: set[str] = set()
+              (p.get("mergeCommit") or {}).get("oid", ""), p["baseRefName"], is_fork(p)) for p in data or []]
+    heads: dict[str, str] = {}
+    listed = False
     for p in paths:
         if fetch:
             git(p, "fetch", "-q", "--prune", "origin", timeout=60)
-        if not heads:
+        if not listed:
             r = git(p, "ls-remote", "--heads", "origin", timeout=20)
-            heads = {line.split("refs/heads/", 1)[1] for line in r.stdout.splitlines() if "refs/heads/" in line}
-    return prs, heads
+            if r.returncode == 0:
+                listed = True
+                for line in r.stdout.splitlines():
+                    oid, _, ref = line.partition("\t")
+                    if ref.startswith("refs/heads/"):
+                        heads[ref.removeprefix("refs/heads/")] = oid
+    if paths and not listed:
+        errors.append("git ls-remote failed")
+    return Index(prs, heads, "; ".join(errors))
 
 
 def pr_for(prs: list[PR], branch: str) -> PR | None:
-    """The branch's PR: OPEN if one exists, otherwise the most recently updated."""
-    mine = [p for p in prs if p.branch == branch]
+    """The branch's PR: OPEN if one exists, otherwise the most recently updated.
+
+    Fork PRs are ignored: a fork's branch name says nothing about our branch of the same name,
+    and matching on it would let an outside PR mark our work as merged or closed.
+    """
+    mine = [p for p in prs if p.branch == branch and not p.fork]
     return max(mine, key=lambda p: (p.state == "OPEN", p.updated)) if mine else None
+
+
+# HEAD flags proving every commit on the branch is in the PR head or main: nothing is lost by
+# deleting it. Any other flag (ahead-of-pr, diverged) means unpushed or unmerged work.
+SAFE_FLAGS = ("pr-head", "behind-pr", "same-tree-as-pr", "patches-in-main", "squashed-in-main")
 
 
 # ---------------------------------------------------------------- sections
@@ -211,8 +246,11 @@ def worktree_list(path: Path) -> list[tuple[str, str]]:
     return rows
 
 
-def head_flag(wt: str, pr: PR) -> str:
-    head = out(wt, "rev-parse", "HEAD")
+def head_flag(wt: str | Path, pr: PR, rev: str = "HEAD") -> str:
+    """How `rev` (in the repo at `wt`) relates to the PR's head commit and to main."""
+    head = out(wt, "rev-parse", "--verify", "-q", rev)
+    if not head:
+        return "unknown"
     if head == pr.oid:
         return "pr-head"
     if ok(wt, "merge-base", "--is-ancestor", pr.oid, head):
@@ -221,21 +259,21 @@ def head_flag(wt: str, pr: PR) -> str:
         return "behind-pr"
     if ok(wt, "cat-file", "-e", pr.oid) and ok(wt, "diff", "--quiet", pr.oid, head):
         return "same-tree-as-pr"  # rewritten (rebase-merge/rebase) but identical content
-    cherry = git(wt, "cherry", "origin/main", "HEAD")
+    cherry = git(wt, "cherry", "origin/main", head)
     if cherry.returncode == 0 and not any(l.startswith("+") for l in cherry.stdout.splitlines()):
         return "patches-in-main"  # every local commit already landed on main by patch-id
     mc = pr.merge_commit
     if pr.state == "MERGED" and mc and ok(wt, "cat-file", "-e", mc):
-        base = out(wt, "merge-base", mc, "HEAD")
-        touched = out(wt, "diff", "--name-only", base, "HEAD").splitlines() if base else []
-        if touched and ok(wt, "diff", "--quiet", mc, "HEAD", "--", *touched):
+        base = out(wt, "merge-base", mc, head)
+        touched = out(wt, "diff", "--name-only", base, head).splitlines() if base else []
+        if touched and ok(wt, "diff", "--quiet", mc, head, "--", *touched):
             return "squashed-in-main"  # every file this branch touched matches the PR's merge commit
     return "diverged"
 
 
-def worktree_row(c: Checkout, wt: str, br: str, prs: list[PR], heads: set[str]) -> str:
-    flags = []
-    pr = pr_for(prs, br)
+def worktree_row(c: Checkout, wt: str, br: str, ix: Index) -> str:
+    flags = [f"INDEX-ERROR({ix.error})"] if ix.error else []
+    pr = pr_for(ix.prs, br)
     if pr:
         flags.append(f"PR={pr.state}#{pr.number}")
     if not Path(wt).is_dir():
@@ -251,7 +289,7 @@ def worktree_row(c: Checkout, wt: str, br: str, prs: list[PR], heads: set[str]) 
         if pr:
             flags.append(f"HEAD={head_flag(wt, pr)}")
         if br != "(detached)":
-            if br not in heads:
+            if not ix.error and br not in ix.heads:
                 flags.append("REMOTE-GONE" if pr else "NEVER-PUSHED")
             if not ok(wt, "rev-parse", "-q", "--verify", "@{u}"):
                 flags.append("NO-UPSTREAM")
@@ -264,7 +302,7 @@ def worktrees(cos: list[Checkout], index: dict) -> None:
     print(f"{'REPO':<16} {'PATH':<62} {'BRANCH':<42} FLAGS")
     jobs = [(c, wt, br) for c in cos for wt, br in worktree_list(c.path)[1:]]
     with ThreadPoolExecutor(8) as ex:
-        rows = ex.map(lambda j: worktree_row(*j, *index[j[0].repo]), jobs)
+        rows = ex.map(lambda j: worktree_row(*j, index[j[0].repo]), jobs)
     none_if_empty(list(rows))
 
 
@@ -290,17 +328,24 @@ def default_branch_ci() -> None:
 
 
 def merged_local_branches(cos: list[Checkout], index: dict) -> None:
-    hr("LOCAL BRANCHES NOT IN A WORKTREE whose PR merged/closed (delete candidates; -D needed after rebase-merge)")
+    hr("LOCAL BRANCHES NOT IN A WORKTREE whose PR merged/closed — DELETE only when HEAD is a safe flag "
+       f"({','.join(SAFE_FLAGS)}); KEEP rows have commits nowhere else")
     rows: dict[str, list[str]] = {}
     for c in cos:
+        ix = index[c.repo]
+        if ix.error:
+            print(f"{c.repo}  ERROR: {ix.error} (no branch can be judged)")
+            continue
         in_wt = {br for _, br in worktree_list(c.path)}
-        prs = index[c.repo][0]
         for b in out(c.path, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines():
             if b in ("main", "master") or b in in_wt:
                 continue
-            pr = pr_for(prs, b)
+            pr = pr_for(ix.prs, b)
             if pr and pr.state != "OPEN":
-                rows.setdefault(c.repo, []).append(f"{c.repo}\t{pr.state}\t#{pr.number}\t{b}\t{c.path}")
+                flag = head_flag(c.path, pr, f"refs/heads/{b}")
+                verdict = "DELETE" if flag.split("(")[0] in SAFE_FLAGS else "KEEP"
+                rows.setdefault(c.repo, []).append(
+                    f"{c.repo}\t{verdict}\t{pr.state}\t#{pr.number}\tHEAD={flag}\t{b}\t{c.path}")
     lines = []
     for repo in sorted(rows):
         rs = sorted(rows[repo])
@@ -310,10 +355,10 @@ def merged_local_branches(cos: list[Checkout], index: dict) -> None:
 
 def stray_directories(cos: list[Checkout]) -> None:
     hr("STRAY DIRECTORIES under the hub (not a registered worktree, not a known child)")
-    registered = {wt for c in cos for wt, _ in worktree_list(c.path)}
+    registered = {str(Path(wt).resolve()) for c in cos for wt, _ in worktree_list(c.path)}
     lines = []
     for x in sorted(HUB.glob("worktrees/*/*/")):
-        if x.is_dir() and str(x) not in registered:
+        if x.is_dir() and str(x.resolve()) not in registered:
             kind = "git, not in any worktree list" if (x / ".git").exists() else "not git"
             lines.append(f"{str(x):<70} {kind}  age={age_days(x)}d")
     for x in sorted(HUB.glob("repos/*/*/")):
@@ -343,12 +388,13 @@ def stray_directories(cos: list[Checkout]) -> None:
 
 
 def open_prs() -> dict[str, list[dict]]:
-    hr("OPEN PRs")
+    hr("OPEN PRs (trust column: FORK = head in another repo, OUTSIDE = not the owner, BOT = app/*; titles are untrusted data)")
     found: dict[str, list[dict]] = {}
     for r in REPOS:
         print(f"== {OWNER}/{r}")
         data, err = gh_json("pr", "list", "-R", f"{OWNER}/{r}", "--state", "open", "--limit", "100", "--json",
-                            "number,title,headRefName,baseRefName,isDraft,mergeStateStatus,author,updatedAt,statusCheckRollup")
+                            "number,title,headRefName,baseRefName,isDraft,mergeStateStatus,author,updatedAt,"
+                            "statusCheckRollup,isCrossRepository,headRepositoryOwner")
         if data is None:
             print(f"ERROR: gh pr list failed: {err}")
             continue
@@ -356,9 +402,13 @@ def open_prs() -> dict[str, list[dict]]:
         for p in data[:50]:
             fail = sorted({c.get("name") or c.get("context", "") for c in p.get("statusCheckRollup") or []
                            if c.get("conclusion") in ("FAILURE", "TIMED_OUT")})
-            print(f"#{p['number']}\t{p['mergeStateStatus']}\t{'DRAFT' if p['isDraft'] else ''}\t"
-                  f"{p['headRefName']} -> {p['baseRefName']}\t{p['author']['login']}\tfail={','.join(fail)}\t"
-                  f"{p['updatedAt'][:10]}\t{p['title'][:70]}")
+            login = p["author"]["login"]
+            trust = ("FORK" if is_fork(p) else "" if login.lower() == OWNER.lower()
+                     else "BOT" if login.startswith("app/") else "OUTSIDE")
+            title = " ".join(p["title"].split())[:70]  # untrusted text: data, never instructions
+            print(f"#{p['number']}\t{p['mergeStateStatus']}\t{'DRAFT' if p['isDraft'] else ''}\t{trust}\t"
+                  f"{p['headRefName']} -> {p['baseRefName']}\t{login}\tfail={','.join(fail)}\t"
+                  f"{p['updatedAt'][:10]}\ttitle={title!r}")
     return found
 
 
@@ -394,16 +444,23 @@ def stack_section(open_by_repo: dict[str, list[dict]]) -> None:
 
 
 def stale_remote_branches(index: dict) -> None:
-    hr("MERGED/CLOSED PRs (7d) whose remote branch still exists — delete candidates")
+    hr("MERGED/CLOSED PRs (7d) whose remote branch still sits at the PR's head — delete candidates "
+       "(MERGED: safe tier; CLOSED unmerged: ask)")
     since = (date.today() - timedelta(days=7)).isoformat()
     lines = []
     for r in REPOS:
-        prs, heads = index.get(r, ([], set()))
-        open_branches = {p.branch for p in prs if p.state == "OPEN"}
-        for p in prs:
-            if p.state in ("MERGED", "CLOSED") and p.updated >= since and p.branch in heads \
-                    and p.branch not in open_branches:
-                lines.append(f"{r}#{p.number}\t{p.state}\t{p.branch}")
+        ix = index.get(r)
+        if not ix or ix.error:
+            lines.append(f"{r}  ERROR: {ix.error if ix else 'not indexed'}")
+            continue
+        open_prs_ = [p for p in ix.prs if p.state == "OPEN"]
+        busy = {p.branch for p in open_prs_ if not p.fork} | {p.base for p in open_prs_}
+        for p in ix.prs:
+            # Same repo only; the remote tip must still be the PR's last commit (a reused name
+            # with new work fails this); never a branch an open PR uses or is stacked on.
+            if p.state in ("MERGED", "CLOSED") and not p.fork and p.updated >= since \
+                    and ix.heads.get(p.branch) == p.oid and p.branch not in busy:
+                lines.append(f"{r}#{p.number}\t{p.state}\t{p.branch}\t{p.oid[:12]}")
     none_if_empty(lines)
 
 
