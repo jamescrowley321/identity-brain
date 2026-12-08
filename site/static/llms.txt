@@ -26,6 +26,7 @@ Machine-readable repository and track facts: https://jamescrowley321.github.io/i
 - [Workspace layout](https://jamescrowley321.github.io/identity-brain/docs/workspace-layout): The planning-hub pattern — code repositories cloned into this one as children under repos/<owner>/<repo>/, their worktrees under worktrees/, and where every kind of information lives.
 - [Ralph loop process](https://jamescrowley321.github.io/identity-brain/docs/ralph-loop-process): The phase pipeline, task-state persistence, and worktree isolation that take a story to a merged pull request.
 - [Review process](https://jamescrowley321.github.io/identity-brain/docs/review-process): The five independent review lenses, what each catches, and the triage order. Every reviewer runs in a fresh context with no access to the implementation.
+- [Agent skills](https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md#skills): Skills are written once in .agents/skills/ for Claude Code, Codex and pi, with uv-run Python helpers; .claude/skills/ holds generated copies. resume-brain reconciles sessions, worktrees and PRs across the hub and its children.
 - [Ralph loop efficiency](https://jamescrowley321.github.io/identity-brain/docs/ralph-loop-efficiency): Token-waste audit and the prompt sizing that came out of it.
 
 ## Architecture and identity domain
@@ -34,6 +35,7 @@ Machine-readable repository and track facts: https://jamescrowley321.github.io/i
 - [IdP authorization comparison](https://jamescrowley321.github.io/identity-brain/docs/idp-rbac-comparison): RBAC and ReBAC across nine providers, and why the reference architecture owns RBAC and proxies ReBAC.
 - [Identity capability gaps](https://jamescrowley321.github.io/identity-brain/docs/identity-capability-gap-analysis-2026-09-05): Reusable gaps across the protocol, trust, resource-server, credential, relationship and conformance layers.
 - [OIDC certification analysis](https://jamescrowley321.github.io/identity-brain/docs/oidc-certification-analysis): Certification status, the standing decision that the hosted OIDF suite is the conformance standard, and the profile expansion plan.
+- [OIDC citation audit (2026-10-03)](https://jamescrowley321.github.io/identity-brain/docs/oidc-citation-audit-2026-10-03/audit): About 365 OIDC spec citations in identity-model checked against the specs, and the seven findings behind the citation epic (identity-model#852).
 - [Descope data model](https://jamescrowley321.github.io/identity-brain/docs/descope-data-model): How one provider maps onto OAuth 2.0 and OIDC — the dct and tenants claims, grant types, session management.
 
 ## Governed brain (research, gated, nothing built)

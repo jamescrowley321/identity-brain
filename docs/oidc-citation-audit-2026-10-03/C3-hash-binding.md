@@ -1,3 +1,10 @@
+---
+title: "Citation audit: at_hash and c_hash"
+description: "at_hash and c_hash citations and behavior, re-verified against Core 1.0 errata set 2 and the 2014 final."
+status: adopted
+last_verified: 2026-10-03
+---
+
 # C3-hash-binding: at_hash / c_hash citations and behavior
 
 Checkout: im-audit @ 1e3b6a6. Spec: Core 1.0 incorporating errata set 2 (`specs/openid-connect-core-1_0.txt`), cross-checked against the 2014 final at openid.net.

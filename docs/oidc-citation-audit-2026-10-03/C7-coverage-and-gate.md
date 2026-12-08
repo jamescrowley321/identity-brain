@@ -1,3 +1,10 @@
+---
+title: "Citation audit: coverage and a citation gate"
+description: "Where the sweep's coverage fell short, and a prototype mechanical gate that checks every OIDC citation against a section index."
+status: adopted
+last_verified: 2026-10-03
+---
+
 # C7: coverage gaps and a mechanical citation gate
 
 Repo: im-audit @ 1e3b6a6. Specs: scratchpad/specs/*.txt (Core = errata set 2).

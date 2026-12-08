@@ -1,3 +1,10 @@
+---
+title: "Citation audit: discovery and kid"
+description: "Discovery REQUIRED fields and their defaults, and key selection when a JWT carries no kid."
+status: adopted
+last_verified: 2026-10-03
+---
+
 # C6 — discovery REQUIRED fields + kid-less key selection
 
 Repo: im-audit @ 1e3b6a6. Specs: scratchpad/specs/*.txt.

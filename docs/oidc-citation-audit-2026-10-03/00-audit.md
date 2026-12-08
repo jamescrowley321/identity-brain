@@ -1,3 +1,10 @@
+---
+title: "OIDC citation audit: overview"
+description: "Roughly 365 OIDC spec citations in identity-model checked against Core 1.0 errata set 2, Discovery, Registration and the logout specs, and the seven findings that came out of it."
+status: adopted
+last_verified: 2026-10-03
+---
+
 # OIDC citation audit — identity-model @ 1e3b6a6 (origin/main), 2026-10-03
 
 Checked against: Core 1.0 (errata set 2), Discovery, Registration, RP-Initiated/Back-Channel Logout (final).

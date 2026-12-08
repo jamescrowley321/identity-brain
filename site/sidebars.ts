@@ -31,6 +31,20 @@ const sidebars: SidebarsConfig = {
         'oidc-certification-analysis',
         'ory-sso-provider-context',
         'ory-iac-automation-plan',
+        {
+          type: 'category',
+          label: 'OIDC citation audit (2026-10-03)',
+          link: {type: 'doc', id: 'oidc-citation-audit-2026-10-03/audit'},
+          items: [
+            'oidc-citation-audit-2026-10-03/C1-auth-time',
+            'oidc-citation-audit-2026-10-03/C2-azp',
+            'oidc-citation-audit-2026-10-03/C3-hash-binding',
+            'oidc-citation-audit-2026-10-03/C4-userinfo',
+            'oidc-citation-audit-2026-10-03/C5-backchannel-logout',
+            'oidc-citation-audit-2026-10-03/C6-discovery-and-kid',
+            'oidc-citation-audit-2026-10-03/C7-coverage-and-gate',
+          ],
+        },
       ],
     },
     {
