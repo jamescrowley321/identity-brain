@@ -18,6 +18,10 @@ Checked against: Core 1.0 (errata set 2), Discovery, Registration, RP-Initiated/
 > (for example "step 12" in `go/pkg/idtoken/doc.go:14`, and `exp` missing from the Logout Token
 > `_REQUIRED_CLAIMS` in `py/src/py_identity_model/core/logout_logic.py:57`); fixes are tracked
 > under identity-model#852.
+>
+> **Where the open work lives.** These pages are a dated audit. The fixes, and whether each is
+> done, are tracked under identity-model#852; issue states written in C1–C7 are as of
+> 2026-10-03 and are not maintained here.
 
 ## Incorrect
 

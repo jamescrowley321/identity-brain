@@ -3,7 +3,7 @@ title: "What you can build with it"
 sidebar_label: "What you can build"
 description: "What identity-model actually lets you do, organised by the problem you are trying to solve, with the RFC behind each and where it is available today."
 status: current
-last_verified: 2026-11-01
+last_verified: 2026-12-08
 ---
 
 # What you can build with it
@@ -14,11 +14,13 @@ yours: what are you trying to do, what does it take, and can you do it today.
 **Availability** is read from
 [`spec/capabilities.md`](https://github.com/jamescrowley321/identity-model/blob/main/spec/capabilities.md),
 which is the authoritative source. Python carries the full surface and is the certified
-reference; Go and Rust carry core and most of the extended tier. Where a row says Python
+reference; Go and Rust carry the core tier (except the configuration contract) plus
+introspection, revocation and token exchange, with DPoP shipped in Go and in progress in Rust
+(read 2026-12-08). Where a row says Python
 only, that is a parity gap being closed, not a design decision.
 
 "yes" below means the capability is present in that language's source. The matrix is
-stricter: on 2026-11-01 it marks Python `in-progress` for discovery, JWKS, authorization code,
+stricter: on 2026-12-08 it marks Python `in-progress` for discovery, JWKS, authorization code,
 UserInfo, client credentials, introspection, revocation, token exchange and DPoP, because
 Python still fails some of the shared conformance vectors for each (the matrix lists them).
 
@@ -135,13 +137,14 @@ Not a feature so much as the consequence of the others: the library talks to any
 specification-compliant provider, so the code that validates a token does not know or care
 who issued it.
 
-The conformance harness runs the same suite against **Keycloak**, **IdentityServer**,
-**node-oidc-provider** (one compose file, `infra/docker-compose.yml`) and a hosted
-**Descope** tenant (`infra/descope/`), plus the OpenID Foundation's
-hosted suite. `identity-stack` exercises the library against Descope, Ory, Keycloak and
-Zitadel end to end in a real application rather than against test doubles. Its
-[provider comparison](https://github.com/jamescrowley321/identity-stack/blob/main/docs/providers.md)
-shows, cell by cell, what each provider supports and the test or fixture behind it.
+The conformance harness runs the same suites against **Keycloak**, **IdentityServer**,
+**node-oidc-provider** and **Zitadel** (one compose file, `infra/docker-compose.yml`), plus
+cloud profiles for **Ory Network** and **Descope**, and the OpenID Foundation's hosted suite
+(identity-model's [`infra/README.md`](https://github.com/jamescrowley321/identity-model/blob/main/infra/README.md),
+read 2026-12-08). `identity-stack` exercises the library against Descope, Ory, Keycloak and
+Zitadel end to end in a real application rather than against test doubles; its sync adapters
+for each are in `backend/app/services/adapters/`. A cell-by-cell provider comparison for
+identity-stack was proposed in identity-stack#650 and had not merged on 2026-12-08.
 
 ---
 
@@ -163,8 +166,9 @@ The [program map](roadmap.md) links each to its tracking issue.
 - **Cross-language parity.** Closing the Go and Rust gaps above, in the order the
   capability matrix lists them.
 - **Certification breadth.** Dynamic RP, RP-Initiated Logout and Back-Channel Logout are
-  implemented and not yet certified; the hosted OIDF suite is the standing conformance
-  standard. See [OIDC certification analysis](oidc-certification-analysis.md).
+  implemented and pass locally, but had no hosted-suite results on 2026-12-08; the hosted OIDF
+  suite is the standing conformance standard. Tracked in identity-model#473 and
+  identity-model#607. See [OIDC certification analysis](oidc-certification-analysis.md).
 - **Injected configuration.** Callers pass a plain settings object in; the library never
   reads the environment on its own. Optional helpers build settings from environment
   variables or any mapping, and callers can write their own. Tracked in

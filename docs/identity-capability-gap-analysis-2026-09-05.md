@@ -2,7 +2,7 @@
 title: "Identity Capability Gap Analysis"
 sidebar_label: "Identity capability gaps"
 description: "Reusable capability gaps across the protocol, trust, resource-server, credential, relationship, and conformance layers."
-status: current
+status: proposed
 last_verified: 2026-09-15
 ---
 

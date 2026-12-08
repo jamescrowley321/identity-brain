@@ -8,8 +8,8 @@ last_verified: 2026-09-15
 
 # Ideas
 
-Recorded thinking that is **not planned work**. Nothing here is scheduled, estimated, or
-tracked by a GitHub issue. Things graduate out of this file by becoming a track in
+Recorded thinking that is **not planned work**. Nothing here is scheduled or estimated, and
+only the parts that have graduated (marked below) are tracked by a GitHub issue. Things graduate out of this file by becoming a track in
 [`roadmap.md`](roadmap.md), or they stay here.
 
 ---
@@ -30,7 +30,8 @@ are **Supabase** and **Cloudflare**, co-hosted alongside other projects rather t
 dedicated infrastructure. Terraform is the source of truth for whatever gets deployed.
 
 **Nothing is deployed today.** `identity-stack` is docker-compose only, and `infra/` is
-Descope and Ory SaaS configuration rather than hosting. So this constraint breaks nothing —
+provider and service configuration (Descope, Ory, Keycloak, Zitadel, OpenFGA; listed
+2026-12-08) rather than hosting. So this constraint breaks nothing —
 it constrains future choices.
 
 ### What the constraint implies
@@ -63,7 +64,8 @@ assumption.
 
 ## Certification listing refresh
 
-The OpenID certification names `py-identity-model 3.1.0`; the library ships `3.18.1`. What
+The OpenID certification names `py-identity-model 3.1.0`; the latest stable release on PyPI
+was `4.1.2` on 2026-12-08. Also tracked under identity-model#242. What
 the Foundation requires to refresh a listing for a newer version is not established. Tracked
 as task 7 of
 [`pim-conformance-evidence.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/ralph-prompts/pim-conformance-evidence.md)

@@ -2,12 +2,19 @@
 title: "System Architecture"
 description: "C4 context and component architecture, the canonical identity ER model, the request lifecycle, and the consolidated ADR index."
 status: current
-last_verified: 2026-11-01
+last_verified: 2026-12-08
 ---
 
 # System Architecture
 
-Unified technical overview of the auth workspace. For the decisions behind it, see the [consolidated ADR index](#consolidated-adr-index) below; for the tracks, the [roadmap](roadmap.md).
+Unified technical overview of the platform the hub plans. For the decisions behind it, see the [consolidated ADR index](#consolidated-adr-index) below; for the tracks, the [roadmap](roadmap.md).
+
+**Each child owns its own architecture.** identity-stack keeps
+[`docs/architecture.md`](https://github.com/jamescrowley321/identity-stack/blob/main/docs/architecture.md)
+and twelve live ADRs in
+[`docs/adr/`](https://github.com/jamescrowley321/identity-stack/tree/main/docs/adr) (checked
+2026-12-08); where this page and those disagree, those win. This page is the cross-repository
+summary.
 
 ## System Context
 
@@ -16,8 +23,9 @@ graph TB
     dev(["Developer"])
     user(["End User"])
 
-    subgraph workspace["Auth Workspace"]
+    subgraph workspace["identity-brain hub and its children"]
         ap["identity-brain<br/>BMAD planning hub"]
+        oss["oss-admin<br/>GitHub administration (Terraform)"]
         tfp["terraform-provider-descope<br/>Terraform provider"]
         is["identity-stack<br/>FastAPI + React SaaS app"]
         im["identity-model<br/>Polyglot OIDC/OAuth2 client libs (Python/Go/Rust)"]
@@ -25,6 +33,8 @@ graph TB
 
     subgraph external["External Services"]
         descope["Descope"]
+        idps["Ory · Keycloak · Zitadel"]
+        fga["OpenFGA"]
         pg["PostgreSQL"]
         redis["Redis"]
         tyk["Tyk Gateway"]
@@ -40,7 +50,11 @@ graph TB
 
     is -->|py-identity-model| im
     is --> descope
+    is --> idps
+    is --> fga
     is --> pg
+    dev --> oss
+    oss --> hcp
     tfp --> descope
     tfp --> hcp
     varsets -.-> is
@@ -89,10 +103,11 @@ graph TB
 +---------------------------------------------------------+
 |                   Dependencies                          |
 |  PyJWT (decode/verify)  httpx (HTTP)  cryptography (DPoP)|
+|  anyio  async-lru                                       |
 +---------------------------------------------------------+
 ```
 
-**Protocol coverage:** Discovery (RFC 8414), JWKS (RFC 7517), JWT Validation (RFC 7519), Auth Code + PKCE (RFC 7636), DPoP (RFC 9449), PAR (RFC 9126), JAR (RFC 9101), Device Auth (RFC 8628), Token Exchange (RFC 8693), Introspection (RFC 7662), Revocation (RFC 7009), Refresh (RFC 6749 §6), FAPI 2.0 Security Profile.
+**Protocol coverage:** Discovery (RFC 8414), JWKS (RFC 7517), JWT Validation (RFC 7519), Auth Code + PKCE (RFC 7636), DPoP (RFC 9449), PAR (RFC 9126), JAR (RFC 9101), Device Auth (RFC 8628), Token Exchange (RFC 8693), Introspection (RFC 7662), Revocation (RFC 7009), Refresh (RFC 6749 §6), Dynamic Client Registration (RFC 7591), mTLS and certificate-bound tokens (RFC 8705), `private_key_jwt` (RFC 7523), authorization-response `iss` (RFC 9207), JARM, RP-Initiated and Back-Channel Logout, FAPI 2.0 Security Profile. The per-capability, per-language list is [`spec/capabilities.md`](https://github.com/jamescrowley321/identity-model/blob/main/spec/capabilities.md) (dependencies and coverage checked against `py/pyproject.toml` and the matrix on 2026-12-08).
 
 ### identity-model
 
@@ -105,7 +120,7 @@ One cross-language OIDC/OAuth2 client-library monorepo with a shared conformance
 |                        React Frontend                          |
 |  react-oidc-context + oidc-client-ts                          |
 |  shadcn/ui + Tailwind CSS v4                                  |
-|  OAuth2 authorization code flow → Descope (or Ory) login      |
+|  OAuth2 authorization code flow → Descope/Ory/Keycloak/Zitadel|
 +---------------------------------------------------------------+
         |                                      |
         | /api/* (proxy in dev)                | OIDC login
@@ -140,15 +155,20 @@ One cross-language OIDC/OAuth2 client-library monorepo with a shared conformance
 |  +--------v----------+  +-------v-----------------+           |
 |  | PostgreSQL 16     |  | IdentityProviderAdapter |           |
 |  | (canonical store) |  |   DescopeSyncAdapter    |           |
-|  | 9 identity tables |  |   OrySyncAdapter        |           |
+|  | 16 tables         |  |   OrySyncAdapter        |           |
+|  |                   |  |   KeycloakSyncAdapter   |           |
+|  |                   |  |   ZitadelSyncAdapter    |           |
 |  |                   |  |   NoOpSyncAdapter       |           |
 |  +-------------------+  +-------------------------+           |
 +---------------------------------------------------------------+
         |                           |
         v                           v
-   PostgreSQL               Descope Management API
-   (source of truth)        (sync target)
+   PostgreSQL               Provider management APIs
+   (source of truth)        (sync targets)
 ```
+
+Adapters and table count checked against `identity-stack/backend/app/services/adapters/` and
+the models' `__tablename__`s on 2026-12-08.
 
 ### terraform-provider-descope
 
@@ -185,7 +205,7 @@ One cross-language OIDC/OAuth2 client-library monorepo with a shared conformance
 +------------------------------------------+
 ```
 
-## Canonical Identity Data Model (PRD 5)
+## Canonical Identity Data Model
 
 ```mermaid
 erDiagram
@@ -239,7 +259,7 @@ erDiagram
     providers {
         uuid id PK
         string name UK
-        string type "descope | ory | oidc-generic"
+        string type "descope | ory | entra | cognito | oidc"
         string issuer_url
         string[] capabilities
         boolean active
@@ -321,8 +341,12 @@ graph LR
 | gateway | + tyk-init + tyk-gateway + tyk-redis | Tyk validates JWTs in front of the backend |
 | full | Same as gateway (placeholder) | Reserved for future services |
 | infra | redis + aspire-dashboard (opt-in, combinable) | Observability and cache |
+| keycloak | a local Keycloak | Keycloak as the provider |
+| zitadel | a local Zitadel and its supporting services | Zitadel as the provider |
+| openfga | OpenFGA and its store | Relationship authorization backend |
 
-Checked against `identity-stack/docker-compose.yml` on 2026-11-01.
+Checked against `identity-stack/docker-compose.yml` on 2026-12-08; its header comment lists the
+exact commands.
 
 ## Secrets
 
@@ -350,7 +374,11 @@ client per month — against a constraint that everything must be free.
 ## Consolidated ADR Index
 
 The source documents named below are no longer in the working tree (checked 2026-11-01); they
-live in git history, and this table is the surviving record.
+live in git history, and this table is the surviving record of the decisions made in the hub.
+Decisions made since live in identity-stack's own
+[`docs/adr/`](https://github.com/jamescrowley321/identity-stack/tree/main/docs/adr), which
+overlaps this table in places: ADR-CANON-5 is restated as its `0001-services-return-result`,
+and ADR-CANON-8 overlaps its `0009-provider-registrations-and-one-tenant-resolver`.
 
 | ADR | Document | Decision | Rationale |
 |-----|----------|----------|-----------|

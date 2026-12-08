@@ -19,10 +19,14 @@ purpose: >-
 
 **Author:** James
 **Date:** 2026-08-13
-**Status:** Draft (pre-BMAD input)
+**Status:** Draft (pre-BMAD input), overtaken by the build: Ory support ships in identity-stack (see the note below)
 
-> **Since this was written (checked against identity-stack `main` on 2026-11-01).** Much of the
-> "current state" below has moved on; the work is tracked in identity-stack#376–#378.
+> **Since this was written (checked against identity-stack `main` on 2026-11-01, and again on
+> 2026-12-08).** Much of the "current state" below has moved on; the work is tracked in
+> identity-stack#376–#378. On 2026-12-08 identity-stack had `OrySyncAdapter`
+> (`backend/app/services/adapters/ory.py`), Ory Terraform under `infra/ory/`, an Ory end-to-end
+> test, and a frontend `useTenants` that reads `GET /api/identity` rather than the Descope
+> `tenants` claim.
 >
 > - The backend accepts Ory tokens: `backend/app/middleware/providers.py` builds provider
 >   configs from `ORY_ISSUER_URL` (and `ORY_AUDIENCE`). `_accepted_issuers` no longer exists.

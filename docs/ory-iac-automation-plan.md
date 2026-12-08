@@ -18,7 +18,7 @@ purpose: >-
 
 # Ory IaC & Automation Plan
 
-**Author:** James · **Date:** 2026-08-19 · **Status:** Draft
+**Author:** James · **Date:** 2026-08-19 · **Status:** Draft; built since in a different shape — see *As built* below
 
 Backs **Epic 1 (Ory Network Provisioning)** of
 `_bmad-output/planning-artifacts/epics-ory-sso-provider.md`. Read the framing in
