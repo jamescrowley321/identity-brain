@@ -1,3 +1,10 @@
+---
+title: "Citation audit: azp"
+description: "azp rules miscited and enforced as unconditional MUSTs that Core errata 2 does not require; a behavior bug, not just citation text."
+status: adopted
+last_verified: 2026-10-03
+---
+
 # C2-azp — azp rules miscited, and enforced as unconditional MUSTs
 
 **Verdict: this is a behavior bug, not just doc text.** All three languages unconditionally enforce two azp rules that errata-2 Core does not require:
