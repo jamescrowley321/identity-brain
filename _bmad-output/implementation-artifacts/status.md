@@ -60,6 +60,8 @@ stale only when a new epic is written, never merely because work progressed.
 | `planning-artifacts/epics/epic-provider-neutral-api.md` | [#672](https://github.com/jamescrowley321/identity-stack/issues/672) epic; stories #673–#683 |
 | `planning-artifacts/epics/epic-keycloak-provider.md` | [#552](https://github.com/jamescrowley321/identity-stack/issues/552) epic; stories #553–#557, #559, #561, #562 (authorization model superseded) |
 | `planning-artifacts/epics/epic-keycloak-canonical-authorization.md` | [#552](https://github.com/jamescrowley321/identity-stack/issues/552) epic; stories #655–#661 |
+| `ralph-prompts/keycloak-zitadel.md` + `hats/keycloak-zitadel.yml` | #584, #566, #557, #559, #554, #561, #562, #586, #613, #617, #618, #606, #607, #587, #588 |
+| `ralph-prompts/zitadel.md` + `hats/keycloak-zitadel.yml` | #565, #567, #568, #569, #570 |
 | `ralph-prompts/ory-frontend-logout.md` | #377, #378 |
 
 ### terraform-provider-descope / oss-admin — Track 3
