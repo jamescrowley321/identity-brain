@@ -3,7 +3,7 @@ title: "Documentation Index"
 sidebar_label: "Documentation index"
 description: "Index of the planning knowledge base: the program map, how work gets done, identity-domain analysis, and the governed-brain research."
 status: current
-last_verified: 2026-09-15
+last_verified: 2026-12-08
 ---
 
 # Documentation Index
@@ -22,8 +22,11 @@ maps each planning artifact to the issue tracking it.
 
 ## Start here
 
+- **[How the brain works](how-the-brain-works.md)** — what this repository is and is not, the
+  hub-and-children layout, where truth lives, and how a piece of work moves from an idea to a
+  merged pull request. **New here? Read this first.**
 - **[What you can build](what-you-can-build.md)** — the capabilities organised by the problem
-  they solve, the RFC behind each, and where each one is available today. **Read this first.**
+  they solve, the RFC behind each, and where each one is available today.
 - **[Program map](roadmap.md)** — the four tracks, what each is for, and where its work is
   tracked.
 - **[System architecture](system-architecture.md)** — C4 context, component architecture,

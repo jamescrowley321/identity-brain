@@ -4,45 +4,55 @@ Quick reference for running autonomous task execution with [Ralph Orchestrator](
 
 ## Architecture
 
-All prompts use the **router + shared phase file** pattern:
-- **Router** (`ralph-prompts/*.md`): task queue, routing logic, domain rules (396–2,332 words measured 2026-11-01)
-- **Phase files** (`ralph-prompts/phases/*.md`): generic, shared across all loops (~75–650 words each)
-- **Review agents** (`ralph-prompts/review-agents/*.md`): loaded only by subagents during review phase
+Two loop shapes; [docs/ralph-loop-process.md](../../docs/ralph-loop-process.md#two-loop-shapes) compares them.
+
+- **Phase router.** The prompt (`ralph-prompts/*.md`) holds the queue, routing and rules; each iteration loads one shared phase file (`ralph-prompts/phases/*.md`). Review agents (`ralph-prompts/review-agents/*.md`) are loaded only by subagents during the review phase. State: `.claude/task-state.md`.
+- **Hat collection.** The prompt holds the queue, rules and gates; `ralph-prompts/hats/<loop>.yml` defines the Stacker → Builder → Critic → Shipper roles. State: `.ralph/stack-ledger.md` and `.ralph/specs/`.
+
+Loop prompts measured 412–3,774 words on 2026-12-08 (`wc -w`).
 
 ## Running
 
 ```bash
-# Creates /tmp/<loop>-ralph off origin/<base>, installs the prompt as PROMPT.md,
-# loads hats/<loop>.yml if it exists, and runs ralph.
+# From the hub: creates worktrees/<repo>/ralph-<loop> off origin/<base>, installs the prompt
+# as PROMPT.md, loads hats/<loop>.yml if it exists, and runs ralph.
 _bmad-output/implementation-artifacts/ralph-prompts/run.sh <loop-name> [repo] [base]
+
+# Two loops in the same repo at once: give this one its own clone.
+RALPH_CLONE=1 _bmad-output/implementation-artifacts/ralph-prompts/run.sh identity-model-cert-go identity-model main
 ```
 
-`repo` is the local directory under `~/repos/auth/` (default `identity-model`); `base` defaults to `main`. One loop per repo at a time.
-
-Each iteration completes one phase, persists state to `.claude/task-state.md`, and exits.
+`repo` is the child's GitHub name (default `identity-model`), read from `repos/jamescrowley321/<repo>/` and falling back to `~/repos/auth/<repo>/`; `base` defaults to `main`. One loop per repo at a time unless `RALPH_CLONE=1`. Relaunching reuses the existing worktree and its state. A hat file's header gives the launch command when it differs (`keycloak-zitadel` and `zitadel` need a worktree under `$HOME` and their own core config, so they do not use `run.sh`; `fastapi-identity-stack` and `identity-model-stack` take a base branch).
 
 ## Available Prompts
 
-| Prompt | Purpose | Target Repos |
-|--------|---------|-------------|
-| `run-next-task.md` | General task execution from queue | All repos |
-| `ory-frontend-logout.md` | Ory SSO provider — Epic 4 (provider-agnostic frontend) + Epic 5 (provider-aware logout + E2E); worktree-based, RED/BLUE gate | identity-stack |
-| `pim-fapi2-hardening.md` | FAPI2 RP gating items (private_key_jwt, RFC 9207) + jwks-cache LRU (worktree-run) | identity-model |
-| `token-harness.md` | TH-1..TH-3: RS boot + correctness matrix + Locust load/soak + feature-proof (worktree-run) | identity-model |
-| `pim-capacity-breakpoint.md` | TH-4: capacity & breakpoint — ramp-to-SLO-breach, worker scaling, nightly full sweep (worktree-run) | identity-model |
-| `identity-model-go-rust-parity.md` | **Go/Rust catch-up** — Rust extended tier (revocation, token exchange, DPoP), Go advanced tier (client auth, PAR), cross-language correctness fixes. Supersedes `identity-model-rust-extended.md` (worktree-run) | identity-model |
-| `pim-conformance-evidence.md` | **Finish OIDF conformance** — make the hosted suite the CI standard across all twelve plans, then evidence packages for the next certification round + FAPI 2.0 (worktree-run) | identity-model |
-| `identity-model-stack.md` | Stacked-PR series off `main`, driven by the hat collection `hats/identity-model-stack.yml` (Stacker → Builder → Critic → Shipper); never merges | identity-model |
-| `planning-reality-audit.md` | Read-first, one-shot audit: finds where the planning artifacts, the sibling repos' actual state and their open GitHub issues disagree. Not a fix loop | identity-brain (reads all repos) |
-| `retro-review-sweep.md` | **Retrospective review audit** — run the blind-peer-review lenses against already-merged, unreviewed PRs and file issues for confirmed findings. One-shot, fresh session, files issues but fixes nothing | identity-model (any repo) |
+The directory is authoritative; this table was read from it on 2026-12-08. Which issues each loop drives is in [`status.md`](status.md).
 
-> Completed one-shot loops (PRD 5 `canonical-identity`, PRD 2 `api-gateway`, `repository-base-refactor`, dated planning sessions) are listed in [`_archive/README.md`](../../_archive/README.md); the files live in git history.
+| Prompt | Shape | Purpose | Target repo |
+|--------|-------|---------|-------------|
+| `run-next-task.md` | phases | General task execution: the next open issue of the epic being driven | any |
+| `planning-reality-audit.md` | one-shot | Read-first audit of where planning artifacts, the children's actual state and their open issues disagree. Not a fix loop | identity-brain (reads all repos) |
+| `retro-review-sweep.md` | one-shot | Run the blind-peer-review lenses against already-merged, unreviewed PRs and file issues for confirmed findings. Fixes nothing | any |
+| `keycloak-zitadel.md` | hats | Keycloak and Zitadel providers, canonical authorization and sync; every story from `main`, waits for a person to merge each PR | identity-stack |
+| `zitadel.md` | hats (`keycloak-zitadel.yml`) | The remaining Zitadel stories | identity-stack |
+| `ory-frontend-logout.md` | phases | Ory: provider-agnostic frontend and provider-aware logout with E2E; RED/BLUE gate | identity-stack |
+| `fastapi-identity-stack.md` | hats | Stacked PRs for the fastapi-identity-model gaps | identity-model |
+| `identity-model-stack.md` | hats | Stacked-PR series off `main`; never merges | identity-model |
+| `identity-model-contract.md` | hats | Re-base Go and Rust on the Python 5.0 contract | identity-model |
+| `identity-model-cert-go.md`, `identity-model-cert-rust.md` | hats | OIDF RP certification for Go and Rust, continuing through every RP plan; run side by side with `RALPH_CLONE=1` | identity-model |
+| `identity-model-parity-1.md`, `identity-model-parity-2.md` | hats | Cross-language parity: enforcement, Python and semantics; then Go and Rust | identity-model |
+| `identity-model-v5-conformance.md`, `identity-model-v5-fapi.md` | hats | py 5.0 conformance coverage and FAPI completeness | identity-model |
+| `identity-model-go-rust-parity.md` | phases | Go/Rust catch-up: Rust extended tier, Go advanced tier, cross-language fixes | identity-model |
+| `pim-conformance-evidence.md` | phases | Make the hosted OIDF suite the CI standard, then evidence for the next certification round | identity-model |
+| `pim-fapi2-hardening.md` | phases | FAPI 2.0 RP gating items (`private_key_jwt`, RFC 9207) and the JWKS cache | identity-model |
+| `token-harness.md` | phases | Resource-server token harness: boot, correctness matrix, Locust load and soak | identity-model |
+| `pim-capacity-breakpoint.md` | phases | Capacity and breakpoint: ramp to SLO breach, worker scaling, nightly sweep | identity-model |
 
-> **One workstream per repo.** `identity-model-go-rust-parity.md` and `pim-conformance-evidence.md` both
-> target `identity-model`. Run them sequentially — wait for one to write LOOP_COMPLETE before starting the
-> other. The same applies to any other loop touching that repo.
+`RED-BLUE-GATE.md` is a gate that other prompts include, not a loop.
 
-## Phase Pipeline
+> Completed one-shot loops (`canonical-identity`, `api-gateway`, `repository-base-refactor`, dated planning sessions) are listed in [`_archive/README.md`](../../_archive/README.md); the files live in git history.
+
+## Phase Pipeline (phase routers)
 
 Feature: `setup → analyze → implement → test → review → review-fix → pr → docs → ci → complete` (`run-next-task.md`: no `setup` or `docs`)
 Fix: `(setup →) fix → test → review → review-fix → ci → complete`
@@ -52,10 +62,11 @@ Review phase spawns conditional subagents based on change scope (auth changes ge
 ## Monitoring
 
 ```bash
-cat .claude/task-state.md       # Current phase and task
+cat .claude/task-state.md       # Phase router: current phase and task
+cat .ralph/stack-ledger.md      # Hat collection: current story and history
 git worktree list               # Active worktrees
-/ralph-status                   # Full dashboard
-/ralph-audit                    # Token efficiency audit
+/ralph-status                   # Full dashboard (the ralph-status skill)
+/ralph-audit                    # Token efficiency audit (the ralph-audit skill)
 ```
 
 ## Adjusting the Queue
