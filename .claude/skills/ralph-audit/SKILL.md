@@ -1,128 +1,60 @@
 ---
 name: ralph-audit
-description: Audit ralph loop infrastructure for token waste and efficiency regressions. Checks prompt sizes, phase files, CLAUDE.md bloat, ralph.yml configs, review agent overhead, and reports findings with estimated token impact. Use when the user says "audit ralph", "check loop efficiency", "ralph audit", or "token waste check".
-allowed-tools: Bash, Read, Glob, Grep
+description: Audit ralph loop infrastructure for token waste and efficiency regressions. Checks prompt sizes, phase files, agent instruction file (AGENTS.md, CLAUDE.md) bloat, ralph.yml configs, review agent overhead, and reports findings with estimated token impact. Use when the user says "audit ralph", "check loop efficiency", "ralph audit", or "token waste check".
 ---
 
 # Ralph Loop Token Efficiency Audit
 
-Audit the ralph loop infrastructure across the auth workspace for token waste vectors. Reference doc: `~/repos/auth/identity-stack-planning/docs/ralph-loop-efficiency.md`
+Audit the ralph loop infrastructure for token waste. Works in any harness: every step is a
+shell command or a plain instruction. Reference: `docs/ralph-loop-efficiency.md` in the
+hub.
 
-## Step 1: Measure prompt sizes
+Loop prompts live in the hub at `_bmad-output/implementation-artifacts/ralph-prompts/`.
+This audit only reads them: loop prompts may be mid-run, so changes go through a pull
+request and James's judgement, never a direct edit (`AGENTS.md`, *Do not touch*).
 
-Read all ralph prompt files and calculate word counts:
+## Step 1: Measure
 
-```bash
-for f in ~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/*.md; do
-  echo "$(wc -w < "$f") words — $(basename "$f")"
-done | sort -rn
-```
-
-**Flag:** Any prompt >800 words (except completed epics and one-shot prompts like `planning-reality-audit.md` or `retro-review-sweep.md`). Self-contained prompts (>1,000 words with inline phase instructions) should be converted to the router + phase file pattern.
-
-**Check for inline phases:** For each prompt >800 words, grep for `### review-blind` or `### review-edge` or `### execute` — presence indicates inline phases that should be externalized.
-
-## Step 2: Measure phase file sizes
+From the hub root, or any hub worktree:
 
 ```bash
-for f in ~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/phases/*.md; do
-  echo "$(wc -w < "$f") words — $(basename "$f")"
-done | sort -rn
+uv run .agents/skills/ralph-audit/scripts/measure.py
 ```
 
-**Flag:** Any phase file >300 words. Phase files should be concise and generic.
+The script is standard-library Python and read-only. Each section prints its threshold;
+a line starting `WARN` is over it.
 
-**Check for persona file reads:** Grep phase files for `Read.*_bmad.*agents` — this pattern wastes tokens loading BMAD persona files (should be replaced with inline 1-sentence directives).
+| Section | Threshold | Why |
+|---|---|---|
+| Loop prompts | > 800 words, except one-shot prompts (`planning-reality-audit.md`, `retro-review-sweep.md`, `RED-BLUE-GATE.md`) and completed epics. `INLINE` marks phase sections (`### review-blind`, `### review-edge`, `### execute`) written into the prompt | Loaded every iteration. A self-contained prompt over 1,000 words should become the router + phase-file pattern |
+| Phase files | > 300 words. `PERSONA` marks a read of a BMAD persona file | Phase files should be concise and generic; persona reads should be a one-sentence directive |
+| Review agents | > 700 words | Loaded by review subagents: less critical, but per-story cost |
+| Agent instruction files | workspace > 800 words, repo > 1,500 words. Also counts mermaid diagrams and code blocks over 10 lines | `AGENTS.md` and `CLAUDE.md` load into every iteration of every loop. Mermaid is loaded as text and never rendered |
+| `ralph.yml` | `max_consecutive_failures` > 5 or missing; `timeout` > 1200 or missing | Unbounded retries and iterations burn tokens on unrecoverable errors |
+| Review phase | conditional reviewer selection, diff-stat scope detection, red team only on auth changes | Every reviewer on every diff is the largest avoidable cost |
+| Review-fix phase | delta re-review (fix commits only), at most 3 iterations, `## Pre-Review SHA` tracking | A full-diff re-review repeats the whole review |
+| Anchor phase | `phases/anchor.md` must not exist | Replaced by the SHA check in implement |
 
-## Step 3: Measure CLAUDE.md sizes
+The pattern checks for the review phases are heuristics. Before reporting a `WARN` from
+them, read the phase file and confirm it.
 
-```bash
-wc -w ~/repos/auth/CLAUDE.md ~/repos/auth/identity-model/CLAUDE.md ~/repos/auth/identity-stack-planning/CLAUDE.md ~/repos/auth/terraform-provider-descope/CLAUDE.md 2>/dev/null
-```
+## Step 2: Estimate the per-story token budget
 
-**Flag:** Workspace CLAUDE.md >800 words. Repo-specific CLAUDE.md >1,500 words. These are loaded into EVERY iteration of EVERY loop.
-
-**Check for bloat patterns:** Grep CLAUDE.md files for large sections that loops don't need:
-- Mermaid diagrams (loaded as text, never rendered)
-- Detailed examples with code blocks (>10 lines)
-- Tables with >5 rows
-
-## Step 4: Check ralph.yml configs
-
-Read ralph.yml from each application repo:
-
-```bash
-cat ~/repos/auth/identity-stack/ralph.yml
-cat ~/repos/auth/identity-model/ralph.yml
-cat ~/repos/auth/terraform-provider-descope/ralph.yml 2>/dev/null
-```
-
-**Flag:**
-- `max_consecutive_failures` > 5 (wastes tokens on unrecoverable errors)
-- `timeout` > 1200 (15 min should be sufficient)
-- Missing `max_consecutive_failures` (uses permissive default)
-- Missing `timeout` (no safety bound on iteration time)
-
-## Step 5: Measure review agent templates
-
-```bash
-for f in ~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/review-agents/*.md; do
-  echo "$(wc -w < "$f") words — $(basename "$f")"
-done | sort -rn
-```
-
-**Flag:** Any review agent >700 words. These are loaded by subagents (so not as critical), but still contribute to per-story cost.
-
-## Step 6: Check review phase for conditional logic
-
-Read `~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/phases/review.md`
-
-**Flag:**
-- No conditional reviewer selection (all reviewers always run)
-- Missing diff-stat based scope detection
-- Red Team not conditional on auth changes
-
-## Step 7: Check review-fix for delta re-review
-
-Read `~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/phases/review-fix.md`
-
-**Flag:**
-- Re-reviews use full PR diff instead of delta (fix commits only)
-- Max iterations >3
-- No `## Pre-Review SHA` tracking mentioned
-
-## Step 8: Check for anchor phase (should not exist)
-
-```bash
-ls ~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/phases/anchor.md 2>/dev/null && echo "WARN: anchor.md still exists — should be deleted (replaced by SHA check in implement)"
-```
-
-## Step 9: Estimate per-story token budget
-
-Calculate estimated tokens per story for the most common loop type:
+For the most common loop type (about 4 tokens per 3 words):
 
 ```
 Iterations per story:
-  setup(1) + analyze(1) + implement(1) + test(1) + review(1 + N subagents) + review-fix(1-3) + pr(1) + docs(1) + ci(1) + complete(1) = 10-13 iterations
+  setup(1) + analyze(1) + implement(1) + test(1) + review(1 + N subagents) + review-fix(1-3)
+  + pr(1) + docs(1) + ci(1) + complete(1) = 10-13 iterations
 
 Per iteration baseline:
-  CLAUDE.md (workspace + repo): ~X tokens
-  PROMPT.md (router): ~Y tokens
-  Phase file: ~Z tokens
-  task-state.md: ~200-2000 tokens
-  = ~A tokens baseline
+  instruction files (workspace + repo) + router prompt + phase file + task-state (~200-2000)
 
-Review subagents (per agent):
-  CLAUDE.md: ~X tokens
-  Agent template: ~400-600 tokens
-  Diff: ~1000-5000 tokens
-  Codebase reads: ~3000-5000 tokens
-  = ~B tokens per subagent
+Per review subagent:
+  instruction files + agent template (~400-600) + diff (~1000-5000) + codebase reads (~3000-5000)
 ```
 
-## Step 10: Produce the report
-
-Format as a structured audit report:
+## Step 3: Report
 
 ```
 ## Ralph Loop Efficiency Audit
@@ -130,27 +62,27 @@ Format as a structured audit report:
 ### Summary
 - Total prompt words: X (target: <5,000 for active prompts)
 - Total phase file words: X (target: <1,500)
-- CLAUDE.md words: X workspace + X repo (target: <800 + <1,500)
+- Instruction file words: X workspace + X repo (target: <800 + <1,500)
 - Estimated tokens per story: ~X (target: <120,000)
 
 ### Findings
 
 #### WARN (should address)
-- [file] description — estimated waste: X tokens/story
+- [file] description, estimated waste: X tokens/story
 
 #### INFO (acceptable)
-- [file] description — within bounds
+- [file] description, within bounds
 
 ### Token Budget Breakdown
 | Component | Words | Tokens (est.) | Loaded |
 |-----------|-------|--------------|--------|
-| Workspace CLAUDE.md | X | X | Every iteration |
-| Repo CLAUDE.md | X | X | Every iteration |
+| Workspace instruction file | X | X | Every iteration |
+| Repo instruction file | X | X | Every iteration |
 | Router prompt (avg) | X | X | Every iteration |
 | Phase file (avg) | X | X | Every iteration |
 | Review agents (4x) | X | X | Review phase |
 | Architecture doc | X | X | Analyze phase |
 
 ### Recommendations
-[If any WARN findings, list specific remediation steps]
+[For each WARN, the specific remediation]
 ```

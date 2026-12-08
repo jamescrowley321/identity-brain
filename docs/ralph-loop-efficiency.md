@@ -107,10 +107,11 @@ Fix tasks: `setup → fix → test → review → review-fix → ci → complete
 
 ## Auditing
 
-Run `/ralph-audit` to check for token waste regressions. The audit checks:
+Run the `ralph-audit` skill (`/ralph-audit` in Claude Code; it is in `.agents/skills/` for
+every harness) to check for token waste regressions. The audit checks:
 1. Prompt sizes (flag any >800 words)
 2. Phase file sizes (flag any >300 words)
-3. CLAUDE.md sizes (flag workspace >800 words, repo-specific >1,500 words)
+3. Agent instruction file sizes, `AGENTS.md` and `CLAUDE.md` (flag workspace >800 words, repo-specific >1,500 words)
 4. ralph.yml settings (max_consecutive_failures, timeout)
 5. Review agent template sizes
 6. Self-contained prompts (any prompt with inline phase instructions)

@@ -130,9 +130,9 @@ that owns it.
 
 **Older checkouts.** Repositories cloned elsewhere before this layout keep working, along
 with any worktrees and loops running from them. The `run.sh` launcher and the `ralph-status`
-skill use the hub's child clones first and fall back to `~/repos/auth/`; a loop already
-running in a `/tmp` worktree resumes there. The runner guide and the `ralph-audit` skill still
-assume `~/repos/auth/`, and the
+and `ralph-audit` skills use the hub's child clones first and also read `~/repos/auth/`; a
+loop already running in a `/tmp` worktree resumes there. The runner guide still assumes
+`~/repos/auth/`, and the
 [loop process](ralph-loop-process.md) and [glossary](glossary.md) still describe `/tmp`
 worktrees for it. Do not move a checkout that has worktrees or a
 running loop; clone fresh into `repos/` and let the old one drain. Wherever a repository is

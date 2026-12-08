@@ -22,11 +22,12 @@ BMAD-METHOD v6.12.0 is installed at `_bmad/`, which is tracked. The `/bmad-*` sk
 | `/bmad-create-epics-and-stories` | Break work into implementable units |
 | `/bmad-agent-pm`, `/bmad-agent-architect` | Engage a specific BMAD persona |
 | `/ralph-status` | Real-time summary of active ralph loops across the workspace |
+| `/ralph-audit` | Token-efficiency audit of the ralph loop prompts, phase files and configs |
 | `/resume-brain` | Where was I? Reconciles sessions, worktrees and PRs across the hub and its children, cleans up what is safe, starts the next item |
 
 This repository's own skills — `ralph-audit`, `ralph-status` and `resume-brain` — are tracked.
-The `bmad-*` ones are not. `resume-brain` is written once in `.agents/skills/` for every
-harness, and `.claude/skills/resume-brain/` is a generated copy: see *Skills* in `AGENTS.md`.
+The `bmad-*` ones are not. Each is written once in `.agents/skills/` for every harness, and
+its `.claude/skills/<name>/` folder is a generated copy: see *Skills* in `AGENTS.md`.
 
 ## Worktrees and child repositories
 
