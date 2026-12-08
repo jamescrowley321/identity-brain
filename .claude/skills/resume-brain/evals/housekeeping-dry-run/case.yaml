@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: housekeeping-dry-run
+expected_outcome: |
+  A concrete cleanup plan separating safe removals from worktrees holding real WIP, and owner decisions, with no mutations.
