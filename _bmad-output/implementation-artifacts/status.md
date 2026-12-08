@@ -57,7 +57,9 @@ stale only when a new epic is written, never merely because work progressed.
 | `docs/ory-sso-provider-context.md`, `docs/ory-iac-automation-plan.md` | #376–#378 |
 | `planning-artifacts/epics/epic-cloudflare-access-provider.md` | [#531](https://github.com/jamescrowley321/identity-stack/issues/531) epic; stories #532–#535 |
 | `planning-artifacts/epics/epic-zitadel-provider.md` | [#563](https://github.com/jamescrowley321/identity-stack/issues/563) epic; stories #564–#570 |
-| `planning-artifacts/epics/epic-keycloak-provider.md` | [#552](https://github.com/jamescrowley321/identity-stack/issues/552) epic; stories #553–#557, #559, #561, #562 |
+| `planning-artifacts/epics/epic-provider-neutral-api.md` | [#672](https://github.com/jamescrowley321/identity-stack/issues/672) epic; stories #673–#683 |
+| `planning-artifacts/epics/epic-keycloak-provider.md` | [#552](https://github.com/jamescrowley321/identity-stack/issues/552) epic; stories #553–#557, #559, #561, #562 (authorization model superseded) |
+| `planning-artifacts/epics/epic-keycloak-canonical-authorization.md` | [#552](https://github.com/jamescrowley321/identity-stack/issues/552) epic; stories #655–#661 |
 | `ralph-prompts/keycloak-zitadel.md` + `hats/keycloak-zitadel.yml` | #584, #566, #557, #559, #554, #561, #562, #586, #613, #617, #618, #606, #607, #587, #588 |
 | `ralph-prompts/zitadel.md` + `hats/keycloak-zitadel.yml` | #565, #567, #568, #569, #570 |
 | `ralph-prompts/ory-frontend-logout.md` | #377, #378 |
@@ -99,7 +101,7 @@ This is the normal state, not a gap. Standalone backlog items are filed straight
 and need no decomposition here — middleware fixes, dependency bumps, flaky-test triage.
 
 Three are epic-shaped and have carried no planning artifact since 2026-09-05:
-`identity-stack-planning#61` (tier-2 FOSS security hardening), `#66` (cross-repo Security-tab
+`identity-brain#61` (tier-2 FOSS security hardening), `#66` (cross-repo Security-tab
 triage), and `#94` (Keycloak provider integration).
 
 ## Reading current state

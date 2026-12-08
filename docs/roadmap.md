@@ -10,13 +10,13 @@ last_verified: 2026-09-15
 **Re-derived 2026-09-15** from GitHub issues and sibling-repo source, replacing the six
 numbered PRDs and their dependency graph. Rationale and evidence:
 [`reground-2026-09-15-design.md`](reground-2026-09-15-design.md). Retired artifacts:
-[`_archive/README.md`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/_archive/README.md).
+[`_archive/README.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_archive/README.md).
 
 Four tracks. **They do not gate each other** — the old dependency graph was the fiction.
 Each has its own goal and its own test of done.
 
 Status lives in GitHub, never here. This file says what the work *is* and why; the issue
-says where it stands. See [`status.md`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/_bmad-output/implementation-artifacts/status.md).
+says where it stands. See [`status.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/status.md).
 
 ---
 
@@ -47,7 +47,7 @@ correctness `#852` (`#853`–`#861`) · Cognito live provider `#843` (`#844`–`
 `#476` · RP certification `#242` · security gates `#633`, `#642`, `#643`.
 Cloudflare Access as a live provider and Workers as a runtime `#1033` (`#1034`–`#1038`).
 
-**Loop.** [`identity-model-stack.md`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/_bmad-output/implementation-artifacts/ralph-prompts/identity-model-stack.md):
+**Loop.** [`identity-model-stack.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/ralph-prompts/identity-model-stack.md):
 a stacked-PR series off `main`; merging is a separate owner session. It covers spec citations, then injected config, then the
 next certification round, then KnownGaps. It supersedes `pim-conformance-evidence.md`. Run one
 identity-model loop at a time.
@@ -77,7 +77,7 @@ Ory Terraform state migration `#376` · TFC environments `#411` (`#413`–`#418`
 app config `#406`, `#407` · the FastAPI rate-limit pin `#324`.
 Cloudflare Access as a configured provider `#531` (`#532`–`#535`).
 
-**Loop.** [`ory-frontend-logout.md`](https://github.com/jamescrowley321/identity-stack-planning/blob/main/_bmad-output/implementation-artifacts/ralph-prompts/ory-frontend-logout.md).
+**Loop.** [`ory-frontend-logout.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/ralph-prompts/ory-frontend-logout.md).
 
 **Dead here.** The VAULT epic `#398`–`#405` targets HCP Vault Secrets, which reached end of
 life 2026-07-01, and HCP Vault Dedicated, which costs ~$1,152/month against a free-only

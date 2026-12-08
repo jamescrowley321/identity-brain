@@ -1,4 +1,4 @@
-# Claude Code Instructions — identity-stack-planning
+# Claude Code Instructions — identity-brain
 
 The rules for working in this repository are tool-neutral and live in `AGENTS.md`. They are
 imported here, so everything in that file applies:
@@ -22,20 +22,16 @@ BMAD-METHOD v6.12.0 is installed at `_bmad/`, which is tracked. The `/bmad-*` sk
 | `/bmad-create-epics-and-stories` | Break work into implementable units |
 | `/bmad-agent-pm`, `/bmad-agent-architect` | Engage a specific BMAD persona |
 | `/ralph-status` | Real-time summary of active ralph loops across the workspace |
+| `/ralph-audit` | Token-efficiency audit of the ralph loop prompts, phase files and configs |
+| `/resume-brain` | Where was I? Reconciles sessions, worktrees and PRs across the hub and its children, cleans up what is safe, starts the next item |
 
-This repository's own skills — `ralph-audit` and `ralph-status` — are tracked. The `bmad-*`
-ones are not.
+This repository's own skills — `ralph-audit`, `ralph-status` and `resume-brain` — are tracked.
+The `bmad-*` ones are not. Each is written once in `.agents/skills/` for every harness, and
+its `.claude/skills/<name>/` folder is a generated copy: see *Skills* in `AGENTS.md`.
 
-## Worktrees
+## Worktrees and child repositories
 
-Work happens on a feature branch in a dedicated git worktree, never in the primary checkout.
-Concurrent sessions switch branches underneath each other otherwise.
-
-Create worktrees under `/tmp`, not inside the repository: a worktree in a git-ignored path
-makes some lint and typecheck tooling silently skip the tree it is meant to be checking.
-
-## Reading sibling repositories
-
-You have full filesystem access to the sibling checkouts listed in `AGENTS.md`. Read them to
-ground planning work — and read `~/repos/auth/CLAUDE.md` for the build, test and lint commands
-of each. Never modify them from this context.
+The rules are tool-neutral and live in `AGENTS.md` (*Child repositories*, *Worktrees*): every
+worktree goes in `worktrees/<repo>/<branch-slug>/`, and changes to a child are made in its
+worktree and land through its own pull request. Before working in a child, read
+its `AGENTS.md` explicitly; do not assume it was loaded.

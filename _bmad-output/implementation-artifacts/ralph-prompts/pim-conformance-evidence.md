@@ -4,7 +4,7 @@ You are in a self-referential implementation loop. Each iteration you execute ON
 
 ## Context
 
-Target repo: `identity-model` at `~/repos/auth/py-identity-model` (`jamescrowley321/identity-model`). The Python library lives in `py/`; the conformance harness in `conformance/`.
+Target repo: `identity-model` at `~/repos/auth/identity-model` (`jamescrowley321/identity-model`). The Python library lives in `py/`; the conformance harness in `conformance/`.
 
 This loop **finishes the OIDF conformance work that was started and left hanging**, and moves it onto the hosted suite.
 
@@ -50,7 +50,7 @@ So the repository holds a value that the suite no longer honours. **Every hosted
 **Replacing it is the owner's job, not this loop's.** The repo ships `conformance/scripts/rotate_conformance_token.py`, which mints a fresh token and writes it straight into the Actions secret. It cannot be automated here — the first step is an **interactive OIDC sign-in (Google or GitLab) in a headful browser**. A loop cannot complete it and should not try.
 
 ```bash
-cd ~/repos/auth/py-identity-model
+cd ~/repos/auth/identity-model
 uv run conformance/scripts/rotate_conformance_token.py              # first run: browser opens, sign in
 uv run conformance/scripts/rotate_conformance_token.py --headless   # later runs reuse the profile
 uv run conformance/scripts/rotate_conformance_token.py --dry-run    # check the session, mint nothing
@@ -125,10 +125,10 @@ If a conformance failure appears during task 8, do not patch around it to preser
 
 ## Running
 
-Run from a **dedicated orchestrator worktree in `/tmp`**, never from `~/repos/auth/py-identity-model` — the owner works in that checkout by hand.
+Run from a **dedicated orchestrator worktree in `/tmp`**, never from `~/repos/auth/identity-model` — the owner works in that checkout by hand.
 
 ```bash
-cd ~/repos/auth/py-identity-model
+cd ~/repos/auth/identity-model
 git fetch origin
 git worktree add /tmp/im-conf-orch -b ralph/conformance-hosted origin/main
 
@@ -141,7 +141,7 @@ ralph run
 
 `/tmp` is wiped on reboot. If the worktree vanishes mid-run: `git worktree prune`, recreate, and re-mark completed tasks `done` in the fresh `PROMPT.md` before resuming.
 
-When the loop finishes: `cd ~/repos/auth/py-identity-model && git worktree remove /tmp/im-conf-orch`.
+When the loop finishes: `cd ~/repos/auth/identity-model && git worktree remove /tmp/im-conf-orch`.
 
 ### Running a plan by hand
 

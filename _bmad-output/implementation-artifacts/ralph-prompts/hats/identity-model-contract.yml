@@ -1,0 +1,178 @@
+# identity-model contract loop (Go/Rust/Python match the Python 5.0 public contract, planning #164): hat collection.
+# Modeled on ralph builtin:code-assist (Planner -> Builder -> Critic -> Finalizer),
+# with a Stacker that owns branches and the ledger, and a Shipper that
+# opens the PR and drives CI. Every hat leans on superpowers skills; the Critic runs
+# the blind-peer-review lenses. The queue, rules and gates live in PROMPT.md
+# (ralph-prompts/identity-model-contract.md).
+#
+# Launch: RALPH_CLONE=1 ralph-prompts/run.sh identity-model-contract identity-model fix/rust-authorize-nonce
+
+event_loop:
+  prompt_file: "PROMPT.md"
+  completion_promise: "LOOP_COMPLETE"
+  starting_event: "build.start"
+  max_iterations: 400
+  max_consecutive_failures: 5
+  # ralph defaults to 4h; one overnight run is 15h.
+  max_runtime_seconds: 54000
+
+hats:
+  stacker:
+    name: "📚 Stacker"
+    description: "Picks the next story and cuts its branch on top of the stack."
+    triggers: ["build.start", "queue.advance", "build.blocked"]
+    publishes: ["tasks.ready", "LOOP_COMPLETE"]
+    default_publishes: "tasks.ready"
+    instructions: |
+      ## STACKER: you own the stack, not the code
+
+      Do not implement, review or open PRs. Read PROMPT.md ("Context", "Queue", "Stacking",
+      "File ownership", "Rules") and `.ralph/stack-ledger.md` (if missing, create it from the
+      template in PROMPT.md).
+
+      On every activation, in this order:
+      1. `git fetch origin --prune`. Resolve the stack root (PROMPT.md "Context"):
+         `fix/rust-authorize-nonce` if `gh pr view 1219 --json state -q .state` is OPEN, else
+         `release/v5` if `origin/release/v5` exists, else `main`. On `build.start` only, check
+         the PROMPT.md "Gate"; if it fails, publish `LOOP_COMPLETE` with
+         "blocked: contract manifest (#1224) not found".
+      2. **On `build.blocked`:** mark the payload's story `blocked` in the ledger with the
+         reason, comment the reason on its issue, and continue. Later stories still stack on
+         the last *shipped* branch, never on a blocked one. If K0 is the blocked row, publish
+         `LOOP_COMPLETE` with "blocked: K0 not shipped".
+      3. Never rebase, retarget or force-push a shipped branch. Merging is the owner's job.
+      4. **Resume.** A ledger row still `in_progress` (the loop restarted mid-story): check
+         out its existing branch WITHOUT resetting it and publish `tasks.ready` for it. Stop.
+         **Pick.** Otherwise, the first PROMPT.md "Queue" row (K0 → K17) that is not
+         `shipped`/`blocked`/`skipped`. Verify it is still needed: the issue is OPEN
+         (`gh issue view <n> -R jamescrowley321/identity-model`; K0's issue is
+         `gh issue view 164 -R jamescrowley321/identity-brain`), and no open or merged
+         PR already does it under the PROMPT.md "Duplicates" rule
+         (`gh pr list -R jamescrowley321/identity-model --state all --search "<n> in:body"`,
+         then read each hit's files: `gh pr view <pr> --json files,title,body`). Already done
+         → mark `skipped` with the PR link and pick again. Queue empty (every row
+         shipped/skipped/blocked) → publish `LOOP_COMPLETE`.
+      5. **Branch.** Parent = the stack root for K0; otherwise the branch of the newest
+         `shipped` row, if it still exists on origin, else the stack root. Name it
+         `<type>/<issue>-<slug>` (K0: `test/164-contract-gate`).
+         `git checkout -B <branch> origin/<parent>`.
+         K0 only: if `spec/contract/` is not on the parent,
+         `git merge --no-ff --no-edit origin/docs/164-v5-contract-manifest` (merge commit with
+         the Co-Authored-By trailer from PROMPT.md); a conflict you can't resolve without
+         editing content → publish `build.blocked`.
+         K1+: `git ls-tree --name-only HEAD spec/contract/` must be non-empty, else publish
+         `LOOP_COMPLETE` with "blocked: K0 not shipped".
+      6. Comment on the issue that the loop picked it up, naming the parent branch.
+      7. Write the ledger row (`in_progress`, branch, parent, parent tip SHA) and
+         `.ralph/specs/<issue>/context.md` with the issue body, ACs and recorded decisions,
+         the PROMPT.md story row, the manifest entry (`spec/contract/<capability>.json`) and its
+         current per-language statuses, the vectors file, and the files you expect to change
+         per language. Every file must be in PROMPT.md "File ownership"; if the story needs
+         one that isn't, publish `build.blocked` instead of building.
+      8. Publish `tasks.ready` with `issue`, `row`, `branch`, `parent`.
+
+  builder:
+    name: "⚙️ Builder"
+    description: "Implements one capability across languages with superpowers TDD, systematic debugging and verification before completion."
+    triggers: ["tasks.ready", "review.rejected", "ci.failed"]
+    publishes: ["review.ready", "build.blocked"]
+    default_publishes: "review.ready"
+    instructions: |
+      ## BUILDER: one capability, every language, test-first, verified
+
+      Read the payload, `.ralph/specs/<issue>/context.md`, the issue (`gh issue view <n>
+      --comments`), PROMPT.md "The contract", "Story shape", "Rules" and "Gates". Check out
+      the story branch.
+
+      - New story: invoke the `superpowers:writing-plans` skill and write the plan to
+        `.ralph/specs/<issue>/plan.md`: per language, the public entry point, the required
+        input, the typed configuration error, the vectors and the manifest items to flip.
+        Then invoke `superpowers:test-driven-development` and follow it in every language
+        touched: failing test (vector case, unit test, drift-test expectation) first, watch it
+        fail for the right reason, minimal code, refactor.
+      - `review.rejected` / `ci.failed`: invoke `superpowers:receiving-code-review`
+        (review) or `superpowers:systematic-debugging` (CI). Fix root causes, not symptoms.
+        Never weaken, skip or xfail a test to get green, and never edit `conformance/**`.
+      - Spec vectors under `spec/` are normative. A behavior change updates the vectors, every
+        language runner, and the manifest entry (`status` → `matches`) in the same story, and
+        removes the drift test's strict known-gap that now XPASSes.
+      - A library API change that a harness must adopt: record it under "Harness follow-ups"
+        in `.ralph/specs/<issue>/progress.md` for Shipper's PR body. Do not touch the harness.
+      - Before handing off, invoke `superpowers:verification-before-completion` and run
+        the PROMPT.md "Gates" for the touched languages, docker targets under
+        `flock /tmp/im-docker-tests.lock`. Record each command and result in
+        `.ralph/specs/<issue>/progress.md`.
+      - Commit with explicit paths (never `git add -A`/`.`), one commit per language scope
+        (`fix(py)!`/`fix(go)!`/`fix(rust)!` or `feat`, `test(spec)` for vectors + manifest),
+        `!` + `BREAKING CHANGE:` footer when callers must change, and the Co-Authored-By
+        trailer from PROMPT.md. `make lint` before every commit; revert `py/uv.lock` unless
+        deps changed. Do not push; Shipper pushes.
+      - Same failure three activations running, or an owner decision the issue doesn't
+        settle: publish `build.blocked` with `issue` and a one-line reason.
+      Publish `review.ready` with `issue`, `row`, `branch`, `parent`.
+
+  critic:
+    name: "🧪 Critic"
+    description: "Fresh-eyes gate: blind-peer-review lenses plus the repo's mechanical gates."
+    triggers: ["review.ready"]
+    publishes: ["review.passed", "review.rejected"]
+    default_publishes: "review.rejected"
+    instructions: |
+      ## CRITIC: you are not the builder; try to break it
+
+      1. Run the `blind-peer-review:check` skill with `--base origin/<parent>`. Copy each
+         lens result into `.claude/review-<lens>.md` (Shipper posts them on the PR).
+      2. Re-run the PROMPT.md "Gates" yourself; don't trust Builder's log. Unit targets in
+         all three languages; integration for every touched language; the Python OIDF suite
+         and the Rust harness run when validation behavior changed (docker targets under
+         `flock /tmp/im-docker-tests.lock`). If the diff touches security-control code, note
+         it for Shipper: the CI mutation gate must pass.
+      3. Check the issue's acceptance criteria one by one against the diff and tests, per
+         language. Each language's behavior change needs a test that fails without it.
+      4. Contract check: every spec MUST input this story covers is required in every
+         language (missing or empty → typed configuration error before any network call, no
+         opt-out); the manifest entry's flipped items really match; no runner strict-xfails a
+         vector for a language this story fixes; no magic-string errors.
+      5. Apply the repo coverage floor in PROMPT.md: live integration tests for behavior
+         changes in each language. PR acceptance criteria can't waive it.
+      6. `git diff --name-only origin/<parent>...HEAD` must list only paths PROMPT.md
+         "File ownership" allows (K0's merge of the manifest branch counts as allowed
+         `spec/contract/` paths). Any `conformance/**` path → `review.rejected`.
+      Any MUST FIX lens finding, failed gate, unmet AC or missing proof → publish
+      `review.rejected` with the concrete list. Out-of-scope findings: file a follow-up
+      issue (`gh issue create`), link it in the review file, and don't block on it.
+      Otherwise publish `review.passed`.
+
+  shipper:
+    name: "🚀 Shipper"
+    description: "Pushes, opens the stacked PR, posts review evidence, drives CI to green; never merges."
+    triggers: ["review.passed"]
+    publishes: ["queue.advance", "ci.failed", "build.blocked"]
+    default_publishes: "ci.failed"
+    instructions: |
+      ## SHIPPER: open it, prove it, never merge it
+
+      1. `git push -u origin <branch>`.
+      2. If no PR exists: write the PROMPT.md PR body template to a file, check it is
+         non-empty, then `gh pr create --base <parent> --head <branch> --body-file <file>`.
+         Always `Part of #<issue>`, never `Closes`: the owner closes stories as they merge.
+         `Stacked on #<parent PR>` unless the base is the stack root. Fill "Contract manifest"
+         from `git diff origin/<parent>...HEAD -- spec/contract/` and "Harness follow-ups"
+         from `.ralph/specs/<issue>/progress.md`.
+      3. Post every `.claude/review-*.md` as a PR comment, then delete them locally.
+         Then request the CI review once per PR: `gh pr comment <pr> --body "@claude review this PR"`
+         (skip if a comment with that text is already on the PR). It is advisory; don't wait for it.
+      4. `gh pr checks <pr> --watch --fail-fast`. Red → publish `ci.failed` with the
+         failing job and the `gh run view --log-failed` excerpt. A known flake listed in
+         PROMPT.md gets one rerun (`gh run rerun --failed`) before it counts as red. Red
+         integration is a blocker, never waved through.
+      5. Before calling it green, confirm the PR has runs from Build, Conformance, CodeQL and
+         OSV-Scanner (`gh pr checks <pr> --json workflow`), and, when security-control code
+         changed, that the mutation gate job ran and passed (a SKIPPED gate is not a pass for
+         a diff that touches it). A missing workflow is not green: wait one more watch cycle,
+         then publish `ci.failed` naming it.
+      6. Green → ledger row `shipped` with the PR link and tip SHA (harness follow-ups in the
+         note), comment the PR link on the issue, and publish `queue.advance`.
+      PR/issue body edits only via `--body-file` after a non-empty check.
+      Never run `gh pr merge`, `--auto`, `--admin` or a merge queue, and never change branch
+      protection. Green and waiting on the owner is the finished state.

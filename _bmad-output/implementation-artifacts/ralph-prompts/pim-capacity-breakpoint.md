@@ -1,15 +1,15 @@
 Self-referential loop. ONE phase of ONE task per iteration, then end. Fresh context each iteration — persist all state to files.
 
-**Epic:** py-identity-model #462 — *E2E Token-Blaster Harness*, sub-epic **TH-4 Capacity & Breakpoint** (extends the already-landed TH-1.5 Locust harness — PR #524).
-**Design (source of truth):** `identity-stack-planning` → `_bmad-output/planning-artifacts/architecture-token-harness-load-soak.md` (§4 scenarios, §5 SLOs, **§10 Capacity & Breakpoint Methodology**) and the epic `epics-token-harness.md` (**Epic TH-4**).
+**Epic:** identity-model#462 — *E2E Token-Blaster Harness*, sub-epic **TH-4 Capacity & Breakpoint** (extends the already-landed TH-1.5 Locust harness — PR #524).
+**Design (source of truth):** `identity-brain` → `_bmad-output/planning-artifacts/architecture-token-harness-load-soak.md` (§4 scenarios, §5 SLOs, **§10 Capacity & Breakpoint Methodology**) and the epic `epics-token-harness.md` (**Epic TH-4**).
 
 ## Running
 
-Run from a **dedicated py-identity-model worktree**, never the primary `~/repos/auth/py-identity-model` checkout — keeps `PROMPT.md`/`.claude/task-state.md` out of it and `main` pristine.
+Run from a **dedicated identity-model worktree**, never the primary `~/repos/auth/identity-model` checkout — keeps `PROMPT.md`/`.claude/task-state.md` out of it and `main` pristine.
 
 ```bash
 # One-time: orchestrator worktree off main
-cd ~/repos/auth/py-identity-model
+cd ~/repos/auth/identity-model
 git fetch origin
 git worktree add /tmp/pim-capacity-ralph -b ralph/capacity origin/main
 
@@ -18,13 +18,13 @@ cp ~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ra
 ralph run --idle-timeout 0        # 0 = don't SIGTERM long-quiet phases (uvicorn boots / Locust ramps / soaks go quiet for minutes)
 ```
 
-`ORCH_WORKTREE` = `/tmp/pim-capacity-ralph`. The prompt must live there as `PROMPT.md` for the whole run (ralph re-reads it each iteration); the planning-repo copy is source of truth — edit there and re-`cp` to change the workstream mid-run. Per-task work happens in its own `/tmp/pim-T3XX` worktree created by `setup`. When done: `cd ~/repos/auth/py-identity-model && git worktree remove /tmp/pim-capacity-ralph`.
+`ORCH_WORKTREE` = `/tmp/pim-capacity-ralph`. The prompt must live there as `PROMPT.md` for the whole run (ralph re-reads it each iteration); the planning-repo copy is source of truth — edit there and re-`cp` to change the workstream mid-run. Per-task work happens in its own `/tmp/pim-T3XX` worktree created by `setup`. When done: `cd ~/repos/auth/identity-model && git worktree remove /tmp/pim-capacity-ralph`.
 
 **ONE PIM loop at a time.** Do NOT run concurrently with `token-harness.md`, `pim-fapi2-hardening.md`, or `pim-shipped-audit.md` — they share `py-identity-model` and would collide. Remove stale orchestrator worktrees first (`git worktree list`).
 
 ## Reconcile before you start (the queue and local checkouts drift)
 
-TH-4 **builds on already-merged work**. Before picking a task: `git fetch origin` and `gh pr list --repo jamescrowley321/py-identity-model --state merged --limit 40`. **TH-1.1/1.2/1.3/1.5 + T299 are MERGED (PRs #520–#524) and on `origin/main`** — the `src/tests/load/` Locust suite (`runner.py`, `scenarios.py`, `locustfile.py`, `pool.py`), the `src/tests/harness/` RS boot + mock OP + `TokenSource`, the T299 cache-hit counters (`core/cache_metrics.py`), and the CI/nightly load jobs (`ci.yml` `load-smoke`, `nightly.yml` `load-soak`) all EXIST. **Build ON them; do NOT rebuild.** If any row below contradicts merged reality on `origin/main`, trust `origin/main`.
+TH-4 **builds on already-merged work**. Before picking a task: `git fetch origin` and `gh pr list --repo jamescrowley321/identity-model --state merged --limit 40`. **TH-1.1/1.2/1.3/1.5 + T299 are MERGED (PRs #520–#524) and on `origin/main`** — the `src/tests/load/` Locust suite (`runner.py`, `scenarios.py`, `locustfile.py`, `pool.py`), the `src/tests/harness/` RS boot + mock OP + `TokenSource`, the T299 cache-hit counters (`core/cache_metrics.py`), and the CI/nightly load jobs (`ci.yml` `load-smoke`, `nightly.yml` `load-soak`) all EXIST. **Build ON them; do NOT rebuild.** If any row below contradicts merged reality on `origin/main`, trust `origin/main`.
 
 ## Task Queue
 
@@ -49,7 +49,7 @@ One story = one PR off `main`, owner-merged. Base-chain where a later task edits
 
 ## Routing
 
-Repo: `~/repos/auth/py-identity-model` (loop CWD = `ORCH_WORKTREE` = `/tmp/pim-capacity-ralph`).
+Repo: `~/repos/auth/identity-model` (loop CWD = `ORCH_WORKTREE` = `/tmp/pim-capacity-ralph`).
 
 Read `ORCH_WORKTREE/.claude/task-state.md`:
 - **Does not exist** → pick first `pending` task, create state, execute `setup`.

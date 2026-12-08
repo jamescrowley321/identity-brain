@@ -22,10 +22,17 @@ _bmad/custom/config.user.toml
 
 # BMAD installer-managed skills — regenerate with `npx bmad-method install` (v6.12.0).
 # Generated from _bmad/; every file says "DO NOT EDIT -- overwritten on every update".
-# Scoped to bmad-* so this repo's own skills (ralph-audit, ralph-status) stay tracked.
+# Scoped to bmad-* so this repo's own skills (ralph-audit, ralph-status, resume-brain) stay tracked.
 .claude/skills/bmad-*/
 
-# Docusaurus
-/build
-/.docusaurus
-/node_modules
+# Docusaurus (the site toolchain lives in site/)
+/site/build
+/site/.docusaurus
+/site/node_modules
+
+# Child repositories cloned into this hub, and every worktree (this repository's and
+# each child's). Each child is an independent git repository; only repos/README.md is
+# tracked here.
+/repos/*
+!/repos/README.md
+/worktrees/

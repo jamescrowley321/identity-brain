@@ -21,7 +21,7 @@ One ralph workstream per repo: don't run another identity-model loop alongside t
   `release/v5` with a merge commit. Never push to `main` or `release/v5`.
 - **Why this loop exists:** "Tests must come prior to v5" (James, 2026-11-15). CI runs 6 of
   about 32 applicable OIDF RP plans, and some runs can pass for the wrong reason.
-  - Rationale: `identity-stack-planning/_bmad-output/planning-artifacts/sprint-change-proposal-2026-11-15.md`.
+  - Rationale: `identity-brain/_bmad-output/planning-artifacts/sprint-change-proposal-2026-11-15.md`.
   - Stories with Given/When/Then: `.../planning-artifacts/epics/epic-identity-model-v5-conformance.md`.
   - Status lives in the issues, under epic identity-model#904.
 - Suite: `release-v5.3.4` (pinned by #1130). Plan and module sources are at
