@@ -1,3 +1,10 @@
+---
+title: "Citation audit: back-channel logout"
+description: "Back-Channel Logout citations and the Logout Token exp claim, read against Back-Channel Logout 1.0 incorporating errata set 1."
+status: adopted
+last_verified: 2026-10-03
+---
+
 # C5 — Back-Channel Logout citations + Logout Token `exp`
 
 Checkout: im-audit @ 1e3b6a6. Spec text: `specs/openid-connect-backchannel-1_0.txt`. **Note:** the txt is

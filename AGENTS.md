@@ -168,6 +168,8 @@ it was, what superseded it, and the `git show` command that prints it back.
 
 **Adding a document to `docs/`.** Give it the four front-matter keys (`title`, `description`,
 `status`, `last_verified`) and add it to `site/sidebars.ts` so it appears on the published site.
+`uv run tools/check_hub.py` checks this, the skill copies, `workspace.yml` and the links in
+`llms.txt`; CI runs it on every pull request, and builds the site on any that touch it.
 
 ## Writing
 

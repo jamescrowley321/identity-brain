@@ -1,3 +1,10 @@
+---
+title: "Citation audit: auth_time and max_age"
+description: "auth_time and max_age miscited as Core §3.1.3.7 step 12; the code is correct in all three languages, so the fix is documentation only."
+status: adopted
+last_verified: 2026-10-03
+---
+
 # C1-auth-time — auth_time/max_age miscited as "§3.1.3.7 step 12"
 
 **Verdict:** the problem is in the documentation only. The code is correct and behaves the same in all three languages. One sweep fixes it, in a single `docs:` PR (size S). No behavior change, so Cognito is not affected.

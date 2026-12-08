@@ -1,0 +1,23 @@
+# Structural checks for the hub: the rules in AGENTS.md that otherwise hold only if
+# someone remembers them. See tools/check_hub.py for what each check covers.
+name: Hub checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv run tools/check_hub.py

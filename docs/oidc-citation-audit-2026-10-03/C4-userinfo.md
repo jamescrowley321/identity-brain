@@ -1,3 +1,10 @@
+---
+title: "Citation audit: UserInfo"
+description: "UserInfo citations (Core §5.3.1, §5.3.2, §5.3.4): which requirements are MUST and which are only RECOMMENDED."
+status: adopted
+last_verified: 2026-10-03
+---
+
 # C4-userinfo: UserInfo citations (§5.3.1 / §5.3.2 / §5.3.4)
 
 Checkout: im-audit @ 1e3b6a6. Spec: openid-connect-core-1_0.txt (errata set 2).
