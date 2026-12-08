@@ -39,13 +39,15 @@ jobs:
 
       - run: npm run build
 
-      - if: github.event_name != 'pull_request'
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
           path: site/build
 
+  # A manual dispatch from another branch builds but never deploys; the github-pages
+  # environment's main-only rule (oss-admin) enforces the same thing server-side.
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:

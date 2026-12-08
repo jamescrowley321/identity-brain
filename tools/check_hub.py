@@ -37,10 +37,29 @@ def check_skills() -> list[str]:
 
 
 def front_matter(text: str) -> dict:
+    """The document's YAML front matter. Raises ValueError when it is present but malformed."""
     if not text.startswith("---\n"):
         return {}
     end = text.find("\n---", 4)
-    return yaml.safe_load(text[4:end]) or {} if end > 0 else {}
+    if end < 0:
+        raise ValueError("front matter opened with '---' but never closed")
+    try:
+        data = yaml.safe_load(text[4:end])
+    except yaml.YAMLError as e:
+        where = getattr(e, "problem_mark", None)
+        line = f" (line {where.line + 2})" if where else ""
+        raise ValueError(f"front matter does not parse{line}: {getattr(e, 'problem', e)}") from e
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        raise ValueError("front matter is not a mapping")
+    return data
+
+
+def strip_ts_comments(src: str) -> str:
+    """Remove // and /* */ comments, so a commented-out sidebar entry does not count."""
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    return re.sub(r"(?m)^\s*//.*$|(?<=[,{\[(])\s*//.*$", "", src)
 
 
 def doc_id(rel: Path) -> str:
@@ -49,13 +68,17 @@ def doc_id(rel: Path) -> str:
 
 
 def check_docs() -> list[str]:
-    sidebar = (ROOT / "site/sidebars.ts").read_text()
+    sidebar = strip_ts_comments((ROOT / "site/sidebars.ts").read_text())
     ids = set(re.findall(r"'([\w./-]+)'", sidebar))
     errors = []
     for f in sorted((ROOT / "docs").rglob("*.md")):
         rel = f.relative_to(ROOT / "docs")
-        fm = front_matter(f.read_text())
-        missing = [k for k in FRONT_MATTER if not fm.get(k)]
+        try:
+            fm = front_matter(f.read_text())
+            missing = [k for k in FRONT_MATTER if not fm.get(k)]
+        except ValueError as e:
+            errors.append(f"docs/{rel}: {e}")
+            missing = []
         if missing:
             errors.append(f"docs/{rel}: front matter missing {', '.join(missing)}")
         if doc_id(rel) not in ids:
