@@ -51,8 +51,11 @@ def find_hub() -> Path:
     if env := os.environ.get("HUB"):
         return Path(env)
     common = git(Path(__file__).parent, "rev-parse", "--path-format=absolute", "--git-common-dir")
-    hub = Path(common).parent if common else Path()
-    return hub if (hub / ".git").exists() else Path.home() / "repos/identity-brain"
+    hub = Path(common).parent if common else None
+    # An empty or relative answer (git failed) must not become ".", which is whatever cwd is.
+    if hub and hub.is_absolute() and (hub / ".git").exists():
+        return hub
+    return Path.home() / "repos/identity-brain"
 
 
 HUB = find_hub()
@@ -155,6 +158,21 @@ def worktree_section(wts: dict[str, tuple[str, str]], holders: set[str]) -> None
     print("\n".join(rows) or "none")
 
 
+# A CheckRun carries status + conclusion; a legacy commit status (StatusContext) carries state.
+FAILED = {"FAILURE", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE", "STALE", "ERROR"}
+PENDING = {"IN_PROGRESS", "QUEUED", "PENDING", "WAITING", "REQUESTED", "EXPECTED"}
+
+
+def check_failed(c: dict) -> bool:
+    return (c.get("conclusion") or "") in FAILED or (c.get("state") or "") in FAILED
+
+
+def check_pending(c: dict) -> bool:
+    if c.get("__typename") == "StatusContext" or "state" in c:
+        return (c.get("state") or "") in PENDING
+    return (c.get("status") or "") in PENDING
+
+
 def gh_json(*args: str):
     r = run("gh", *args, timeout=90)
     return (json.loads(r.stdout or "[]"), "") if r.returncode == 0 else (None, (r.stderr or r.stdout).strip()[:120])
@@ -171,9 +189,8 @@ def github() -> None:
             continue
         for p in data:
             checks = p.get("statusCheckRollup") or []
-            fail = sorted({c.get("name") or c.get("context", "") for c in checks
-                           if c.get("conclusion") in ("FAILURE", "TIMED_OUT")})
-            pending = any(c.get("status") in ("IN_PROGRESS", "QUEUED", "PENDING") for c in checks)
+            fail = sorted({c.get("name") or c.get("context", "") for c in checks if check_failed(c)})
+            pending = any(check_pending(c) for c in checks)
             ci = f"fail={','.join(fail)}" if fail else ("pending" if pending else "pass" if checks else "no-checks")
             print(f"#{p['number']}\t{p['mergeStateStatus']}\t{'DRAFT' if p['isDraft'] else ''}\t"
                   f"{p['headRefName']}\t{ci}\t{' '.join(p['title'].split())[:70]!r}")

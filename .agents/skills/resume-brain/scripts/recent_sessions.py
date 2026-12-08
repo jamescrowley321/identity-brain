@@ -42,8 +42,12 @@ def find_hub():
         return Path(env)
     r = subprocess.run(["git", "-C", str(Path(__file__).parent), "rev-parse", "--path-format=absolute",
                         "--git-common-dir"], capture_output=True, text=True)
-    hub = Path(r.stdout.strip()).parent if r.returncode == 0 and r.stdout.strip() else Path()
-    return hub if (hub / ".git").exists() else HOME / "repos/identity-brain"
+    hub = Path(r.stdout.strip()).parent if r.returncode == 0 and r.stdout.strip() else None
+    # An empty or relative answer (git failed) must not become ".", which encodes to "" and
+    # would match every session folder.
+    if hub and hub.is_absolute() and (hub / ".git").exists():
+        return hub
+    return HOME / "repos/identity-brain"
 
 
 def encode(path):
@@ -54,9 +58,10 @@ def encode(path):
 
 HUB = find_hub()
 WS = Path(os.environ.get("WS", HOME / "repos/auth"))
-CLAUDE_MATCH = (encode(HUB), encode(WS), "-tmp-im-", "-tmp-identity", "-tmp-pim", "-tmp-is-",
-                "-tmp-oss", "-tmp-tpd")
-PI_MATCH = (encode(HUB), encode(WS))
+# Empty patterns are dropped: "" is a substring of every folder name.
+CLAUDE_MATCH = tuple(m for m in (encode(HUB), encode(WS), "-tmp-im-", "-tmp-identity", "-tmp-pim",
+                                 "-tmp-is-", "-tmp-oss", "-tmp-tpd") if m)
+PI_MATCH = tuple(m for m in (encode(HUB), encode(WS)) if m)
 CWD_PREFIXES = (str(HUB), str(WS), "/tmp/im-", "/tmp/identity",
                 "/tmp/pim", "/tmp/is-", "/tmp/oss", "/tmp/tpd")
 # Codex injects these as user-role messages; they are not prompts James typed.

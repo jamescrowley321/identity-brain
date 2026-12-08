@@ -142,6 +142,9 @@ pi read that folder directly. Claude Code reads only `.claude/skills/`, so
 - **Name no harness-specific tools.** Steps are shell commands and plain instructions. Where a
   step uses a feature only some harnesses have (subagents, a scratchpad), say what to do
   without it.
+  The one exception is the optional `allowed-tools` front-matter key, which is part of the
+  open Agent Skills format: a read-only skill keeps it so Claude Code restricts the skill's
+  tools, and harnesses that do not enforce it ignore it.
 - **Helper scripts are standard-library Python run with `uv run`** (a PEP 723 header), not
   shell. A skill that shows a page runs a local app rather than relying on one harness's
   hosting.
