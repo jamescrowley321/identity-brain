@@ -58,9 +58,8 @@ workspace:
   agents_open_in: hub   # agents work on the children from the hub; each child's AGENTS.md governs its files
   hub_contains_toolchain: false   # the docs site lives in site/
   legacy_note: >-
-    ralph-prompts/run.sh and the ralph-status skill use the hub's child clones first and fall
-    back to ~/repos/auth/; the runner guide and the ralph-audit skill still assume
-    ~/repos/auth/. There, this repository's checkout is still named identity-stack-planning, its name
+    ralph-prompts/run.sh and the ralph-status and ralph-audit skills use the hub's child clones
+    first and also read ~/repos/auth/; the runner guide still assumes ~/repos/auth/. There, this repository's checkout is still named identity-stack-planning, its name
     before 2026-12-04; check git remote -v.
 
 repositories:

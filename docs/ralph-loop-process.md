@@ -220,8 +220,8 @@ cat .claude/task-state.md
 # List active worktrees
 git worktree list
 
-# Check from any repo using the skill
-/ralph-status
+# Every loop across the hub, its children and ~/repos/auth (the ralph-status skill's helper)
+uv run .agents/skills/ralph-status/scripts/ralph_state.py
 ```
 
 ### Available Prompts

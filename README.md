@@ -91,7 +91,7 @@ links; it does not restate.
 | [`AGENTS.md`](AGENTS.md) | Instructions for AI agents working in this repo |
 | [`repos/`](repos/README.md) | The code repositories, cloned here as independent children (git-ignored). See [workspace layout](docs/workspace-layout.md) |
 | `site/` | The documentation site's toolchain. `site/static/` holds `llms.txt` and `workspace.yml`, published at the site root |
-| `.claude/skills/` | This repo's own skills, `ralph-audit` and `ralph-status` |
+| `.agents/skills/` | This repo's own skills (`ralph-audit`, `ralph-status`, `resume-brain`), for every agent harness. `.claude/skills/` holds generated copies for Claude Code |
 | `_bmad/` | Vendored BMAD-METHOD v6 install — not edited by hand |
 
 ## How work gets done

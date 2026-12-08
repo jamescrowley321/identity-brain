@@ -20,7 +20,9 @@ Usage: uv run recent_sessions.py [--days 7] [--limit 12] [--exclude <id>] [--all
 """
 import argparse
 import json
+import os
 import re
+import subprocess
 import time
 from pathlib import Path
 
@@ -31,10 +33,36 @@ CODEX = HOME / ".codex" / "sessions"
 CODEX_INDEX = HOME / ".codex" / "session_index.jsonl"
 # The hub (and every worktree under it: worktrees/<repo>/<slug> shares the prefix), then the
 # legacy workspace and its /tmp loop worktrees, which keep running until they drain.
-CLAUDE_MATCH = ("repos-identity-brain", "repos-auth", "-tmp-im-", "-tmp-identity", "-tmp-pim", "-tmp-is-",
-                "-tmp-oss", "-tmp-tpd")
-PI_MATCH = ("repos-identity-brain", "repos-auth")
-CWD_PREFIXES = (str(HOME / "repos/identity-brain"), str(HOME / "repos/auth"), "/tmp/im-", "/tmp/identity",
+
+
+def find_hub():
+    """The hub's primary checkout: the git common dir of this script, so it holds from any
+    hub worktree and wherever the hub is cloned. HUB in the environment overrides it."""
+    if env := os.environ.get("HUB"):
+        return Path(env)
+    r = subprocess.run(["git", "-C", str(Path(__file__).parent), "rev-parse", "--path-format=absolute",
+                        "--git-common-dir"], capture_output=True, text=True)
+    hub = Path(r.stdout.strip()).parent if r.returncode == 0 and r.stdout.strip() else None
+    # An empty or relative answer (git failed) must not become ".", which encodes to "" and
+    # would match every session folder.
+    if hub and hub.is_absolute() and (hub / ".git").exists():
+        return hub
+    return HOME / "repos/identity-brain"
+
+
+def encode(path):
+    """A path as Claude Code and pi spell it in a session-folder name (every non-alphanumeric
+    character becomes '-'), without the leading dash."""
+    return "".join(c if c.isalnum() else "-" for c in str(path)).strip("-")
+
+
+HUB = find_hub()
+WS = Path(os.environ.get("WS", HOME / "repos/auth"))
+# Empty patterns are dropped: "" is a substring of every folder name.
+CLAUDE_MATCH = tuple(m for m in (encode(HUB), encode(WS), "-tmp-im-", "-tmp-identity", "-tmp-pim",
+                                 "-tmp-is-", "-tmp-oss", "-tmp-tpd") if m)
+PI_MATCH = tuple(m for m in (encode(HUB), encode(WS)) if m)
+CWD_PREFIXES = (str(HUB), str(WS), "/tmp/im-", "/tmp/identity",
                 "/tmp/pim", "/tmp/is-", "/tmp/oss", "/tmp/tpd")
 # Codex injects these as user-role messages; they are not prompts James typed.
 CODEX_INJECTED = ("# AGENTS.md instructions", "<environment_context>", "<user_instructions>", "<INSTRUCTIONS>")
@@ -107,7 +135,7 @@ def pi_summary(path):
 def in_workspace(cwd):
     """True for a cwd inside the hub, the legacy workspace, or a /tmp loop worktree."""
     cwd = cwd or ""
-    return any(cwd == p or cwd.startswith(p + "/") if p.startswith(str(HOME)) else cwd.startswith(p)
+    return any(cwd == p or cwd.startswith(p + "/") if not p.startswith("/tmp/") else cwd.startswith(p)
                for p in CWD_PREFIXES)
 
 
