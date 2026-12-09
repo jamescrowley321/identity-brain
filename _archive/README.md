@@ -226,3 +226,13 @@ loader helpers, and the library never reading the environment:
 [identity-model#751](https://github.com/jamescrowley321/identity-model/issues/751).
 `git show e63b83d:<path>` to read any of them back.
 
+
+---
+
+## Retired 2026-12-08 — spent loop prompt
+
+| File | Why |
+|---|---|
+| `_bmad-output/implementation-artifacts/ralph-prompts/zitadel.md` | The identity-stack Zitadel loop (it reused `hats/keycloak-zitadel.yml`). Every issue it drove is closed, checked 2026-12-08: identity-stack#565, identity-stack#567, identity-stack#568, identity-stack#569 and identity-stack#570. The remaining Keycloak and Zitadel work is in `keycloak-zitadel.md`. `git show 5cfb519:_bmad-output/implementation-artifacts/ralph-prompts/zitadel.md` to read it back |
+
+`ralph-runner-guide.md` and `docs/ralph-loop-process.md` still list it; they are fixed separately.

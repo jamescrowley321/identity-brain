@@ -11,6 +11,7 @@
 # its own clone <hub>/worktrees/<repo>/<loop>-clone and its worktree is cut from that, so loops
 # sharing a repo never share a git dir (e.g. cert-go + cert-rust).
 #          RALPH_CLONE=1 run.sh identity-model-cert-go identity-model main
+# On exit it copies .ralph/events-*.jsonl and .ralph/stack-ledger.md to <hub>/loop-logs/<repo>/<loop>/<UTC time>/.
 set -euo pipefail
 loop="${1:?usage: run.sh <loop-name> [repo] [base]}"
 repo="${2:-identity-model}"
@@ -47,6 +48,25 @@ else
 fi
 cp "$prompt" "$wt/PROMPT.md"
 cd "$wt"
+# Keep a copy of the loop's event logs and stack ledger in <hub>/loop-logs/<repo>/<loop>/<UTC
+# time>/ (git-ignored): .ralph/ goes with the worktree. ralph is exec'd so it keeps this PID and
+# receives every signal directly; a watcher that ignores INT, HUP and TERM copies the files
+# once that PID is gone, however the loop ended.
+save_logs() {
+  local f out files=()
+  for f in "$wt"/.ralph/events-*.jsonl "$wt"/.ralph/stack-ledger.md; do
+    [[ -f "$f" ]] && files+=("$f")
+  done
+  (( ${#files[@]} )) || return 0
+  out="$hub/loop-logs/$repo/$loop/$(date -u +%Y-%m-%dT%H%M%SZ)"
+  if mkdir -p "$out" && cp -p "${files[@]}" "$out/"; then
+    echo "loop logs saved to $out" >&2
+  else
+    echo "run.sh: could not save loop logs to $out" >&2
+  fi
+}
+pid=$$
+( trap '' INT HUP TERM; while kill -0 "$pid" 2>/dev/null; do sleep 5; done; save_logs ) </dev/null &
 if [[ -f "$hats" ]]; then
   exec ralph run -c ralph.yml -H "$hats" --idle-timeout 0
 fi
