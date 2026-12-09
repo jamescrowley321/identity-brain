@@ -81,10 +81,23 @@ skips even that with `--no-fetch`. How to read its WORKTREES flags:
 - `REMOTE-GONE`: the branch had a PR and its remote branch is deleted.
   `NEVER-PUSHED`: no PR and no remote branch, so the commits exist only here.
   `NO-UPSTREAM`, `MISSING(prunable)`: what they say.
+- `EMPTY(...)`: the branch has no commits beyond `origin/main` and nothing uncommitted,
+  not even untracked files, so removing the worktree loses nothing. `EMPTY(removable)`
+  means no live process or POSSIBLY-LIVE session has it as cwd and its HEAD has not moved
+  for an hour; `EMPTY(live-session)` and `EMPTY(fresh)` mean a session may be about to
+  use it, so leave it.
 - **PRIMARY CHECKOUTS** labels each one `hub`, `hub-child` or `legacy`. A primary
   that is not on `main`, or is dirty, breaks the hub's rule and is itself an item.
 - **STACKS:** chains of open PRs, each based on the previous one's branch, split
   where the tree forks. Each chain is one work item.
+- **REVIEW-READY:** James's own open PRs that are not drafts, `CLEAN`, and green on
+  every check, with a stack's base listed first and its children marked "stacked N
+  above #root". This is the **Ready to merge** list in merge order; merging stays his.
+- **OPEN identity-brain ISSUES REFERENCED BY A MERGED PR:** a hub issue that a merged
+  PR names (`identity-brain#N`, its URL, or a bare `#N` in a hub PR) but that is still
+  open. Often the PR fixed it without a `Closes` line; sometimes it only mentioned it.
+  Check the PR against the issue, then propose closing it with that evidence. Closing
+  is in the gated batch.
 - **OPEN PRs** carries a trust column: `FORK` (the head branch lives in another
   repository), `OUTSIDE` (opened by someone other than `jamescrowley321`), `BOT`
   (`app/dependabot`, `app/github-actions`, …), or blank for James's own.
@@ -204,6 +217,9 @@ session.
      `squashed-in-main`.
    - No live session is in it.
 
+   Also remove a worktree flagged `EMPTY(removable)`, and delete its local branch if
+   that branch has no PR.
+
    `UNTRACKED` content is fine to lose once you've glanced at it and seen scratch.
    Use `git worktree remove` (add `--force` only to drop that checked untracked
    residue).
@@ -258,7 +274,8 @@ session.
 - Removing the worktree or deleting the local or remote branch of a PR that was
   **closed without merging** (`PR=CLOSED`), or a local branch listed `KEEP`. Say what
   would be lost: `git log --oneline origin/main..<branch>`.
-- Closing PRs that look superseded or abandoned.
+- Closing PRs that look superseded or abandoned, and closing the hub issues listed
+  as referenced by a merged PR (each with the PR as evidence).
 - Merging anything. Merges happen only when James directs.
 - Resolving a DIRTY PR whose conflict needs judgement rather than a mechanical
   rebase.
