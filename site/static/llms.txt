@@ -1,6 +1,7 @@
-# Identity Stack Brain
+# identity-brain
 
-> The planning repository for a multi-repo identity platform. It holds no application
+> An AI brain: one repository that holds the plan, the rules and the agents' tools for work
+> spread across many repositories. This one plans a multi-repo identity platform. It holds no application
 > code — only the architecture decisions, identity-domain research, and the prompts that
 > drive autonomous execution across four code repositories, cloned into it under repos/. The project is an
 > implementation of agentic software engineering, and what the agents build is OIDC and
@@ -16,11 +17,26 @@ Machine-readable repository and track facts: https://jamescrowley321.github.io/i
 
 ## Start here
 
-- [How the brain works](https://jamescrowley321.github.io/identity-brain/docs/how-the-brain-works): What the hub is and is not, the repos/ and worktrees/ layout, the four tracks, where truth lives, and how work moves from idea to merged pull request.
+- [How the brain works](https://jamescrowley321.github.io/identity-brain/docs/how-the-brain-works): The end-to-end walk-through: the repos/ and worktrees/ layout, and how one piece of work moves from idea to merged pull request, linking the concept behind each step.
 - [AGENTS.md](https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md): Operating rules for agents — what is authoritative, naming, where to ground, and what must not be touched.
 - [Program map](https://jamescrowley321.github.io/identity-brain/docs/roadmap): The four tracks, what each is for, what done looks like, and where the work is tracked. Re-derived from GitHub issues and sibling-repo source on 2026-09-15.
 - [Where status lives](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/status.md): The planning-artifact to GitHub-issue map. Contains no status words, only stable identifiers.
 - [Glossary](https://jamescrowley321.github.io/identity-brain/docs/glossary): Terms used across these documents, and the decoder for the retired identifier families.
+
+## Concepts (what a brain is, in reading order)
+
+- [The hub](https://jamescrowley321.github.io/identity-brain/docs/concepts/the-hub): One repository holds the plan; the code repositories are cloned inside it under repos/, so one agent session sees both.
+- [Plan, not status](https://jamescrowley321.github.io/identity-brain/docs/concepts/plan-not-status): Documents hold the why and the decomposition; status lives only in GitHub issues, and status.md maps artifacts to issues.
+- [Ground truth](https://jamescrowley321.github.io/identity-brain/docs/concepts/ground-truth): Source and live APIs outrank documents; every document carries last_verified, and check_hub.py warns past 60 days.
+- [Tracks](https://jamescrowley321.github.io/identity-brain/docs/concepts/tracks): Four independent streams of work that do not gate each other; one dependency pin couples the first two.
+- [From idea to issue](https://jamescrowley321.github.io/identity-brain/docs/concepts/idea-to-issue): Decision in docs/, epic under _bmad-output/planning-artifacts/epics/, issues in the repository that does the work, one status.md row.
+- [Worktrees](https://jamescrowley321.github.io/identity-brain/docs/concepts/worktrees): Every branch in its own folder under worktrees/<repo>/<branch-slug>/; primary clones stay on their default branch.
+- [Loops](https://jamescrowley321.github.io/identity-brain/docs/concepts/loops): Ralph loops work a queue of issues one fresh context per step, with state on disk, and open pull requests.
+- [Fresh-context review](https://jamescrowley321.github.io/identity-brain/docs/concepts/fresh-context-review): Independent reviewer agents that never saw the implementation, in loops and on every non-draft pull request.
+- [The human merge](https://jamescrowley321.github.io/identity-brain/docs/concepts/human-merge): Agents open pull requests; a person merges every one. Loops never merge.
+- [Skills](https://jamescrowley321.github.io/identity-brain/docs/concepts/skills): Procedures written once in .agents/skills/ for every harness and copied to .claude/skills/ by tools/sync_claude_skills.py.
+- [Resuming](https://jamescrowley321.github.io/identity-brain/docs/concepts/resuming): The resume-brain skill rebuilds where-was-I from live sessions, worktrees and pull requests, not from notes.
+- [Retiring](https://jamescrowley321.github.io/identity-brain/docs/concepts/retiring): Spent artifacts leave the tree; _archive/README.md says what each was and how to print it back from git history.
 
 ## How the work gets done
 
