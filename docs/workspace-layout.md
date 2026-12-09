@@ -133,9 +133,7 @@ that owns it.
 **Older checkouts.** Repositories cloned elsewhere before this layout keep working, along
 with any worktrees and loops running from them. The `run.sh` launcher and the `ralph-status`
 and `ralph-audit` skills use the hub's child clones first and also read `~/repos/auth/`; a
-loop already running in a `/tmp` worktree resumes there. Most loop prompts still
-name `~/repos/auth/` paths in their own text: on 2026-12-08, 22 of the files under
-`ralph-prompts/` (prompts, two phase files and one hat file) did. They are left alone while
-loops may be running against them. Do not move a checkout that has worktrees or a
+loop already running in a `/tmp` worktree resumes there. The loop prompts themselves name the hub layout
+(identity-brain#177, 2026-12-08); only `run.sh` keeps the `~/repos/auth/` fallback. Do not move a checkout that has worktrees or a
 running loop; clone fresh into `repos/` and let the old one drain. Wherever a repository is
 checked out, confirm it with `git remote -v` before writing its name into a document.
