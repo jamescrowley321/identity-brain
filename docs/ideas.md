@@ -1,9 +1,9 @@
 ---
 title: "Ideas"
 sidebar_label: "Deployment ideas"
-description: "Free-tier deployment ideas on Supabase and Cloudflare, and the 10ms CPU ceiling that would have to be measured first."
+description: "Free-tier deployment on Cloudflare: what is planned work, what is still an idea, and the 10ms CPU ceiling that has to be measured first."
 status: parked
-last_verified: 2026-09-15
+last_verified: 2026-12-08
 ---
 
 # Ideas
@@ -14,20 +14,22 @@ only the parts that have graduated (marked below) are tracked by a GitHub issue.
 
 ---
 
-## Free-tier deployment (Supabase or Cloudflare)
+## Free-tier deployment on Cloudflare
 
-> **Update 2026-10-29: narrowed to Cloudflare, and one part is now planned work.** The owner
-> chose Cloudflare-only hosting; Supabase is dropped. The first consumer is the owner's own
-> app, not identity-stack: it dogfoods identity-model against Cloudflare Access as its OIDC
-> provider. The CPU spike below is filed as `identity-model#1037`, under the epic
-> [`epic-cloudflare-access-provider.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/planning-artifacts/epics/epic-cloudflare-access-provider.md).
-> Deploying identity-stack itself is still an idea, and the rest of this section stands as
-> written. Note that Cloudflare-only leaves the Postgres identity store without a free home
-> (D1 is SQLite), so "the database has an obvious home" below no longer holds.
+**The constraint.** Everything must be free, and the one deployment cloud under consideration
+is **Cloudflare**, co-hosted alongside other projects rather than run as dedicated
+infrastructure. Terraform is the source of truth for whatever gets deployed. On 2026-10-29 the
+owner chose Cloudflare-only hosting; Supabase, the other candidate until then, was dropped, and
+its reasoning is in git history (`git show 5cfb519:docs/ideas.md`).
 
-**The constraint.** Everything must be free. The only deployment clouds under consideration
-are **Supabase** and **Cloudflare**, co-hosted alongside other projects rather than run as
-dedicated infrastructure. Terraform is the source of truth for whatever gets deployed.
+**Part of this is planned work now; deploying identity-stack is not.** The first consumer of
+Cloudflare is the owner's own app, which dogfoods identity-model against Cloudflare Access as
+its OIDC provider. That work is filed — identity-model#1033 (Access as a live provider, Workers
+as a runtime), its CPU spike identity-model#1037, and identity-stack#531 (Access as a
+configured provider in identity-stack) — under
+[`epic-cloudflare-access-provider.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/planning-artifacts/epics/epic-cloudflare-access-provider.md).
+Hosting identity-stack itself on Cloudflare remains an idea; the rest of this section is about
+that.
 
 **Nothing is deployed today.** `identity-stack` is docker-compose only, and `infra/` is
 provider and service configuration (Descope, Ory, Keycloak, Zitadel, OpenFGA; listed
@@ -36,28 +38,28 @@ it constrains future choices.
 
 ### What the constraint implies
 
-**The gateway has no free home.** Tyk is a Docker gateway; neither Supabase nor Cloudflare's
-free tier runs one. Either it becomes a Cloudflare Worker, or gateway mode stays a local-only
+**The gateway has no free home.** Tyk is a Docker gateway, and Cloudflare's free tier does not
+run one. Either it becomes a Cloudflare Worker, or gateway mode stays a local-only
 demonstration. Given Track 2 is a sandbox, local-only is the cheap answer.
 
 **The backend has an unmeasured ceiling.** Cloudflare Python Workers do support FastAPI now
 (Pyodide, uv-first workflow), but the free tier allows **10ms CPU per invocation**. JWT
 signature verification under WASM against that ceiling is the open question — RSA verification
-is a few milliseconds natively, and Pyodide is slower. This is the first thing to measure if
-this stops being an idea. A cheap spike answers it: verify a realistic RS256 token in a
-Worker and read the CPU time.
+is a few milliseconds natively, and Pyodide is slower. identity-model#1037 is the spike that
+measures it: verify a realistic token in a Worker and read the CPU time.
+
+**The database has no free home.** The canonical identity store is Postgres, and Cloudflare's
+database, D1, is SQLite. Hosting the backend would mean a Postgres somewhere else, or porting
+the canonical store — a question to answer only if this stops being an idea.
 
 Free-tier figures worth re-checking before relying on them (accurate September 2026): Workers
 100k requests/day, 10ms CPU per invocation; KV 1GB with 100k reads/day; D1 5GB.
 
-**The database has an obvious home.** The canonical identity store is Postgres, and
-Supabase's free tier is Postgres. That is the least surprising part of this.
-
 ### Why this is an idea and not a plan
 
 Track 2 exists to prove the library against real providers, not to be hosted. Deploying it
-would be a new goal, not a continuation of the current one. If that changes, the spike above
-comes first — committing to a shape before measuring the CPU ceiling would be planning on an
+would be a new goal, not a continuation of the current one. If that changes, the CPU spike
+comes first — committing to a shape before measuring the ceiling would be planning on an
 assumption.
 
 ---

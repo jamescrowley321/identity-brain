@@ -2,7 +2,6 @@
 stepsCompleted: ["step-01-validate-prerequisites", "step-02-design-epics", "step-03-all-stories", "step-04-final-validation"]
 inputDocuments:
   - docs/ory-sso-provider-context.md
-  - docs/ory-iac-automation-plan.md
 ---
 
 # Ory as a Configurable SSO Provider — Epic Breakdown
@@ -86,7 +85,7 @@ NFR-8: Existing Descope integration and its tests remain **green** (backward com
 - **Token strategy:** the Ory project must run the JWT access-token strategy (project-wide `strategies/access_token=jwt`, or per-client `access_token_strategy: "jwt"`); non-top-level custom claims must be allowlisted (`oauth2/allowed_top_level_claims`). The default canonical-side plan needs **no** custom claims.
 - **Reuse:** py-identity-model already validates this exact Ory project's access tokens as JWTs (client-credentials, audience `https://py-identity-model`); interactive login (auth_code + PKCE) is the net-new surface.
 - **Greenfield:** no Descope → Ory user/tenant/role migration.
-- See `docs/ory-iac-automation-plan.md` for the concrete Terraform/automation plan backing Epic 1.
+- See `docs/ory-sso-provider-context.md` (*Terraform*) for the Terraform as built.
 
 ### FR Coverage Map
 
@@ -112,7 +111,7 @@ NFR-8: Existing Descope integration and its tests remain **green** (backward com
 Stand up the Ory Network OAuth2/OIDC surface via a new `ory/ory` Terraform track — JWT
 access-token strategy, a public SPA client (auth_code + PKCE), and the identity schema — with all
 secrets in an HCP Terraform variable set, so identity-stack has a real Ory issuer, `client_id`, and JWKS to target.
-Descope IaC is untouched. Detailed plan: `docs/ory-iac-automation-plan.md`.
+Descope IaC is untouched. As built: `docs/ory-sso-provider-context.md`.
 **FRs covered:** FR-18, FR-19, FR-20
 
 ### Epic 2: Config-Driven Backend Token Validation
@@ -146,7 +145,7 @@ py-identity-model path.
 
 Stand up the Ory Network OAuth2/OIDC surface declaratively via a new `ory/ory` Terraform track,
 so identity-stack has a real Ory issuer, public SPA `client_id`, and JWKS to point at. Secrets flow
-through HCP Terraform variable sets; the Descope Terraform track is untouched. See `docs/ory-iac-automation-plan.md`
+through HCP Terraform variable sets; the Descope Terraform track is untouched. See `docs/ory-sso-provider-context.md`
 for the full resource inventory, credential model, and CI automation.
 
 ### Story 1.1: Ory Terraform track scaffold + project config with JWT access tokens

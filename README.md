@@ -42,7 +42,7 @@ graph LR
     end
     subgraph t2["Track 2 — proving ground"]
         IS["identity-stack<br/>FastAPI · React · canonical identity"]
-        PROV["Descope · Ory"]
+        PROV["Descope · Ory · Keycloak · Zitadel"]
     end
     subgraph t3["Track 3 — expertise"]
         TFP["terraform-provider-descope"]
@@ -81,7 +81,7 @@ links; it does not restate.
 | Repository | What it is | Release |
 |---|---|---|
 | [identity-model](https://github.com/jamescrowley321/identity-model) | Multi-language OIDC/OAuth2 **client** library — `py/ go/ rust/ spec/ conformance/` behind one harness. Provider-agnostic: one conformance suite runs against Keycloak, IdentityServer, node-oidc-provider and Descope. OpenID Certified RP | [![PyPI](https://img.shields.io/pypi/v/py-identity-model?label=py-identity-model)](https://pypi.org/project/py-identity-model/) |
-| [identity-stack](https://github.com/jamescrowley321/identity-stack) | Proving ground — FastAPI + React + Terraform, canonical Postgres identity, Tyk gateway, Descope and Ory | — |
+| [identity-stack](https://github.com/jamescrowley321/identity-stack) | Proving ground — FastAPI + React + Terraform, canonical Postgres identity, Tyk gateway, Descope, Ory, Keycloak and Zitadel ([providers](docs/providers.md)) | — |
 | [terraform-provider-descope](https://github.com/jamescrowley321/terraform-provider-descope) | Terraform provider for Descope (Go), fork of the upstream provider — tooling for one of the providers, not a dependency of the library | [![Registry](https://img.shields.io/github/v/release/jamescrowley321/terraform-provider-descope?label=registry)](https://registry.terraform.io/providers/jamescrowley321/descope/latest) |
 | [oss-admin](https://github.com/jamescrowley321/oss-admin) *(private)* | One Terraform root per administered repo — GitHub settings, branch protection, CI secrets | — |
 

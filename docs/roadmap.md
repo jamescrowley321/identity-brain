@@ -14,6 +14,9 @@ marked otherwise. Rationale and evidence:
 [`reground-2026-09-15-design.md`](reground-2026-09-15-design.md). Retired artifacts:
 [`_archive/README.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_archive/README.md).
 
+How the hub itself runs — the children, the loops, how a piece of work goes from plan to
+merged pull request — is [How the brain works](how-the-brain-works.md).
+
 Four tracks. **They do not gate each other** — the old dependency graph was the fiction.
 Each has its own goal and its own test of done.
 

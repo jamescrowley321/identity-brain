@@ -22,7 +22,7 @@ _bmad-output/implementation-artifacts/ralph-prompts/run.sh <loop-name> [repo] [b
 RALPH_CLONE=1 _bmad-output/implementation-artifacts/ralph-prompts/run.sh identity-model-cert-go identity-model main
 ```
 
-`repo` is the child's GitHub name (default `identity-model`), read from `repos/jamescrowley321/<repo>/` and falling back to `~/repos/auth/<repo>/`; `base` defaults to `main`. One loop per repo at a time unless `RALPH_CLONE=1`. Relaunching reuses the existing worktree and its state. A hat file's header gives the launch command when it differs (`keycloak-zitadel` and `zitadel` need a worktree under `$HOME` and their own core config, so they do not use `run.sh`; `fastapi-identity-stack` and `identity-model-stack` take a base branch).
+`repo` is the child's GitHub name (default `identity-model`), read from `repos/jamescrowley321/<repo>/` and falling back to `~/repos/auth/<repo>/`; `base` defaults to `main`. One loop per repo at a time unless `RALPH_CLONE=1`. Relaunching reuses the existing worktree and its state. A hat file's header gives the launch command when it differs (`keycloak-zitadel` needs a worktree under `$HOME` and its own core config, so it does not use `run.sh`; `fastapi-identity-stack` and `identity-model-stack` take a base branch).
 
 ## Available Prompts
 
@@ -34,7 +34,6 @@ The directory is authoritative; this table was read from it on 2026-12-08. Which
 | `planning-reality-audit.md` | one-shot | Read-first audit of where planning artifacts, the children's actual state and their open issues disagree. Not a fix loop | identity-brain (reads all repos) |
 | `retro-review-sweep.md` | one-shot | Run the blind-peer-review lenses against already-merged, unreviewed PRs and file issues for confirmed findings. Fixes nothing | any |
 | `keycloak-zitadel.md` | hats | Keycloak and Zitadel providers, canonical authorization and sync; every story from `main`, waits for a person to merge each PR | identity-stack |
-| `zitadel.md` | hats (`keycloak-zitadel.yml`) | The remaining Zitadel stories | identity-stack |
 | `ory-frontend-logout.md` | phases | Ory: provider-agnostic frontend and provider-aware logout with E2E; RED/BLUE gate | identity-stack |
 | `fastapi-identity-stack.md` | hats | Stacked PRs for the fastapi-identity-model gaps | identity-model |
 | `identity-model-stack.md` | hats | Stacked-PR series off `main`; never merges | identity-model |

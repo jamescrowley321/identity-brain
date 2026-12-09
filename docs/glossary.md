@@ -75,7 +75,7 @@ SaaS starter), **TFP** = `terraform-provider-descope`, **CROSS** = spans repos.
 `T<nnn>` is the weakest of these: the numbers were assigned by whichever prompt needed them and carry no
 global meaning. Prefer the GitHub issue number.
 
-**ADR (Architecture Decision Record)** — A short record of an architectural decision, its context, and its consequences. See the workspace’s [system architecture and ADR index](system-architecture.md).
+**ADR (Architecture Decision Record)** — A short record of an architectural decision, its context, and its consequences. identity-stack keeps its own in [`docs/adr/`](https://github.com/jamescrowley321/identity-stack/tree/main/docs/adr); the earlier hub decisions are summarised in [system architecture](system-architecture.md#decisions-made-in-the-hub-before-identity-stack-kept-adrs).
 
 **Acceptance Criteria** — Review agent persona that verifies spec compliance. For each acceptance criterion, checks whether it's implemented, tested, and matches intent. Reports PASS / FAIL / PARTIAL / SCOPE CREEP. See [review process](review-process.md).
 
@@ -87,13 +87,13 @@ global meaning. Prefer the GitHub issue number.
 
 **BMAD-METHOD** — AI-driven agile planning framework (v6) providing structured agent personas, workflows, and skill integration. Installed at `_bmad/` in identity-brain. See [bmad-code-org/BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD).
 
-**Canonical identity** — The Postgres-backed identity model that serves as the source of truth for users, tenants, roles, and permissions. Identity providers (Descope, Ory, etc.) become sync targets rather than the source of truth. Defined in the retired canonical-identity PRD. See [system architecture](system-architecture.md#canonical-identity-data-model).
+**Canonical identity** — The Postgres-backed identity model that serves as the source of truth for users, tenants, roles, and permissions. Identity providers (Descope, Ory, etc.) become sync targets rather than the source of truth. Defined in the retired canonical-identity PRD. The schema is in identity-stack's `backend/app/models/identity/`; see its [`docs/architecture.md`](https://github.com/jamescrowley321/identity-stack/blob/main/docs/architecture.md).
 
 **Claim normalization** — The process of mapping provider-specific JWT claims into a uniform format. Descope uses `dct` and `tenants` claims; Ory uses `realm_access.roles`; Entra uses `groups`. PRD 4 designed a Tyk Go plugin to normalize these into headers (`X-User-ID`, `X-User-Email`, `X-User-Roles`, `X-Tenant-ID`); it is not implemented (`identity-stack/tyk/middleware/` is empty, checked 2026-11-01).
 
 **ClaimMapper** — Go interface designed for the Tyk claim normalization plugin (not implemented). Each identity provider has a concrete implementation (`DescopeMapper`, `OryMapper`, `GenericOIDCMapper`) that extracts user identity from provider-specific JWT structures. Defined in the PRD 4 architecture.
 
-**DEPLOYMENT_MODE** — Environment variable (`standalone` | `gateway`) evaluated once at FastAPI startup. Controls which middleware is active: standalone mode runs JWT validation in FastAPI; gateway mode offloads it to Tyk. See ADR-GW-4 and ADR-GW-5.
+**DEPLOYMENT_MODE** — Environment variable (`standalone` | `gateway`) evaluated once at FastAPI startup. Controls which middleware is active: standalone mode runs JWT validation in FastAPI; gateway mode offloads it to Tyk. A plain environment variable was chosen over a feature-flag service, and it is read once, so changing mode means a restart.
 
 **DPoP (Demonstrating Proof of Possession)** — An OAuth mechanism that binds a token to a client-held key and proves possession on each request. Defined by [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449.html).
 
@@ -155,7 +155,7 @@ global meaning. Prefer the GitHub issue number.
 - **Tier 1 (Abstract)** — Similar shape across providers; abstract with a common interface. Examples: User CRUD, ReBAC/authz, SSO/Federation, session management.
 - **Tier 2 (Translate)** — Requires translation; interface + provider-specific adapters. Examples: RBAC roles/permissions, password policy.
 - **Tier 3 (Provider-specific)** — Too divergent to abstract. Examples: multi-tenancy model, flows/orchestration, connectors, JWT claim structure.
-See ADR-3 in [system architecture](system-architecture.md).
+identity-stack builds against Descope first and extracts provider interfaces from working code (see [system architecture](system-architecture.md#decisions-made-in-the-hub-before-identity-stack-kept-adrs)); which providers it supports is in [Identity providers](providers.md).
 
 **RBAC (Role-Based Access Control)** — Access control in which permissions are assigned to roles and users or other principals receive permissions through role assignments. See the [NIST RBAC project](https://csrc.nist.gov/projects/role-based-access-control).
 
@@ -193,7 +193,7 @@ See ADR-3 in [system architecture](system-architecture.md).
 
 **Hub** — This repository: the planning and orchestration repository that agents are opened in, with the code repositories cloned under `repos/` as children. See [how the brain works](how-the-brain-works.md).
 
-**Write-through sync** — Data consistency pattern used by the canonical identity model. API-originated writes go to Postgres first (source of truth), then sync to the identity provider. Sync failures are logged and warned but never rolled back — a reconciliation job catches up asynchronously. See ADR-CANON-7 in [system architecture](system-architecture.md).
+**Write-through sync** — Data consistency pattern used by the canonical identity model. API-originated writes go to Postgres first (source of truth), then sync to the identity provider. Sync failures are logged and warned but never rolled back — a reconciliation job catches up asynchronously. See [system architecture](system-architecture.md#decisions-made-in-the-hub-before-identity-stack-kept-adrs).
 
 **VC (Verifiable Credential)** — A tamper-evident credential that represents claims about a subject and can be presented for verification. Credential evidence is distinct from an authorization decision. See the [W3C Verifiable Credentials Data Model](https://www.w3.org/TR/vc-data-model/).
 

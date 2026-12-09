@@ -235,4 +235,12 @@ loader helpers, and the library never reading the environment:
 |---|---|
 | `_bmad-output/implementation-artifacts/ralph-prompts/zitadel.md` | The identity-stack Zitadel loop (it reused `hats/keycloak-zitadel.yml`). Every issue it drove is closed, checked 2026-12-08: identity-stack#565, identity-stack#567, identity-stack#568, identity-stack#569 and identity-stack#570. The remaining Keycloak and Zitadel work is in `keycloak-zitadel.md`. `git show 5cfb519:_bmad-output/implementation-artifacts/ralph-prompts/zitadel.md` to read it back |
 
-`ralph-runner-guide.md` and `docs/ralph-loop-process.md` still list it; they are fixed separately.
+## Retired 2026-12-08 — Ory planning pair
+
+| File | Why |
+|---|---|
+| `docs/ory-iac-automation-plan.md` | The Terraform plan for the Ory provisioning epic (2026-08-19). Built since, in a different shape — a reusable `modules/ory-oidc-app/` module, tag-selected HCP Terraform workspaces, its own Ory project. Merged into `docs/ory-sso-provider-context.md`, which now describes the as-built root |
+
+`docs/ory-sso-provider-context.md` stays, rewritten as the one current Ory page; its August 2026
+pre-build planning text (scope, the five decisions, the "three hardcoded spots") was dropped
+in the rewrite. `git show 5cfb519:<path>` prints either document as it was before.

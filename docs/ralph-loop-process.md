@@ -24,8 +24,8 @@ inspection between steps, and no context carried from implementation into review
 
 ## Two loop shapes
 
-The prompt set holds two kinds of loop. On 2026-12-08, 11 of the 20 loop prompts were hat
-collections (`zitadel.md` reuses `hats/keycloak-zitadel.yml`); the rest were phase routers or
+The prompt set holds two kinds of loop. On 2026-12-08, after `zitadel.md` was retired, 10 of the 19 loop prompts were hat
+collections; the rest were phase routers or
 one-shot audits. `RED-BLUE-GATE.md` is a gate other prompts include, not a loop.
 
 | | Phase router | Hat collection |
@@ -275,7 +275,7 @@ uv run .agents/skills/ralph-status/scripts/ralph_state.py
 The prompt set is the source of truth — see [`_bmad-output/implementation-artifacts/ralph-prompts/`](https://github.com/jamescrowley321/identity-brain/tree/main/_bmad-output/implementation-artifacts/ralph-prompts/) (plus `phases/`, `review-agents/` and `hats/`). The directory listing is authoritative; this list drifts. On 2026-12-08 it held:
 
 - **General:** `run-next-task.md`, `planning-reality-audit.md`, `retro-review-sweep.md`, and `RED-BLUE-GATE.md` (a gate other prompts include, not a loop)
-- **identity-stack:** `keycloak-zitadel.md`, `zitadel.md`, `fastapi-identity-stack.md`, `ory-frontend-logout.md`
+- **identity-stack:** `keycloak-zitadel.md`, `fastapi-identity-stack.md`, `ory-frontend-logout.md`
 - **identity-model:** `identity-model-stack.md`, `identity-model-contract.md`, `identity-model-cert-go.md`, `identity-model-cert-rust.md`, `identity-model-parity-1.md`, `identity-model-parity-2.md`, `identity-model-v5-conformance.md`, `identity-model-v5-fapi.md`, `identity-model-go-rust-parity.md`, `pim-fapi2-hardening.md`, `pim-conformance-evidence.md`, `pim-capacity-breakpoint.md`, `token-harness.md`
 
 Which issues each loop drives is in [`status.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/status.md); whether a loop is running is what the `ralph-status` skill reports.
