@@ -3,12 +3,12 @@ title: "OIDC/OAuth 2.0 Certification Analysis for py-identity-model"
 sidebar_label: "OIDC certification"
 description: "Certification status, the standing decision that the hosted OIDF suite is the conformance standard, and the profile expansion plan."
 status: current
-last_verified: 2026-09-15
+last_verified: 2026-12-08
 ---
 
 # OIDC/OAuth 2.0 Certification Analysis for py-identity-model
 
-**Date:** 2026-03-26 · **Updated:** 2026-09-15
+**Date:** 2026-03-26 · **Updated:** 2026-12-08
 **Status:** ✅ **Certified (Basic + Config + Form Post Basic RP)** — expanding to next profiles
 
 > ## ✅ Certification achieved — 2 July 2026
@@ -102,164 +102,20 @@ See **§8** for the detailed next-profiles plan, epic mapping, and the core-libr
 
 ---
 
-## 3. Conformance Test Matrix
+## 3–5. Pre-certification gap analysis (removed 2026-12-08)
 
-> **Historical snapshot (March 2026, before certification).** §3 and §4 record the gaps as they
-> stood then. Many are now closed: py-identity-model is certified for Basic, Config and Form
-> Post Basic RP, and dynamic registration and both logout primitives ship. For current status
-> use identity-model's [`spec/capabilities.md`](https://github.com/jamescrowley321/identity-model/blob/main/spec/capabilities.md).
+Sections 3 to 5 were a March 2026 snapshot taken before certification: the per-test
+conformance matrix with the gaps as they stood then, the pull requests that had to merge, and
+the proposed design of the conformance harness. Certification closed those gaps and the harness
+was built, so they are no longer a guide to anything. `git show 5cfb519:docs/oidc-certification-analysis.md`
+prints them.
 
-### 3.1 Basic RP Profile Tests (`response_type=code`)
-
-| Test ID | What It Validates | py-identity-model Status | Action Needed |
-|---------|-------------------|-------------------------|---------------|
-| `rp-response_type-code` | Can perform auth code flow | PR #225 (auth-code-pkce) | Merge PR |
-| `rp-id_token-issuer-mismatch` | Rejects ID token with wrong `iss` | **Implemented** | Verify with harness |
-| `rp-id_token-sub` | Rejects ID token missing `sub` | **Implemented** (PR #223 adds explicit) | Merge PR |
-| `rp-id_token-aud` | Rejects ID token with wrong `aud` | **Implemented** | Verify with harness |
-| `rp-id_token-iat` | Rejects ID token missing `iat` | **Implemented** | Verify with harness |
-| `rp-id_token-kid-absent-single-jwks` | Handles missing `kid` with single key | **Needs verification** | Test + fix if needed |
-| `rp-id_token-kid-absent-multiple-jwks` | Handles missing `kid` with multiple keys | **Needs verification** | Test + fix if needed |
-| `rp-id_token-sig-rs256` | Validates RS256 signature | **Implemented** | Verify with harness |
-| `rp-id_token-sig-none` | Handles `alg=none` | **Implemented** (via PyJWT) | Verify with harness |
-| `rp-id_token-bad-sig-rs256` | Rejects invalid RS256 signature | **Implemented** | Verify with harness |
-| `rp-userinfo-bad-sub-claim` | Rejects UserInfo with mismatched `sub` | **Gap** — no explicit check | Implement sub comparison |
-| `rp-nonce-invalid` | Rejects mismatched nonce | **Needs verification** | Test end-to-end |
-| `rp-scope-userinfo-claims` | Requests standard scopes | **Implemented** | Verify with harness |
-| `rp-token_endpoint-client_secret_basic` | Uses `client_secret_basic` auth | **Implemented** | Verify with harness |
-
-### 3.2 Config RP Profile Tests
-
-| Test ID | What It Validates | Status | Action Needed |
-|---------|-------------------|--------|---------------|
-| `rp-discovery-openid-configuration` | Retrieves discovery document | **Implemented** + compliance tests | Verify with harness |
-| `rp-discovery-jwks_uri-keys` | Retrieves keys from `jwks_uri` | **Implemented** | Verify with harness |
-| `rp-discovery-issuer-not-matching-config` | Detects issuer mismatch in discovery | **Implemented** (PR #236 DiscoveryPolicy) | Merge PR |
-| `rp-id_token-sig-none` | Handles unsigned ID tokens | **Implemented** | Verify with harness |
-| `rp-key-rotation-op-sign-key-native` | Key rotation (immediate) | **Gap** — cache doesn't support forced refresh | Implement cache TTL (#219) |
-| `rp-key-rotation-op-sign-key` | Key rotation (standard) | **Gap** — same as above | Implement cache TTL (#219) |
-
-### 3.3 Implicit RP Profile (additional tests)
-
-| Test ID | What It Validates | Status |
-|---------|-------------------|--------|
-| `rp-id_token-bad-at_hash` | Rejects bad at_hash | Supported via PyJWT `verify_at_hash` |
-| `rp-id_token-missing-at_hash` | Detects missing at_hash | Needs verification |
-| `rp-nonce-unless-code-flow` | Nonce required in implicit/hybrid | Needs enforcement |
-
-### 3.4 Hybrid RP Profile (additional tests)
-
-| Test ID | What It Validates | Status |
-|---------|-------------------|--------|
-| `rp-id_token-bad-c_hash` | Rejects bad c_hash | Needs implementation |
-| `rp-id_token-missing-c_hash` | Detects missing c_hash | Needs implementation |
-| Additional signature tests (ES256, HS256) | Multi-algorithm support | Supported via PyJWT |
-
-### 3.5 Dynamic RP Profile (additional tests)
-
-| Test ID | What It Validates | Status |
-|---------|-------------------|--------|
-| `rp-discovery-webfinger-acct` | WebFinger via acct: URI | **Not implemented** |
-| `rp-discovery-webfinger-url` | WebFinger via URL | **Not implemented** |
-| `rp-registration-dynamic` | Dynamic Client Registration | **Not implemented** (issue #216) |
-| `rp-request_uri-sig` | Signed request_uri (RS256) | Partial (JAR PR #232) |
-| `rp-request_uri-unsigned` | Unsigned request_uri | Partial |
-| `rp-userinfo-sig` | Signed UserInfo response | **Not implemented** |
-
----
-
-## 4. Critical Gaps Summary
-
-### Must Fix for Basic + Config RP Certification
-
-1. **Missing `kid` handling** — Verify behavior when JWT has no `kid` and JWKS has 1 vs. multiple keys. May need fallback logic to try all matching keys.
-2. **UserInfo `sub` mismatch validation** — Need explicit check that UserInfo `sub` matches ID token `sub`. Currently not enforced.
-3. **Nonce validation in auth flow** — Claim type exists but end-to-end validation through the authorization flow needs verification.
-4. **JWKS cache refresh / key rotation** — Issue #219 (configurable TTL cache) has no PR. Conformance tests check that the RP can handle key rotation by re-fetching JWKS when signature verification fails with cached keys.
-
-### Required PR Merges
-
-These open PRs contain features needed for certification:
-
-| PR | Branch | What It Adds | Closes |
-|----|--------|-------------|--------|
-| #224 | `feat/base-request-response` | Foundation classes | #88 |
-| #222 | `feat/http-client-di` | HTTP client DI | #117 |
-| #223 | `feat/enhanced-token-validation` | Leeway, multi-issuer, sub validation | #93 |
-| #225 | `feat/auth-code-pkce` | Auth code grant + PKCE | #90 |
-| #211 | `feat/oauth-callback-state` | Callback state validation | #116 |
-| #236 | `feat/policy-config` | DiscoveryPolicy validation | #109 |
-
-### Not Yet Tracked (New Issues Needed)
-
-- UserInfo `sub` vs. ID token `sub` comparison
-- JWKS fallback when `kid` is absent
-- Conformance test harness infrastructure
-- c_hash validation (for Hybrid RP profile)
-- Signed UserInfo response handling (for Dynamic RP profile)
-- WebFinger discovery (for Dynamic RP profile)
-
----
-
-## 5. Conformance Test Harness
-
-### Architecture
-
-The OpenID Foundation Conformance Suite (`gitlab.com/openid/conformance-suite`) acts as a **mock OP**. For RP testing:
-
-- The suite exposes standard OIDC endpoints (discovery, authorize, token, userinfo, jwks)
-- Per-test, it deliberately manipulates responses (wrong issuer, bad signature, missing claims, etc.)
-- The RP must correctly handle or reject these manipulated responses
-- Tests transition: `CONFIGURED` → `WAITING` → `FINISHED` (PASSED/FAILED/WARNING/REVIEW)
-
-### The Library Challenge
-
-py-identity-model is a **library**, not a web application. RP conformance tests expect a full RP with browser redirect handling. The solution is a **thin test harness** — a small FastAPI app that:
-
-- Uses py-identity-model for discovery, JWKS, token validation, UserInfo
-- Handles the HTTP redirect dance (authorize → callback → token exchange)
-- Points at the conformance suite's mock OP
-
-Reference implementations:
-- `erlef/oidcc_conformance` (Elixir) — best-documented RP conformance harness
-- `panva/openid-client-conformance-tests` (Node.js, archived)
-
-### Local Development Setup
-
-```bash
-git clone https://gitlab.com/openid/conformance-suite.git
-cd conformance-suite
-docker-compose -f docker-compose-dev.yml up
-# Available at https://localhost.emobix.co.uk:8443/
-```
-
-### API-Driven Testing
-
-The suite has a REST API for CI automation:
-
-| Endpoint | Method | Purpose |
-|----------|--------|---------|
-| `/api/plan` | POST | Create a test plan |
-| `/api/runner` | POST | Create a test instance |
-| `/api/runner/{id}` | POST | Start a test module |
-| `/api/info/{id}` | GET | Get test status |
-| `/api/log/{id}` | GET | Get detailed test log |
-
-Ships with `scripts/run-test-plan.py` for automated test execution.
-
-### Proposed Harness Structure
-
-```
-py-identity-model/
-└── conformance/
-    ├── docker-compose.yml          # Extends conformance suite + adds our RP app
-    ├── app.py                      # Thin FastAPI RP using py-identity-model
-    ├── run_tests.py                # Test automation script
-    ├── configs/
-    │   ├── basic-rp.json           # Test plan config for Basic RP
-    │   └── config-rp.json          # Test plan config for Config RP
-    └── README.md                   # Setup and run instructions
-```
+For what exists now, read identity-model directly (checked against its `main` at `071ab2d6` on
+2026-12-08): per-capability status in
+[`spec/capabilities.md`](https://github.com/jamescrowley321/identity-model/blob/main/spec/capabilities.md),
+and the harness — `app.py`, `run_tests.py`, the plan configs in `configs/` and hosted results
+in `results/` — in [`conformance/`](https://github.com/jamescrowley321/identity-model/tree/main/conformance),
+with its own README and a guide to adding a profile (`conformance/adding-conformance-profiles.md`).
 
 ---
 

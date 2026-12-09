@@ -251,7 +251,7 @@ The identity-stack reference architecture splits authorization into two layers, 
 
 ### What stays in the IdP
 
-IdPs handle authentication — they are purpose-built for login flows, MFA, passkeys, social login, session management. The application handles authorization. The provider landscape demonstrates that these are genuinely different concerns. See [system architecture](system-architecture.md) for the component architecture and ADR index.
+IdPs handle authentication — they are purpose-built for login flows, MFA, passkeys, social login, session management. The application handles authorization. The provider landscape demonstrates that these are genuinely different concerns. See [system architecture](system-architecture.md) for how the repositories fit together.
 
 ### When you might choose differently
 
