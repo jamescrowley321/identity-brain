@@ -2,6 +2,16 @@
 
 <!-- What does this change and why? -->
 
+Closes jamescrowley321/<repo>#N
+
+<!--
+Link the issue this pull request resolves, written out in full even for an identity-brain
+issue: GitHub's closing keywords understand only `owner/repo#N` or a bare `#N`, and a bare
+`#N` breaks the naming rule in AGENTS.md. Use
+"Refs" instead of "Closes" when the issue should stay open. No issue? Say so here, and file
+one if the work will outlive this pull request: status lives in GitHub issues.
+-->
+
 ## Verification
 
 <!--
