@@ -1,3 +1,7 @@
+# Python bytecode (the skill scripts import each other)
+__pycache__/
+*.pyc
+
 # OS
 .DS_Store
 Thumbs.db

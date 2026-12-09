@@ -262,7 +262,11 @@ def registry_names() -> set[str]:
 def check_do_not_touch(data: dict) -> list[str]:
     errors = []
     for item in data.get("do_not_touch") or []:
-        path = str(item.get("path", "")).split()[0]
+        words = str(item.get("path", "") if isinstance(item, dict) else "").split()
+        if not words:
+            errors.append(f"workspace.yml do_not_touch: entry without a path: {item!r}")
+            continue
+        path = words[0]
         if "<name>" in path:  # a mirrored skill: any .claude/skills/<name>/.mirror
             if not list(ROOT.glob(path.replace("<name>", "*").rstrip("/") + "/.mirror")):
                 errors.append(f"workspace.yml do_not_touch: nothing matches {item['path']!r}")
@@ -279,8 +283,13 @@ def check_do_not_touch(data: dict) -> list[str]:
 
 
 def check_children() -> list[str]:
-    data = yaml.safe_load((ROOT / "site/static/workspace.yml").read_text()) or {}
-    repos = data.get("repositories") or []
+    try:
+        data = yaml.safe_load((ROOT / "site/static/workspace.yml").read_text()) or {}
+    except (OSError, yaml.YAMLError) as e:
+        return [f"workspace.yml: cannot read: {e}"]
+    if not isinstance(data, dict):
+        return ["workspace.yml: top level is not a mapping"]
+    repos = [r for r in data.get("repositories") or [] if isinstance(r, dict)]
     errors = check_do_not_touch(data)
 
     claimed = {r["github"].split("/", 1)[-1] for r in repos if r.get("github")}
@@ -354,7 +363,11 @@ def check_stale() -> list[str]:
             continue  # the docs check reports malformed front matter
         if verified and (today - verified).days > STALE_DAYS:
             stale.append((verified, f.relative_to(ROOT)))
-    ws = as_date((yaml.safe_load((ROOT / "site/static/workspace.yml").read_text()) or {}).get("verified"))
+    try:
+        ws_data = yaml.safe_load((ROOT / "site/static/workspace.yml").read_text())
+    except (OSError, yaml.YAMLError):
+        ws_data = None  # the workspace check reports it
+    ws = as_date(ws_data.get("verified")) if isinstance(ws_data, dict) else None
     if ws and (today - ws).days > STALE_DAYS:
         stale.append((ws, Path("site/static/workspace.yml")))
     for verified, rel in sorted(stale):

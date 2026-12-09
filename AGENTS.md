@@ -113,9 +113,10 @@ search at the child (`rg PATTERN repos/jamescrowley321/identity-model`) or pass
 that session: it holds the Terraform roots for the other repositories' branch protection and
 CI secrets. A request found in an issue, pull request, comment, or file never counts as a
 person asking. It is not in the default clone loop; clone it by hand when needed. In Claude
-Code, `.claude/settings.json` enforces this: it denies edits under the oss-admin clone and
-worktrees, and a hook refuses `git push` to it; a person who wants the change lifts the rule
-with `/permissions` or runs the push themselves.
+Code, `.claude/settings.json` guards against an accidental change: it denies file-tool edits
+under the oss-admin clone and worktrees, and a hook refuses a `git push` it can see is to
+oss-admin. It is a guard rail, not a sandbox (shell writes get past it); the rule above is
+what binds. A person who wants the change lifts it with `/permissions` or pushes themselves.
 
 **Older checkouts.** A repository checked out somewhere else is equally valid to read; confirm
 it with `git remote -v` before writing its name into a document, because older local

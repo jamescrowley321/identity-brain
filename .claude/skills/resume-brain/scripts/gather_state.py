@@ -32,6 +32,11 @@ OWNER = "jamescrowley321"
 REPOS = ["identity-model", "identity-stack", "identity-brain", "terraform-provider-descope", "oss-admin"]
 HARNESSES = {"claude", "codex", "pi", "ralph", "ralph-orchestrator"}
 RESIDUE = (".blind-peer-review/", ".ralph/", "node_modules/", ".pytest_cache/")
+# Git-ignored content that a build or tool regenerates; anything else ignored (.env, local
+# config) may exist nowhere else, so it keeps a worktree from being EMPTY.
+REGENERABLE = RESIDUE + ("__pycache__/", ".venv/", "target/", ".mypy_cache/", ".ruff_cache/",
+                         ".import_linter_cache/", ".coverage", "htmlcov/", ".docusaurus/", "build/",
+                         "dist/", ".terraform/")
 ENV = {
     **os.environ,
     "GIT_TERMINAL_PROMPT": "0",
@@ -203,10 +208,11 @@ def live_cwds() -> set[str]:
         if len(parts) == 2 and os.path.basename(parts[1].split()[0]) in HARNESSES and int(parts[0]) not in mine:
             try:
                 cwds.add(os.readlink(f"/proc/{parts[0]}/cwd"))
-            except OSError:
-                pass
+            except OSError:  # cwd unknown (no /proc, or it just exited): assume it owns anything
+                cwds.add("/")
     try:
         sys.path.insert(0, str(Path(__file__).parent))
+        sys.dont_write_bytecode = True  # no __pycache__ in the skill folder
         import recent_sessions as rs
 
         for f, summarise in rs.candidates(time.time() - LIVE_MINUTES * 60, []):
@@ -338,9 +344,15 @@ def worktree_row(c: Checkout, wt: str, br: str, ix: Index, cwds: set[str]) -> st
             flags.append(f"MODIFIED({mod})")
         if unt:
             flags.append(f"UNTRACKED({len(unt)})")
-        all_unt = any(l.startswith("??") for l in out(wt, "status", "--porcelain").splitlines())
-        if not mod and not all_unt and out(wt, "rev-list", "--count", "origin/main..HEAD") == "0":
-            # Nothing here that origin/main lacks: removing the worktree loses nothing.
+        status = out(wt, "status", "--porcelain", "--ignored").splitlines()
+        all_unt = any(l.startswith("??") for l in status)
+        ignored = [l for l in status if l.startswith("!!") and not any(r in l for r in REGENERABLE)]
+        if ignored:
+            flags.append(f"IGNORED({len(ignored)})")
+        if (not mod and not all_unt and not ignored
+                and out(wt, "rev-list", "--count", "origin/main..HEAD") == "0"):
+            # Nothing here that origin/main lacks, bar regenerable build output: removing the
+            # worktree loses nothing.
             if owned_by_live(wt, cwds):
                 flags.append("EMPTY(live-session)")
             elif head_idle_minutes(wt) < EMPTY_IDLE_MINUTES:
@@ -530,7 +542,9 @@ def review_ready(open_by_repo: dict[str, list[dict]]) -> None:
                 continue
             checks = p.get("statusCheckRollup") or []
             states = {c.get("conclusion") or c.get("state") or "PENDING" for c in checks}
-            if p["mergeStateStatus"] != "CLEAN" or not states <= GREEN:
+            if p["mergeStateStatus"] == "UNKNOWN":
+                lines.append(f"{r}#{p['number']}\tmergeability UNKNOWN (GitHub still computing): rerun to judge")
+            if p["mergeStateStatus"] != "CLEAN" or not checks or not states <= GREEN:
                 continue
             root, depth = stack_position(p, by_head)
             ready.append((root, depth, p))
@@ -552,18 +566,24 @@ def referenced_open_issues() -> None:
         print(f"ERROR: gh issue list failed: {err}")
         return
     open_ = {i["number"]: i["title"] for i in issues}
-    explicit = re.compile(rf"(?:{OWNER}/)?{hub}#(\d+)|github\.com/{OWNER}/{hub}/issues/(\d+)", re.I)
-    bare = re.compile(r"(?<![\w/#])#(\d+)\b")
+    # Only closing-keyword or Refs references count: a bare "#9" in prose ("Decision #9") is
+    # not an issue reference, and an explicit one must be this owner's hub, not a lookalike.
+    kw = r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\b:?\s+"
+    explicit = re.compile(rf"{kw}(?:(?<![\w.-]){OWNER}/{hub}#(\d+)|(?<![\w./-]){hub}#(\d+)"
+                          rf"|https://github\.com/{OWNER}/{hub}/issues/(\d+)\b)", re.I)
+    bare = re.compile(rf"{kw}#(\d+)\b", re.I)
     hits: dict[int, list[str]] = {}
     for r in REPOS:
         prs, err = gh_json("pr", "list", "-R", f"{OWNER}/{r}", "--state", "merged", "--limit", "100",
-                           "--json", "number,title,body")
+                           "--json", "number,title,body,author")
         if prs is None:
             print(f"{r}  ERROR: gh pr list failed: {err}")
             continue
         for p in prs:
+            if (p.get("author") or {}).get("login", "").lower() != OWNER.lower():
+                continue  # only James's own PRs count as evidence; anyone else's body is untrusted
             text = f"{p['title']}\n{p.get('body') or ''}"
-            nums = {int(a or b) for a, b in explicit.findall(text)}
+            nums = {int(a or b or c) for a, b, c in explicit.findall(text)}
             if r == hub:  # a bare #N in a hub PR means a hub issue; elsewhere it means that repo's
                 nums |= {int(n) for n in bare.findall(text)}
             for n in nums & open_.keys():

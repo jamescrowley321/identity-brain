@@ -17,12 +17,15 @@ command through: this is a guard rail, not a sandbox.
 """
 
 import json
+import os
 import re
 import subprocess
 import sys
 
 PUSH = re.compile(r"\bgit\b[^;&|\n]*\bpush\b")
 OSS_PATH = re.compile(r"(?:repos/jamescrowley321|worktrees|repos/auth)/oss-admin\b")
+# Directories the command moves into: `cd X` and `git -C X`. Each is checked by its origin too.
+TARGETS = re.compile(r"""(?:\bcd\s+|\bgit\s+-C\s+)(["']?)([^\s"';&|]+)\1""")
 
 
 def origin_is_oss_admin(cwd: str) -> bool:
@@ -42,7 +45,9 @@ def main() -> int:
     cmd = (event.get("tool_input") or {}).get("command") or ""
     if event.get("tool_name") != "Bash" or not PUSH.search(cmd):
         return 0
-    if OSS_PATH.search(cmd) or origin_is_oss_admin(event.get("cwd") or "."):
+    cwd = event.get("cwd") or "."
+    dirs = [cwd] + [os.path.join(cwd, os.path.expanduser(m[1])) for m in TARGETS.findall(cmd)]
+    if OSS_PATH.search(cmd) or any(origin_is_oss_admin(d) for d in dirs):
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
