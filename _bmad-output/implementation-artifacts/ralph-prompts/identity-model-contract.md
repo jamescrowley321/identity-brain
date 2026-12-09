@@ -59,8 +59,14 @@ The OIDF suite must test **the library**, not the harness.
   suite pass after an API change.
 - If a library API change means a harness must change (a newly required input, a renamed entry
   point, a harness-side check that the library now does), write it under "Harness follow-ups"
-  in the PR body and in the ledger note, naming the harness and the exact change. The cert loop
-  picks it up.
+  in the PR body and in the ledger note, naming the harness and the exact change. **Also file
+  each one as a GitHub issue in identity-model** (`gh issue create -R
+  jamescrowley321/identity-model --body-file <file>`: the harness, the exact change, the library
+  PR that needs it) and link the issue from the PR body's "Harness follow-ups" line. A
+  follow-up that exists only in a PR body is lost when no cert loop is running: on 2026-11-29 a
+  stack of 12 PRs sat red because their harness follow-ups lived only in PR bodies and the
+  cert-rust loop was not running. Before filing, search for an open issue that already asks
+  for the same change and link that instead.
 - A suite that regresses for any reason other than a harness that no longer builds against the
   new API is a library bug in this story: fix the library, never the harness.
 
@@ -238,7 +244,7 @@ Stacked on #<parent PR>    (omit when base = the stack root)
 - Gates run: <unit, integration targets, conformance runs with results>
 
 ## Harness follow-ups      (omit if none)
-- <harness>: <exact change the cert loop must make>
+- <harness>: <exact change the cert loop must make> (identity-model#<follow-up issue>)
 
 ## AI provenance
 - [x] This PR was AI-assisted
