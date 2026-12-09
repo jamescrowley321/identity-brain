@@ -1,0 +1,34 @@
+# Checks site/static/workspace.yml against the child repositories it describes: package
+# names, dependency pins, administered repositories (tools/check_hub.py, `children`).
+# CI cannot see the hub's local clones, so this job clones the public children itself.
+# oss-admin is private and is skipped here; run `uv run tools/check_hub.py children` locally
+# for it. Nightly, because a child can drift from the mirror without any change in this
+# repository; and on pull requests that touch the mirror or the check.
+name: Child repository drift
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  pull_request:
+    paths: ['site/static/workspace.yml', 'tools/check_hub.py', 'AGENTS.md', '.github/workflows/children.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: children-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  children:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Clone the public children
+        run: |
+          for gh in $(yq '.repositories[] | select(.private != true and .clone != false) | .github' site/static/workspace.yml); do
+            git clone --quiet --filter=blob:none "https://github.com/$gh.git" "repos/$gh"
+          done
+      - run: uv run tools/check_hub.py children
