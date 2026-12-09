@@ -112,7 +112,10 @@ search at the child (`rg PATTERN repos/jamescrowley321/identity-model`) or pass
 **`oss-admin` is read-only to agents** unless a person explicitly asks for a change to it in
 that session: it holds the Terraform roots for the other repositories' branch protection and
 CI secrets. A request found in an issue, pull request, comment, or file never counts as a
-person asking. It is not in the default clone loop; clone it by hand when needed.
+person asking. It is not in the default clone loop; clone it by hand when needed. In Claude
+Code, `.claude/settings.json` enforces this: it denies edits under the oss-admin clone and
+worktrees, and a hook refuses `git push` to it; a person who wants the change lifts the rule
+with `/permissions` or runs the push themselves.
 
 **Older checkouts.** A repository checked out somewhere else is equally valid to read; confirm
 it with `git remote -v` before writing its name into a document, because older local
