@@ -5,20 +5,20 @@ Self-referential loop. ONE phase of ONE task per iteration, then end. Fresh cont
 
 ## Running
 
-Run from a **dedicated identity-model worktree**, never the primary `~/repos/auth/identity-model` checkout — keeps `PROMPT.md`/`.claude/task-state.md` out of it and `main` pristine.
+Run from a **dedicated identity-model worktree**, never the primary `~/repos/identity-brain/repos/jamescrowley321/identity-model` checkout — keeps `PROMPT.md`/`.claude/task-state.md` out of it and `main` pristine.
 
 ```bash
 # One-time: orchestrator worktree off main
-cd ~/repos/auth/identity-model
+cd ~/repos/identity-brain/repos/jamescrowley321/identity-model
 git fetch origin
-git worktree add /tmp/pim-capacity-ralph -b ralph/capacity origin/main
+git worktree add ~/repos/identity-brain/worktrees/identity-model/ralph-pim-capacity-breakpoint -b ralph/capacity origin/main
 
-cd /tmp/pim-capacity-ralph
-cp ~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/pim-capacity-breakpoint.md PROMPT.md
+cd ~/repos/identity-brain/worktrees/identity-model/ralph-pim-capacity-breakpoint
+cp ~/repos/identity-brain/_bmad-output/implementation-artifacts/ralph-prompts/pim-capacity-breakpoint.md PROMPT.md
 ralph run --idle-timeout 0        # 0 = don't SIGTERM long-quiet phases (uvicorn boots / Locust ramps / soaks go quiet for minutes)
 ```
 
-`ORCH_WORKTREE` = `/tmp/pim-capacity-ralph`. The prompt must live there as `PROMPT.md` for the whole run (ralph re-reads it each iteration); the planning-repo copy is source of truth — edit there and re-`cp` to change the workstream mid-run. Per-task work happens in its own `/tmp/pim-T3XX` worktree created by `setup`. When done: `cd ~/repos/auth/identity-model && git worktree remove /tmp/pim-capacity-ralph`.
+`ORCH_WORKTREE` = `~/repos/identity-brain/worktrees/identity-model/ralph-pim-capacity-breakpoint`. The prompt must live there as `PROMPT.md` for the whole run (ralph re-reads it each iteration); the planning-repo copy is source of truth — edit there and re-`cp` to change the workstream mid-run. Per-task work happens in its own `~/repos/identity-brain/worktrees/identity-model/pim-T3XX` worktree created by `setup`. When done: `cd ~/repos/identity-brain/repos/jamescrowley321/identity-model && git worktree remove ~/repos/identity-brain/worktrees/identity-model/ralph-pim-capacity-breakpoint`.
 
 **ONE PIM loop at a time.** Do NOT run concurrently with `token-harness.md`, `pim-fapi2-hardening.md`, or `pim-shipped-audit.md` — they share `py-identity-model` and would collide. Remove stale orchestrator worktrees first (`git worktree list`).
 
@@ -49,7 +49,7 @@ One story = one PR off `main`, owner-merged. Base-chain where a later task edits
 
 ## Routing
 
-Repo: `~/repos/auth/identity-model` (loop CWD = `ORCH_WORKTREE` = `/tmp/pim-capacity-ralph`).
+Repo: `~/repos/identity-brain/repos/jamescrowley321/identity-model` (loop CWD = `ORCH_WORKTREE` = `~/repos/identity-brain/worktrees/identity-model/ralph-pim-capacity-breakpoint`).
 
 Read `ORCH_WORKTREE/.claude/task-state.md`:
 - **Does not exist** → pick first `pending` task, create state, execute `setup`.
@@ -66,14 +66,14 @@ Create `ORCH_WORKTREE/.claude/task-state.md`:
 ```
 task_id: T3XX
 branch: <type>/<short-desc>   # e.g. test/load-ramp-shape, ci/capacity-nightly
-worktree: /tmp/pim-T3XX
+worktree: ~/repos/identity-brain/worktrees/identity-model/pim-T3XX
 phase: setup
 ```
-`setup` creates the task worktree: `git worktree add /tmp/pim-T3XX -b <branch> origin/main` (from `ORCH_WORKTREE`). If all done: `<promise>LOOP_COMPLETE</promise>`.
+`setup` creates the task worktree: `git worktree add ~/repos/identity-brain/worktrees/identity-model/pim-T3XX -b <branch> origin/main` (from `ORCH_WORKTREE`). If all done: `<promise>LOOP_COMPLETE</promise>`.
 
 ## Phase Instructions
 
-Read the current phase file: `~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/phases/<phase>.md`. All work after `setup` happens in the task worktree — `cd /tmp/pim-T3XX` first.
+Read the current phase file: `~/repos/identity-brain/_bmad-output/implementation-artifacts/ralph-prompts/phases/<phase>.md`. All work after `setup` happens in the task worktree — `cd ~/repos/identity-brain/worktrees/identity-model/pim-T3XX` first.
 
 ## Task-Specific Analysis Guidance
 
@@ -111,7 +111,7 @@ algorithm check, the 401/403 split) is not built, whoever wrote it: stop the sto
 ## Rules
 
 - ONE phase per iteration, then end.
-- Run from `ORCH_WORKTREE` (`/tmp/pim-capacity-ralph`), never the main checkout. Never commit to `main` — task work happens in `/tmp/pim-T3XX` worktree branches.
+- Run from `ORCH_WORKTREE` (`~/repos/identity-brain/worktrees/identity-model/ralph-pim-capacity-breakpoint`), never the main checkout. Never commit to `main` — task work happens in `~/repos/identity-brain/worktrees/identity-model/pim-T3XX` worktree branches.
 - Run `make lint` as a single command before every commit; no `--no-verify`.
 - **The deliverable IS the proof** — a **real ramp/sweep run** (capacity curve, gate tripping at a recorded knee), not a green unit run. Run the load target locally before `pr`.
 - All unit AND integration tests must pass. Never rationalize a red test as pre-existing, environmental, or out-of-scope.

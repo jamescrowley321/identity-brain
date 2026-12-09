@@ -3,7 +3,7 @@ Self-referential loop. ONE phase of ONE task per iteration, then end. Fresh cont
 ## Routing
 
 1. Identify repo from `git remote -v` (terraform-provider-descope, identity-stack, or identity-model)
-2. Read `~/repos/auth/CLAUDE.md` for repo commands and git conventions
+2. Read the hub's `~/repos/identity-brain/AGENTS.md` for git conventions and the repo's own `AGENTS.md` (and `CLAUDE.md`, if any) for its commands
 3. Read `.claude/task-state.md` in the repo root
 
 - **Does not exist** → Pick up next task (below)
@@ -49,7 +49,7 @@ stories. If the epic body gives no order, take the lowest open issue number.
 Read the current phase file:
 
 ```
-~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/phases/<phase>.md
+~/repos/identity-brain/_bmad-output/implementation-artifacts/ralph-prompts/phases/<phase>.md
 ```
 
 ## Trust boundary

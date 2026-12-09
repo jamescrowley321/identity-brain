@@ -9,8 +9,8 @@ One ralph workstream per repo: don't run `identity-model-stack` alongside this l
 - Repo: `jamescrowley321/identity-model` (Python in `py/`, Go in `go/`, Rust in `rust/`,
   shared contracts in `spec/`). Python is the canonical, OpenID-certified implementation;
   Go and Rust are pre-release (pre-1.0) and match it.
-- The loop runs in its own worktree `/tmp/identity-model-v5-fapi-ralph`. Never touch
-  `~/repos/auth/identity-model`, `main`, `release/v5` itself, or another session's branches.
+- The loop runs in its own worktree `~/repos/identity-brain/worktrees/identity-model/ralph-identity-model-v5-fapi`. Never touch
+  `~/repos/identity-brain/repos/jamescrowley321/identity-model`, `main`, `release/v5` itself, or another session's branches.
   Other sessions work in this repo; fetch before every branch operation.
 - **Stack root: `release/v5`.** py 5.0.0 collects there; identity-model#915 (`release/v5` →
   `main`) ships it. The loop never merges. The owner merges each PR bottom-up into

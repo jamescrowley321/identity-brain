@@ -4,21 +4,21 @@ Self-referential loop. ONE phase of ONE task per iteration, then end. Fresh cont
 
 ## Running
 
-Run the loop from a **dedicated identity-model worktree**, never from the main `~/repos/auth/identity-model` checkout — this keeps `PROMPT.md`/`.claude/task-state.md` out of the primary checkout and keeps `main` pristine.
+Run the loop from a **dedicated identity-model worktree**, never from the main `~/repos/identity-brain/repos/jamescrowley321/identity-model` checkout — this keeps `PROMPT.md`/`.claude/task-state.md` out of the primary checkout and keeps `main` pristine.
 
 ```bash
 # One-time: create the orchestrator worktree off main
-cd ~/repos/auth/identity-model
+cd ~/repos/identity-brain/repos/jamescrowley321/identity-model
 git fetch origin
-git worktree add /tmp/pim-fapi2-ralph -b ralph/fapi2-hardening origin/main
+git worktree add ~/repos/identity-brain/worktrees/identity-model/ralph-pim-fapi2-hardening -b ralph/fapi2-hardening origin/main
 
 # Run the loop from inside that worktree
-cd /tmp/pim-fapi2-ralph
-cp ~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/pim-fapi2-hardening.md PROMPT.md
+cd ~/repos/identity-brain/worktrees/identity-model/ralph-pim-fapi2-hardening
+cp ~/repos/identity-brain/_bmad-output/implementation-artifacts/ralph-prompts/pim-fapi2-hardening.md PROMPT.md
 ralph run
 ```
 
-`ORCH_WORKTREE` below refers to `/tmp/pim-fapi2-ralph`. **The prompt must live inside the orchestrator worktree as `PROMPT.md` for the whole run** — ralph re-reads `PROMPT.md` from the worktree's CWD on every iteration, so it must be copied in (as above) before `ralph run` and must remain there until the loop completes. The planning-repo copy at `ralph-prompts/pim-fapi2-hardening.md` is the source of truth; edit it there and re-`cp` if you change the workstream mid-run. Per-task implementation happens in its own short-lived worktree (`/tmp/pim-T2XX`) created by the `setup` phase — the orchestrator worktree only hosts the loop, never task branches. When the loop finishes, remove it: `cd ~/repos/auth/identity-model && git worktree remove /tmp/pim-fapi2-ralph`.
+`ORCH_WORKTREE` below refers to `~/repos/identity-brain/worktrees/identity-model/ralph-pim-fapi2-hardening`. **The prompt must live inside the orchestrator worktree as `PROMPT.md` for the whole run** — ralph re-reads `PROMPT.md` from the worktree's CWD on every iteration, so it must be copied in (as above) before `ralph run` and must remain there until the loop completes. The planning-repo copy at `ralph-prompts/pim-fapi2-hardening.md` is the source of truth; edit it there and re-`cp` if you change the workstream mid-run. Per-task implementation happens in its own short-lived worktree (`~/repos/identity-brain/worktrees/identity-model/pim-T2XX`) created by the `setup` phase — the orchestrator worktree only hosts the loop, never task branches. When the loop finishes, remove it: `cd ~/repos/identity-brain/repos/jamescrowley321/identity-model && git worktree remove ~/repos/identity-brain/worktrees/identity-model/ralph-pim-fapi2-hardening`.
 
 ## Task Queue
 
@@ -64,9 +64,9 @@ new controls (guided by the FAPI 2.0 Attacker Model A1–A5); serious load/soak 
 
 ## Routing
 
-Repo: `~/repos/auth/identity-model` (the loop's CWD is `ORCH_WORKTREE` = `/tmp/pim-fapi2-ralph`).
+Repo: `~/repos/identity-brain/repos/jamescrowley321/identity-model` (the loop's CWD is `ORCH_WORKTREE` = `~/repos/identity-brain/worktrees/identity-model/ralph-pim-fapi2-hardening`).
 
-Read `ORCH_WORKTREE/.claude/task-state.md` (i.e. `/tmp/pim-fapi2-ralph/.claude/task-state.md`).
+Read `ORCH_WORKTREE/.claude/task-state.md` (i.e. `~/repos/identity-brain/worktrees/identity-model/ralph-pim-fapi2-hardening/.claude/task-state.md`).
 
 - **Does not exist** → Pick first `pending` task, create state, execute setup
 - **phase is `complete`** → Update status to `done` in this file, clean up the task worktree, delete state, pick next
@@ -78,15 +78,15 @@ Phase order (feature pipeline): `setup → analyze → implement → test → re
 
 ## New Task Setup
 
-Create `ORCH_WORKTREE/.claude/task-state.md` (`/tmp/pim-fapi2-ralph/.claude/task-state.md`):
+Create `ORCH_WORKTREE/.claude/task-state.md` (`~/repos/identity-brain/worktrees/identity-model/ralph-pim-fapi2-hardening/.claude/task-state.md`):
 ```
 task_id: T2XX
 branch: <branch from queue>
-worktree: /tmp/pim-T2XX
+worktree: ~/repos/identity-brain/worktrees/identity-model/pim-T2XX
 phase: setup
 ```
 
-The `setup` phase creates the task worktree with `git worktree add /tmp/pim-T2XX -b <branch> origin/main` (run from `ORCH_WORKTREE`).
+The `setup` phase creates the task worktree with `git worktree add ~/repos/identity-brain/worktrees/identity-model/pim-T2XX -b <branch> origin/main` (run from `ORCH_WORKTREE`).
 
 If all done: `<promise>LOOP_COMPLETE</promise>`
 
@@ -95,10 +95,10 @@ If all done: `<promise>LOOP_COMPLETE</promise>`
 Read the current phase file:
 
 ```
-~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/phases/<phase>.md
+~/repos/identity-brain/_bmad-output/implementation-artifacts/ralph-prompts/phases/<phase>.md
 ```
 
-All work after setup happens in the task worktree — `cd /tmp/pim-T2XX` first.
+All work after setup happens in the task worktree — `cd ~/repos/identity-brain/worktrees/identity-model/pim-T2XX` first.
 
 ## Task-Specific Analysis Guidance
 
@@ -155,7 +155,7 @@ algorithm check, the 401/403 split) is not built, whoever wrote it: stop the sto
 ## Rules
 
 - ONE phase per iteration, then end.
-- Run the loop from `ORCH_WORKTREE` (`/tmp/pim-fapi2-ralph`), never from the main checkout. Never commit to main — task work happens in `/tmp/pim-T2XX` worktree branches.
+- Run the loop from `ORCH_WORKTREE` (`~/repos/identity-brain/worktrees/identity-model/ralph-pim-fapi2-hardening`), never from the main checkout. Never commit to main — task work happens in `~/repos/identity-brain/worktrees/identity-model/pim-T2XX` worktree branches.
 - Run `make lint` as a single command before every commit; do NOT use `--no-verify`.
 - Feature tasks (T253, T254) MUST add integration tests (`src/tests/integration/`) AND a usage example (`examples/`) — unit tests alone are insufficient. Run integration tests locally (`make test-integration-node-oidc`) before the `pr` phase.
 - T255 (conformance) MUST attach real OIDF suite evidence — a green local unit run is NOT proof; the OIDF test-plan result is.

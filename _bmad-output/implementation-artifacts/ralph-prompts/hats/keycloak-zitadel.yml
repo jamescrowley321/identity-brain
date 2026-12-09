@@ -10,10 +10,10 @@
 #
 # Launch (not run.sh: the worktree must be under $HOME for Docker bind mounts, and the
 # core config is keycloak-zitadel.ralph.yml, not the repo's ralph.yml):
-#   P=~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts
-#   W=~/repos/auth/identity-stack-worktrees/keycloak-zitadel-ralph
-#   git -C ~/repos/auth/identity-stack fetch origin
-#   git -C ~/repos/auth/identity-stack worktree add "$W" -b ralph/keycloak-zitadel origin/main
+#   P=~/repos/identity-brain/_bmad-output/implementation-artifacts/ralph-prompts
+#   W=~/repos/identity-brain/worktrees/identity-stack/ralph-keycloak-zitadel
+#   git -C ~/repos/identity-brain/repos/jamescrowley321/identity-stack fetch origin
+#   git -C ~/repos/identity-brain/repos/jamescrowley321/identity-stack worktree add "$W" -b ralph/keycloak-zitadel origin/main
 #   cp "$P/keycloak-zitadel.md" "$W/PROMPT.md" && cd "$W"
 #   ralph run -c "$P/keycloak-zitadel.ralph.yml" -H "$P/hats/keycloak-zitadel.yml" --idle-timeout 0
 # Resume after a stop: same directory, add `--continue`.

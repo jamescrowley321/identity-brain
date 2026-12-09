@@ -5,21 +5,21 @@ Self-referential loop. ONE phase of ONE task per iteration, then end. Fresh cont
 
 ## Running
 
-Run the loop from a **dedicated identity-model worktree**, never from the main `~/repos/auth/identity-model` checkout — this keeps `PROMPT.md`/`.claude/task-state.md` out of the primary checkout and keeps `main` pristine.
+Run the loop from a **dedicated identity-model worktree**, never from the main `~/repos/identity-brain/repos/jamescrowley321/identity-model` checkout — this keeps `PROMPT.md`/`.claude/task-state.md` out of the primary checkout and keeps `main` pristine.
 
 ```bash
 # One-time: create the orchestrator worktree off main
-cd ~/repos/auth/identity-model
+cd ~/repos/identity-brain/repos/jamescrowley321/identity-model
 git fetch origin
-git worktree add /tmp/pim-harness-ralph -b ralph/token-harness origin/main
+git worktree add ~/repos/identity-brain/worktrees/identity-model/ralph-token-harness -b ralph/token-harness origin/main
 
 # Run the loop from inside that worktree
-cd /tmp/pim-harness-ralph
-cp ~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/token-harness.md PROMPT.md
+cd ~/repos/identity-brain/worktrees/identity-model/ralph-token-harness
+cp ~/repos/identity-brain/_bmad-output/implementation-artifacts/ralph-prompts/token-harness.md PROMPT.md
 ralph run --idle-timeout 0        # 0 = don't SIGTERM long-quiet phases (uvicorn boots / Locust runs / Docker fixtures go quiet)
 ```
 
-`ORCH_WORKTREE` below refers to `/tmp/pim-harness-ralph`. **The prompt must live inside the orchestrator worktree as `PROMPT.md` for the whole run** — ralph re-reads `PROMPT.md` from CWD every iteration, so copy it in before `ralph run` and keep it there. The planning-repo copy at `ralph-prompts/token-harness.md` is the source of truth; edit it there and re-`cp` if you change the workstream mid-run. Per-task implementation happens in its own short-lived worktree (`/tmp/pim-T3XX`) created by the `setup` phase — the orchestrator worktree only hosts the loop, never task branches. When the loop finishes: `cd ~/repos/auth/identity-model && git worktree remove /tmp/pim-harness-ralph`.
+`ORCH_WORKTREE` below refers to `~/repos/identity-brain/worktrees/identity-model/ralph-token-harness`. **The prompt must live inside the orchestrator worktree as `PROMPT.md` for the whole run** — ralph re-reads `PROMPT.md` from CWD every iteration, so copy it in before `ralph run` and keep it there. The planning-repo copy at `ralph-prompts/token-harness.md` is the source of truth; edit it there and re-`cp` if you change the workstream mid-run. Per-task implementation happens in its own short-lived worktree (`~/repos/identity-brain/worktrees/identity-model/pim-T3XX`) created by the `setup` phase — the orchestrator worktree only hosts the loop, never task branches. When the loop finishes: `cd ~/repos/identity-brain/repos/jamescrowley321/identity-model && git worktree remove ~/repos/identity-brain/worktrees/identity-model/ralph-token-harness`.
 
 **ONE PIM loop at a time.** Do NOT run this concurrently with `pim-fapi2-hardening.md` or `pim-shipped-audit.md` on `py-identity-model` — they share the repo and would collide. Remove any stale orchestrator worktrees first (`git worktree list`).
 
@@ -64,9 +64,9 @@ Pick in listed order. Key constraints from the epic:
 
 ## Routing
 
-Repo: `~/repos/auth/identity-model` (the loop's CWD is `ORCH_WORKTREE` = `/tmp/pim-harness-ralph`).
+Repo: `~/repos/identity-brain/repos/jamescrowley321/identity-model` (the loop's CWD is `ORCH_WORKTREE` = `~/repos/identity-brain/worktrees/identity-model/ralph-token-harness`).
 
-Read `ORCH_WORKTREE/.claude/task-state.md` (i.e. `/tmp/pim-harness-ralph/.claude/task-state.md`).
+Read `ORCH_WORKTREE/.claude/task-state.md` (i.e. `~/repos/identity-brain/worktrees/identity-model/ralph-token-harness/.claude/task-state.md`).
 
 - **Does not exist** → Pick first `pending` task, create state, execute setup
 - **phase is `complete`** → Update status to `done` in this file, clean up the task worktree, delete state, pick next
@@ -80,15 +80,15 @@ Phase order (pipeline): `setup → analyze → implement → test → review →
 
 ## New Task Setup
 
-Create `ORCH_WORKTREE/.claude/task-state.md` (`/tmp/pim-harness-ralph/.claude/task-state.md`):
+Create `ORCH_WORKTREE/.claude/task-state.md` (`~/repos/identity-brain/worktrees/identity-model/ralph-token-harness/.claude/task-state.md`):
 ```
 task_id: T3XX
 branch: <type>/<short-desc>   # e.g. feat/token-harness-minter, test/harness-correctness-matrix
-worktree: /tmp/pim-T3XX
+worktree: ~/repos/identity-brain/worktrees/identity-model/pim-T3XX
 phase: setup
 ```
 
-The `setup` phase creates the task worktree with `git worktree add /tmp/pim-T3XX -b <branch> origin/main` (run from `ORCH_WORKTREE`).
+The `setup` phase creates the task worktree with `git worktree add ~/repos/identity-brain/worktrees/identity-model/pim-T3XX -b <branch> origin/main` (run from `ORCH_WORKTREE`).
 
 If all done: `<promise>LOOP_COMPLETE</promise>`
 
@@ -97,10 +97,10 @@ If all done: `<promise>LOOP_COMPLETE</promise>`
 Read the current phase file:
 
 ```
-~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/phases/<phase>.md
+~/repos/identity-brain/_bmad-output/implementation-artifacts/ralph-prompts/phases/<phase>.md
 ```
 
-All work after setup happens in the task worktree — `cd /tmp/pim-T3XX` first.
+All work after setup happens in the task worktree — `cd ~/repos/identity-brain/worktrees/identity-model/pim-T3XX` first.
 
 ## Task-Specific Analysis Guidance
 
@@ -158,7 +158,7 @@ algorithm check, the 401/403 split) is not built, whoever wrote it: stop the sto
 ## Rules
 
 - ONE phase per iteration, then end.
-- Run the loop from `ORCH_WORKTREE` (`/tmp/pim-harness-ralph`), never from the main checkout. Never commit to `main` — task work happens in `/tmp/pim-T3XX` worktree branches.
+- Run the loop from `ORCH_WORKTREE` (`~/repos/identity-brain/worktrees/identity-model/ralph-token-harness`), never from the main checkout. Never commit to `main` — task work happens in `~/repos/identity-brain/worktrees/identity-model/pim-T3XX` worktree branches.
 - Run `make lint` as a single command before every commit; do NOT use `--no-verify`.
 - **This is a TEST-HARNESS workstream** — the deliverable IS the proof. T302 and T304–T307 must exercise a **real** IdP/HTTP server (not mocks); T311 must attach a **real Locust run** (a green unit run is NOT proof); T308–T310 must attach **real OIDF suite evidence**. Run the relevant integration/harness target locally before the `pr` phase. Usage examples only where a task adds public API surface (most are test infra — none required).
 - All unit AND integration tests must pass. Never rationalize a red test as pre-existing, environmental, or out-of-scope.

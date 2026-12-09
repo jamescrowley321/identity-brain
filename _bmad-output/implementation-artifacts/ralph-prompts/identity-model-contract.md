@@ -28,9 +28,9 @@ fails on any new divergence.
   contracts `spec/`, OIDF harnesses `conformance/`). The manifest is `spec/contract/*.json`
   (schema `spec/contract/contract.schema.json`, rules `spec/contract/README.md`); it arrives in
   draft PR #1224 (branch `docs/164-v5-contract-manifest`).
-- **Isolation.** The loop runs in its own clone `/tmp/identity-model-contract-clone` with the
-  worktree `/tmp/identity-model-contract-ralph` (`RALPH_CLONE=1 run.sh …`). Never touch
-  `~/repos/auth/identity-model`, `main` itself, or another session's branches. Fetch before
+- **Isolation.** The loop runs in its own clone `~/repos/identity-brain/worktrees/identity-model/identity-model-contract-clone` with the
+  worktree `~/repos/identity-brain/worktrees/identity-model/ralph-identity-model-contract` (`RALPH_CLONE=1 run.sh …`). Never touch
+  `~/repos/identity-brain/repos/jamescrowley321/identity-model`, `main` itself, or another session's branches. Fetch before
   every branch operation.
 - **Sibling loops may run at the same time:** `identity-model-cert-go` (owns
   `conformance/go/**`) and `identity-model-cert-rust` (owns `conformance/rust/**`). Their
@@ -206,8 +206,8 @@ test first, watched failing for the right reason.
 
 **Rust harness run.** The Rust harness (`conformance/rust/`, PR #1206 branch
 `test/1145-rust-rp-harness`) stacks on `fix/rust-authorize-nonce`, not on this loop's branches.
-Run it in a throwaway worktree: `git worktree add /tmp/contract-rs-harness
-origin/test/1145-rust-rp-harness`, `git merge --no-edit <story branch>` there, then
+Run it in a throwaway worktree: `git worktree add
+~/repos/identity-brain/worktrees/identity-model/contract-rs-harness origin/test/1145-rust-rp-harness`, `git merge --no-edit <story branch>` there, then
 `flock /tmp/im-docker-tests.lock make conformance-test HARNESS=rust`. Never commit or push from
 it; remove it afterwards. If the harness no longer builds because the library API changed, that
 is a harness follow-up (see "Harness boundary"), not a story failure. If it builds and a module

@@ -8,8 +8,8 @@ One ralph workstream per repo: never run this alongside another identity-model l
 
 - Repo: `jamescrowley321/identity-model` (Python in `py/`, Go in `go/`, Rust in `rust/`,
   shared contracts in `spec/`). Python is the canonical, OpenID-certified implementation.
-- The loop runs in its own worktree `/tmp/identity-model-parity-2-ralph`. Never touch
-  `~/repos/auth/identity-model`, `main` itself, or another session's branches. Fetch before
+- The loop runs in its own worktree `~/repos/identity-brain/worktrees/identity-model/ralph-identity-model-parity-2`. Never touch
+  `~/repos/identity-brain/repos/jamescrowley321/identity-model`, `main` itself, or another session's branches. Fetch before
   every branch operation.
 - **Stack root: `main`.** The loop never merges. The owner merges bottom-up. Merging a
   `feat`/`fix` to main cuts a release for that language; that is expected.

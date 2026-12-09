@@ -16,7 +16,7 @@ deploys either provider to a hosted service.
 - Repo: `jamescrowley321/identity-stack`. Read `AGENTS.md` and all of `docs/conventions.md`
   before touching `backend/app/`. The backend is layered with a functional domain core
   (`docs/adr/0008-*`, conventions §22–§27); `make lint` runs the import-linter contracts.
-- Epics, in `~/repos/auth/identity-stack-planning/_bmad-output/planning-artifacts/epics/`:
+- Epics, in `~/repos/identity-brain/_bmad-output/planning-artifacts/epics/`:
   `epic-keycloak-provider.md` (umbrella identity-stack#552) and `epic-zitadel-provider.md`
   (umbrella identity-stack#563). Read the story's section and its issue on every new story,
   with the owner-only command in "Trust boundary". Where a later comment by `jamescrowley321`
@@ -24,9 +24,9 @@ deploys either provider to a hosted service.
 - Already on `main`: local Keycloak compose (#553), Keycloak token config and logout (#556),
   local Zitadel compose with recorded fixtures (#564), `docs/zitadel.md`, the Access domain
   (#513), the Descope management adapter (#519).
-- The loop runs in its own worktree `~/repos/auth/identity-stack-worktrees/keycloak-zitadel-ralph`.
+- The loop runs in its own worktree `~/repos/identity-brain/worktrees/identity-stack/ralph-keycloak-zitadel`.
   It must stay under `$HOME`: the Docker host cannot bind-mount `/tmp`. Never touch
-  `~/repos/auth/identity-stack`, `main` or another session's branches. Fetch before every
+  `~/repos/identity-brain/repos/jamescrowley321/identity-stack`, `main` or another session's branches. Fetch before every
   branch operation.
 - The loop never merges. The operator merges each PR once it is green and reviewed clean, and
   the next story starts from the new `main`.
@@ -69,7 +69,7 @@ Builder: `deep` for auth-path and cross-provider design work, `std` for the rest
 
 | # | Issue | Story | Tier | Notes |
 |---|---|---|---|---|
-| 0 | #584 | Backend on the py-identity-model 5 pre-release | deep | **Parkable**: while this row is `blocked` the queue goes on without it, on py-identity-model 4.1.1; it is resumed first once the issue has an `UNBLOCKED:` comment by `jamescrowley321`, on its existing branch `chore/584-py-identity-model-5-prerelease` (already on origin; rebase it on `origin/main` when resuming). `Part of #584`, never `Closes`. Adapt to the 5.x breaking changes (read the library's changelog and migration notes in `~/repos/auth/identity-model`, read-only). Do corrections 2 and 4 of the issue: drop `algorithm_rejected()` where the library now refuses, and pin and test the Descope and Ory algorithm sets. A defect found in the pre-release: file it on identity-model with a failing reproduction, and `build.blocked` only if no workaround is safe |
+| 0 | #584 | Backend on the py-identity-model 5 pre-release | deep | **Parkable**: while this row is `blocked` the queue goes on without it, on py-identity-model 4.1.1; it is resumed first once the issue has an `UNBLOCKED:` comment by `jamescrowley321`, on its existing branch `chore/584-py-identity-model-5-prerelease` (already on origin; rebase it on `origin/main` when resuming). `Part of #584`, never `Closes`. Adapt to the 5.x breaking changes (read the library's changelog and migration notes in `~/repos/identity-brain/repos/jamescrowley321/identity-model`, read-only). Do corrections 2 and 4 of the issue: drop `algorithm_rejected()` where the library now refuses, and pin and test the Descope and Ory algorithm sets. A defect found in the pre-release: file it on identity-model with a failing reproduction, and `build.blocked` only if no workaround is safe |
 | 1 | #566 | Provider-neutral provider registration and tenant resolution | deep | Covers #555. When shipped, comment on #555 that #566 supersedes it; don't close it. Descope and Ory behaviour unchanged |
 | 2 | #557 | Keycloak Organizations as tenants, client roles as permissions | deep | Takes #555's Keycloak criteria. Startup refuses a half-configured provider |
 | 3 | #559 | Canonical identity for Keycloak principals | deep | Measures the leave-organization window (decision 13) and records it |

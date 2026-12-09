@@ -14,9 +14,9 @@ names. Target: submittable by Sunday 29 Nov 2026. Submission itself is the owner
 - Repo: `jamescrowley321/identity-model` (Python `py/`, Go `go/`, Rust `rust/`, shared
   contracts `spec/`, OIDF harnesses `conformance/`). Python is the certified reference; its
   harness is `conformance/app.py`.
-- **Isolation.** The loop runs in its own clone `/tmp/identity-model-cert-go-clone` with the
-  worktree `/tmp/identity-model-cert-go-ralph` (`RALPH_CLONE=1 run.sh …`). Never touch
-  `~/repos/auth/identity-model`, `main` itself, or another session's branches. Fetch before
+- **Isolation.** The loop runs in its own clone `~/repos/identity-brain/worktrees/identity-model/identity-model-cert-go-clone` with the
+  worktree `~/repos/identity-brain/worktrees/identity-model/ralph-identity-model-cert-go` (`RALPH_CLONE=1 run.sh …`). Never touch
+  `~/repos/identity-brain/repos/jamescrowley321/identity-model`, `main` itself, or another session's branches. Fetch before
   every branch operation.
 - **A sibling loop runs at the same time:** `identity-model-cert-rust`, owning `rust/` and
   `conformance/rust/`. The two loops never edit the same file. See "File ownership".

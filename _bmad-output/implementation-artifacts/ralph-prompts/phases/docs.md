@@ -15,7 +15,7 @@ If the diff is empty, write `## Docs: no changes, skipped` to task-state and adv
 ## Step 2: Read the docs writer template
 
 Read the full contents of:
-`~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/review-agents/docs-writer.md`
+`~/repos/identity-brain/_bmad-output/implementation-artifacts/ralph-prompts/review-agents/docs-writer.md`
 
 You need the full contents because you'll pass it to the subagent.
 

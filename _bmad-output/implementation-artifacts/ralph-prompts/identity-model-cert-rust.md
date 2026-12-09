@@ -15,9 +15,9 @@ owner's job.
 - Repo: `jamescrowley321/identity-model` (Python `py/`, Go `go/`, Rust `rust/`, shared
   contracts `spec/`, OIDF harnesses `conformance/`). Python is the certified reference; its
   harness is `conformance/app.py`.
-- **Isolation.** The loop runs in its own clone `/tmp/identity-model-cert-rust-clone` with the
-  worktree `/tmp/identity-model-cert-rust-ralph` (`RALPH_CLONE=1 run.sh …`). Never touch
-  `~/repos/auth/identity-model`, `main` itself, or another session's branches. Fetch before
+- **Isolation.** The loop runs in its own clone `~/repos/identity-brain/worktrees/identity-model/identity-model-cert-rust-clone` with the
+  worktree `~/repos/identity-brain/worktrees/identity-model/ralph-identity-model-cert-rust` (`RALPH_CLONE=1 run.sh …`). Never touch
+  `~/repos/identity-brain/repos/jamescrowley321/identity-model`, `main` itself, or another session's branches. Fetch before
   every branch operation.
 - **A sibling loop runs at the same time:** `identity-model-cert-go`, owning `go/` and
   `conformance/go/`. The two loops never edit the same file. See "File ownership".

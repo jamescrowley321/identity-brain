@@ -11,8 +11,8 @@ One ralph workstream per repo: don't run another identity-model loop alongside t
   `py/packages/fastapi-identity-model/`, and the OIDF harness in `conformance/` (`app.py`,
   `run_tests.py`, `configs/`, `expected_modules.json`, `tests/`). Python is the canonical,
   OpenID-certified implementation. Go and Rust are out of scope for this loop.
-- The loop runs in its own worktree, `/tmp/identity-model-v5-conformance-ralph`. Never touch
-  `~/repos/auth/identity-model`, `main`, `release/v5` itself, or another session's branches.
+- The loop runs in its own worktree, `~/repos/identity-brain/worktrees/identity-model/ralph-identity-model-v5-conformance`. Never touch
+  `~/repos/identity-brain/repos/jamescrowley321/identity-model`, `main`, `release/v5` itself, or another session's branches.
   Other sessions work in this repo, so fetch before every branch operation.
 - **Stack root: `release/v5`.** py 5.0 collects there. It ships first as alpha pre-releases
   (identity-model#1149 cuts `5.0.0a1`; this loop's queue gates it), then as 5.0.0 final via

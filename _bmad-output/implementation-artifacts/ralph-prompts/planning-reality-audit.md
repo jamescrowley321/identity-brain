@@ -15,15 +15,15 @@ against ground truth.
 
 ## Scope
 
-**The planner:** `~/repos/auth/identity-stack-planning` (this repo, BMAD v6,
+**The planner:** `~/repos/identity-brain` (this repo, BMAD v6,
 no application code). Audit its `_bmad-output/` artifacts and `docs/`.
 
-**The repos it plans for** (verify slugs — they drift; the local dir name does
-NOT equal the GitHub slug):
+**The repos it plans for** (verify slugs — they drift; older checkouts outside the hub use
+other directory names). Local dirs are under `~/repos/identity-brain/repos/jamescrowley321/`:
 
 | Local dir | GitHub slug | Notes |
 |-----------|-------------|-------|
-| `py-identity-model/` | `jamescrowley321/identity-model` | survivor of the consolidation; PyPI pkg is still `py-identity-model`. **Old slug `jamescrowley321/identity-model` is STALE — flag every occurrence.** |
+| `identity-model/` | `jamescrowley321/identity-model` | survivor of the consolidation; PyPI pkg is still `py-identity-model`. **Old slug `jamescrowley321/identity-model` is STALE — flag every occurrence.** |
 | `identity-stack/` | `jamescrowley321/identity-stack` | FastAPI + React + Terraform |
 | `terraform-provider-descope/` | `jamescrowley321/terraform-provider-descope` | fork (`gh repo set-default jamescrowley321/terraform-provider-descope` if needed) |
 | — | `jamescrowley321/identity-model-legacy` | **archived read-only**; issues/PRs frozen; anything still pointing here as "active" is stale |
@@ -34,9 +34,9 @@ For each planned repo, build a factual snapshot before reading any planning doc:
 
 ```bash
 R=jamescrowley321/identity-model   # repeat per repo
-git -C ~/repos/auth/<dir> fetch origin --tags --quiet
-git -C ~/repos/auth/<dir> log --oneline -40 origin/main
-git -C ~/repos/auth/<dir> tag | sort -V | tail -20
+git -C ~/repos/identity-brain/repos/jamescrowley321/<dir> fetch origin --tags --quiet
+git -C ~/repos/identity-brain/repos/jamescrowley321/<dir> log --oneline -40 origin/main
+git -C ~/repos/identity-brain/repos/jamescrowley321/<dir> tag | sort -V | tail -20
 gh release list  -R $R --limit 15
 gh issue list -R $R --state open  --limit 200 --json number,title,labels,updatedAt,milestone
 gh issue list -R $R --state closed --limit 100 --json number,title,closedAt
@@ -169,7 +169,7 @@ algorithm check, the 401/403 split) is not built, whoever wrote it: stop the sto
   issues itself.
 - **Planning edits go on a feature branch + PR** (never commit to `main`;
   conventional commits, Angular convention). Do the reconciliation in a
-  dedicated worktree: `git worktree add /tmp/isp-reality-audit -b docs/planning-reality-audit origin/main`.
+  dedicated worktree: `git worktree add ~/repos/identity-brain/worktrees/identity-brain/planning-reality-audit -b docs/planning-reality-audit origin/main`.
 - **Split the report from the fix.** The audit report (action list A + B) is a
   standalone artifact even if no reconciliation PR follows. Land the
   action-list-A edits as `docs(planning): reconcile <area> to shipped reality`.

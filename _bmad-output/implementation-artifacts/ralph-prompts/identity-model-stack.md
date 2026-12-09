@@ -10,8 +10,8 @@ Don't run either alongside this loop. One ralph workstream per repo.
 - Repo: `jamescrowley321/identity-model` (Python in `py/`, Go in `go/`, Rust in `rust/`,
   shared contracts in `spec/`). Python is the canonical, OpenID-certified implementation;
   Go and Rust are pre-release and match it.
-- The loop runs in its own worktree `/tmp/identity-model-stack-ralph`. Never touch
-  `~/repos/auth/identity-model`, `main`, or another session's branches. Other Claude/Codex
+- The loop runs in its own worktree `~/repos/identity-brain/worktrees/identity-model/ralph-identity-model-stack`. Never touch
+  `~/repos/identity-brain/repos/jamescrowley321/identity-model`, `main`, or another session's branches. Other Claude/Codex
   sessions work in this repo; fetch before every branch operation.
 - **Stack root: `main`.** The loop's job is to get the work done as one chain of PRs. It
   never merges. The owner handles merging, retargeting and release grouping (py 5.0.0 /

@@ -4,7 +4,7 @@ You are in a self-referential implementation loop. Each iteration you execute ON
 
 ## Context
 
-Target repo: `identity-model` at `~/repos/auth/identity-model` (`jamescrowley321/identity-model`). The Python library lives in `py/`; the conformance harness in `conformance/`.
+Target repo: `identity-model` at `~/repos/identity-brain/repos/jamescrowley321/identity-model` (`jamescrowley321/identity-model`). The Python library lives in `py/`; the conformance harness in `conformance/`.
 
 This loop **finishes the OIDF conformance work that was started and left hanging**, and moves it onto the hosted suite.
 
@@ -50,7 +50,7 @@ So the repository holds a value that the suite no longer honours. **Every hosted
 **Replacing it is the owner's job, not this loop's.** The repo ships `conformance/scripts/rotate_conformance_token.py`, which mints a fresh token and writes it straight into the Actions secret. It cannot be automated here — the first step is an **interactive OIDC sign-in (Google or GitLab) in a headful browser**. A loop cannot complete it and should not try.
 
 ```bash
-cd ~/repos/auth/identity-model
+cd ~/repos/identity-brain/repos/jamescrowley321/identity-model
 uv run conformance/scripts/rotate_conformance_token.py              # first run: browser opens, sign in
 uv run conformance/scripts/rotate_conformance_token.py --headless   # later runs reuse the profile
 uv run conformance/scripts/rotate_conformance_token.py --dry-run    # check the session, mint nothing
@@ -125,23 +125,21 @@ If a conformance failure appears during task 8, do not patch around it to preser
 
 ## Running
 
-Run from a **dedicated orchestrator worktree in `/tmp`**, never from `~/repos/auth/identity-model` — the owner works in that checkout by hand.
+Run from a **dedicated orchestrator worktree under the hub's `worktrees/identity-model/`**, never from `~/repos/identity-brain/repos/jamescrowley321/identity-model` — the owner works in that checkout by hand.
 
 ```bash
-cd ~/repos/auth/identity-model
+cd ~/repos/identity-brain/repos/jamescrowley321/identity-model
 git fetch origin
-git worktree add /tmp/im-conf-orch -b ralph/conformance-hosted origin/main
+git worktree add ~/repos/identity-brain/worktrees/identity-model/ralph-pim-conformance-evidence -b ralph/conformance-hosted origin/main
 
-cd /tmp/im-conf-orch
-cp ~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/pim-conformance-evidence.md PROMPT.md
+cd ~/repos/identity-brain/worktrees/identity-model/ralph-pim-conformance-evidence
+cp ~/repos/identity-brain/_bmad-output/implementation-artifacts/ralph-prompts/pim-conformance-evidence.md PROMPT.md
 ralph run
 ```
 
-`ORCH_WORKTREE` = `/tmp/im-conf-orch`. Keep the prompt copied in as `PROMPT.md` for the whole run — ralph re-reads it from CWD each iteration. The planning-repo copy is the source of truth; edit there and re-`cp` if the workstream changes mid-run. Per-task work happens in its own `/tmp/im-conf-<n>` worktree created by `setup`.
+`ORCH_WORKTREE` = `~/repos/identity-brain/worktrees/identity-model/ralph-pim-conformance-evidence`. Keep the prompt copied in as `PROMPT.md` for the whole run — ralph re-reads it from CWD each iteration. The planning-repo copy is the source of truth; edit there and re-`cp` if the workstream changes mid-run. Per-task work happens in its own `~/repos/identity-brain/worktrees/identity-model/im-conf-<n>` worktree created by `setup`.
 
-`/tmp` is wiped on reboot. If the worktree vanishes mid-run: `git worktree prune`, recreate, and re-mark completed tasks `done` in the fresh `PROMPT.md` before resuming.
-
-When the loop finishes: `cd ~/repos/auth/identity-model && git worktree remove /tmp/im-conf-orch`.
+When the loop finishes: `cd ~/repos/identity-brain/repos/jamescrowley321/identity-model && git worktree remove ~/repos/identity-brain/worktrees/identity-model/ralph-pim-conformance-evidence`.
 
 ### Running a plan by hand
 

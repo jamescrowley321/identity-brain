@@ -32,7 +32,7 @@ Record under `## Reviewers Selected` in task-state.
 
 ## Step 3: Read selected reviewer templates
 
-Read only the templates you selected from `~/repos/auth/identity-stack-planning/_bmad-output/implementation-artifacts/ralph-prompts/review-agents/`:
+Read only the templates you selected from `~/repos/identity-brain/_bmad-output/implementation-artifacts/ralph-prompts/review-agents/`:
 `blind-hunter.md`, `edge-case-hunter.md`, `acceptance-auditor.md`, `sentinel.md`, `viper.md`.
 
 ## Step 4: Spawn reviewers in parallel via the Agent tool
