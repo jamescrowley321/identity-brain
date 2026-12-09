@@ -48,8 +48,8 @@ last_verified: 2026-09-15
 > external service, so an outage must be reported as an outage and not as a
 > conformance failure.
 >
-> **Known drift:** the certification names `3.1.0`; the library ships `4.1.1` (`py/pyproject.toml` on `main`, 2026-11-01).
-> Establishing what OIDF requires to refresh a listing is open work under #242.
+> **Known drift:** the certification names `3.1.0`; the latest stable release is `4.1.2` (PyPI, 2026-12-08), with `5.0.0a1` the first 5.0 pre-release.
+> Establishing what OIDF requires to refresh a listing is open work under identity-model#242.
 >
 > Execution: `ralph-prompts/pim-conformance-evidence.md`.
 
@@ -83,7 +83,7 @@ Before py-identity-model, only **two Python RP libraries** were certified (both 
 
 ## 2. Relevant Certification Profiles
 
-For py-identity-model as an RP/client library (state as of 2026-07-07; the three ⏳ rows re-checked against identity-model `main` on 2026-11-01):
+For py-identity-model as an RP/client library (state as of 2026-07-07; the three ⏳ rows re-checked against identity-model `main` on 2026-12-08). The implementation issues for those three rows (identity-model#216, #214, #442) closed on 2026-07-22; the open work is producing conformance evidence, tracked in identity-model#473 (logout) and identity-model#607 (configured but unrun plans). On 2026-12-08 `conformance/results/hosted/` held results only for the three certified plans:
 
 | Profile | Test Plan | Current State |
 |---------|-----------|---------------|
@@ -289,7 +289,9 @@ Now the active phase. Full breakdown, epic mapping, and the core-library /
 middleware split are in **§8** below. Summary: pursue **Dynamic RP** (#216),
 **RP-Initiated Logout** (#214), and **Back-Channel Logout** (#442); keep
 **Hybrid**, **Implicit**, **Front-Channel Logout**, and **Session Management**
-dropped. FAPI 2.0 remains a separate track (its own certification type/fee).
+dropped. FAPI 2.0 remains a separate certification track (its own certification type/fee),
+but its RP plans (`fapi2-rp`, `fapi2-mtls-rp`, `fapi2-message-signing-rp` in
+`conformance/configs/`) run in CI since identity-model#973 merged on 2026-11-08.
 
 ---
 

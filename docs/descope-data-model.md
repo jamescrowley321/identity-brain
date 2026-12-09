@@ -8,7 +8,9 @@ last_verified: 2026-03-26
 
 # Descope Data Model: OAuth 2.0 / OpenID Connect Mapping
 
-This document maps Descope platform concepts to standard OAuth 2.0 and OpenID Connect specifications. It serves as a reference for developers working across the auth workspace repos.
+This document maps Descope platform concepts to standard OAuth 2.0 and OpenID Connect specifications. It serves as a reference for developers working across the identity-model, identity-stack and terraform-provider-descope repositories.
+
+> **Verification (2026-12-08).** The cross-repository table at the end was re-checked against the three repositories on that date. The Descope vendor facts (token lifetimes, endpoint paths, `amr` values) were last checked on 2026-03-26 and have not been re-verified. identity-stack also accepts Descope's `https://api.descope.com/v1/apps/{ProjectID}` issuer for inbound-app tokens (`backend/app/middleware/providers.py`).
 
 ## Core Architecture
 
@@ -331,15 +333,15 @@ This has **no OAuth2/OIDC equivalent** — it is an authorization model that com
 
 ## Cross-Repo Reference
 
-| Concept | TF Provider Resource | SaaS Starter Usage | py-identity-model Feature |
+| Concept | TF Provider Resource | identity-stack Usage | py-identity-model Feature |
 |---------|---------------------|--------------------|-----------------------|
 | OIDC Discovery | `descope_project` (settings) | `TokenValidationConfig` with discovery | `get_discovery_document()` |
 | Token Validation | `descope_project` (JWT settings) | `validate_token()` middleware | `validate_token()` sync/async |
 | Multi-Tenancy | `descope_tenant` | `dct` claim extraction | `ClaimsPrincipal` |
 | RBAC | `descope_permission`, `descope_role` | `require_role()` dependency | `to_principal()` |
 | Access Keys | `descope_access_key` | CRUD via Management API | Client credentials token request |
-| SSO | `descope_sso` | Planned (Phase 3a) | OIDC federation support |
-| OAuth Apps | `descope_inbound_app` | Frontend OIDC config | Auth code + PKCE (#90) |
-| Session Config | `descope_project` (settings) | Token lifetimes | Discovery cache (#219) |
+| SSO | `descope_sso`, `descope_sso_application` | No SSO router (checked 2026-12-08) | OIDC federation support |
+| OAuth Apps | `descope_inbound_app` | Frontend OIDC config | Auth code + PKCE (identity-model#90) |
+| Session Config | `descope_project` (settings) | Token lifetimes | Discovery cache (identity-model#219) |
 | Password Policy | `descope_password_settings` | — | — |
 | FGA | `descope_fga_schema` | `/api/fga/schema`, `/api/fga/relations`, `/api/fga/check` (`routers/fga.py`) and `require_fga()` | — |

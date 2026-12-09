@@ -257,7 +257,7 @@ The following are intentionally not decided here:
 |---|---|---|
 | Issuer, key, token, and client verification | `identity-model` / `py-identity-model` | Shipping; cross-language parity varies |
 | Canonical subject, tenant, and provider-link mapping | `identity-stack` canonical identity model | Built: canonical Postgres model with provider links (`backend/migrations/versions/002_canonical_identity_schema.py`, checked 2026-11-01) |
-| Provider-neutral relationship authorization port | `identity-stack` integration boundary | Defined in the gap analysis; port not yet built |
+| Provider-neutral relationship authorization port | `identity-stack` integration boundary | A relationship-store port exists in identity-stack (`RelationshipStore` in `backend/app/services/relationship_store.py`, with Descope FGA and OpenFGA backends, checked 2026-12-08); whether it meets this family's port contract has not been assessed |
 | Relationship engine behind that port | A relationship-authorization engine meeting the architecture's selection criteria; not chosen | External, proxied — not implemented here |
 | Brain scope, grants, provenance, receipts, federation | This document family | Proposed; no implementation |
 

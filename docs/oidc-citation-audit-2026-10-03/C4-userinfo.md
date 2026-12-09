@@ -62,6 +62,8 @@ It applies to `application/jwt` responses that are signed (§5.3.2 says the clai
 
 ## 5. Existing issues/PRs
 
+States below are as of 2026-10-03. On 2026-12-08, identity-model#773 and #774 were closed (2026-11-15); #768, #769 and #791 were still open. Current state is on GitHub.
+
 - #774 OPEN `fix(py): enforce expected_sub on application/jwt UserInfo responses`: covers the py JWT fail-open. Its body miscites §5.3.4.
 - #773 OPEN `fix(py): reject a UserInfo response with no sub claim`: §5.3.2 always-sub.
 - #768 / #769 OPEN: typed claims and WWW-Authenticate (adjacent, not this cluster).
