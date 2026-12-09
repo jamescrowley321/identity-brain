@@ -26,45 +26,45 @@ stale only when a new epic is written, never merely because work progressed.
 
 | Planning artifact | Tracking issue(s) |
 |---|---|
-| `planning-artifacts/epics/epic-20-pim-parity.md` | [#573](https://github.com/jamescrowley321/identity-model/issues/573) epic; stories #574–#579 |
-| `planning-artifacts/epics/epic-23-test-hardening.md` | [#614](https://github.com/jamescrowley321/identity-model/issues/614) epic; stories #607–#613 |
-| `planning-artifacts/epics/epic-spec-http-vector-runners.md` | [#801](https://github.com/jamescrowley321/identity-model/issues/801) epic; stories #802–#813 |
-| `planning-artifacts/epics/epic-25-injected-config.md` | [#751](https://github.com/jamescrowley321/identity-model/issues/751) epic; stories #752–#759 |
-| `planning-artifacts/epics-token-harness.md` | [#462](https://github.com/jamescrowley321/identity-model/issues/462) epic; stories #463–#474 |
-| `planning-artifacts/epics/epic-19-mechanical-security-gates.md` | #511, #633, #642, #643 |
-| `planning-artifacts/identity-model-parity-report-2026-09-05.md` | [#639](https://github.com/jamescrowley321/identity-model/issues/639) audit |
-| `docs/oidc-certification-analysis.md` | [#242](https://github.com/jamescrowley321/identity-model/issues/242) certification; [#476](https://github.com/jamescrowley321/identity-model/issues/476) FAPI 2.0 |
-| `ralph-prompts/identity-model-parity-1.md` + `hats/identity-model-parity-1.yml` | #573: #868, #762, #991, #828, #791, #574, #783, #772, #768, #766, #770, #778, #901, #784, #992, #890, #575, #576, #867 |
-| `ralph-prompts/identity-model-parity-2.md` + `hats/identity-model-parity-2.yml` | #573: #993–#1014 |
-| `ralph-prompts/pim-conformance-evidence.md` | #607, #471, #472, #473, #242, #475, #476 |
-| `ralph-prompts/identity-model-stack.md` + `hats/identity-model-stack.yml` | #869, #852 (CIT), #751 (Epic 25), #867, #607, #473, #471, #242, #868, #791, #777, #574, #783, #772, #768, #769, #766, #782, #770, #778, #784, #828, #870 |
-| `planning-artifacts/epics/epic-cognito-live-provider.md` | [#843](https://github.com/jamescrowley321/identity-model/issues/843) epic; stories #844–#850 |
-| `planning-artifacts/epics/epic-oidc-spec-citations.md` + `docs/oidc-citation-audit-2026-10-03/` | [#852](https://github.com/jamescrowley321/identity-model/issues/852) epic; stories #853–#861, plus #771, #773, #774 |
-| `planning-artifacts/epics/epic-cloudflare-access-provider.md` | [#1033](https://github.com/jamescrowley321/identity-model/issues/1033) epic; stories #1034–#1038 |
-| `planning-artifacts/epics/epic-26-full-parity.md` | [#573](https://github.com/jamescrowley321/identity-model/issues/573) epic; #958, #959, #757, #758, #578, #579, #574–#576, #762, #828, #867, #868, #890, #932, #961, #963 |
-| `planning-artifacts/epics/epic-rar-rich-authorization-requests.md` | [#220](https://github.com/jamescrowley321/identity-model/issues/220) |
-| `planning-artifacts/epics/epic-ciba-backchannel-authentication.md` | [#217](https://github.com/jamescrowley321/identity-model/issues/217) |
-| `planning-artifacts/epics/epic-identity-model-v5-release.md` | [#904](https://github.com/jamescrowley321/identity-model/issues/904) epic; Phase D2 stories #934, #930, #888, #953, #952, #949, #950, #951; FAPI completeness [#954](https://github.com/jamescrowley321/identity-model/issues/954) (#955–#959, #478, #906, #975, #1021) |
-| `ralph-prompts/identity-model-v5-fapi.md` + `hats/identity-model-v5-fapi.yml` | #934, #930, #888, #953, #952, #949, #950, #951, #955, #956, #975, #478, #1021, #957, #1030, #958, #959, #906 |
-| `planning-artifacts/epics/epic-identity-model-v5-design-cleanup.md` | [#1057](https://github.com/jamescrowley321/identity-model/issues/1057) epic (Gate A); [#1069](https://github.com/jamescrowley321/identity-model/issues/1069) epic (Gate B, 5.x) |
-| `planning-artifacts/epics/epic-identity-model-v5-conformance.md` | sub-issues of [#904](https://github.com/jamescrowley321/identity-model/issues/904), listed in the epic; first alpha #1149 |
-| `planning-artifacts/epics/epic-identity-model-v5-prerelease.md` | sub-issues of [#904](https://github.com/jamescrowley321/identity-model/issues/904), listed in the epic; 5.0.0 final #915 |
+| `planning-artifacts/epics/epic-20-pim-parity.md` | [identity-model#573](https://github.com/jamescrowley321/identity-model/issues/573) epic; stories identity-model#574–579 |
+| `planning-artifacts/epics/epic-23-test-hardening.md` | [identity-model#614](https://github.com/jamescrowley321/identity-model/issues/614) epic; stories identity-model#607–613 |
+| `planning-artifacts/epics/epic-spec-http-vector-runners.md` | [identity-model#801](https://github.com/jamescrowley321/identity-model/issues/801) epic; stories identity-model#802–813 |
+| `planning-artifacts/epics/epic-25-injected-config.md` | [identity-model#751](https://github.com/jamescrowley321/identity-model/issues/751) epic; stories identity-model#752–759 |
+| `planning-artifacts/epics-token-harness.md` | [identity-model#462](https://github.com/jamescrowley321/identity-model/issues/462) epic; stories identity-model#463–474 |
+| `planning-artifacts/epics/epic-19-mechanical-security-gates.md` | identity-model#511, identity-model#633, identity-model#642, identity-model#643 |
+| `planning-artifacts/identity-model-parity-report-2026-09-05.md` | [identity-model#639](https://github.com/jamescrowley321/identity-model/issues/639) audit |
+| `docs/oidc-certification-analysis.md` | [identity-model#242](https://github.com/jamescrowley321/identity-model/issues/242) certification; [identity-model#476](https://github.com/jamescrowley321/identity-model/issues/476) FAPI 2.0 |
+| `ralph-prompts/identity-model-parity-1.md` + `hats/identity-model-parity-1.yml` | identity-model#573: identity-model#868, identity-model#762, identity-model#991, identity-model#828, identity-model#791, identity-model#574, identity-model#783, identity-model#772, identity-model#768, identity-model#766, identity-model#770, identity-model#778, identity-model#901, identity-model#784, identity-model#992, identity-model#890, identity-model#575, identity-model#576, identity-model#867 |
+| `ralph-prompts/identity-model-parity-2.md` + `hats/identity-model-parity-2.yml` | identity-model#573: identity-model#993–1014 |
+| `ralph-prompts/pim-conformance-evidence.md` | identity-model#607, identity-model#471, identity-model#472, identity-model#473, identity-model#242, identity-model#475, identity-model#476 |
+| `ralph-prompts/identity-model-stack.md` + `hats/identity-model-stack.yml` | identity-model#869, identity-model#852 (CIT), identity-model#751 (Epic 25), identity-model#867, identity-model#607, identity-model#473, identity-model#471, identity-model#242, identity-model#868, identity-model#791, identity-model#777, identity-model#574, identity-model#783, identity-model#772, identity-model#768, identity-model#769, identity-model#766, identity-model#782, identity-model#770, identity-model#778, identity-model#784, identity-model#828, identity-model#870 |
+| `planning-artifacts/epics/epic-cognito-live-provider.md` | [identity-model#843](https://github.com/jamescrowley321/identity-model/issues/843) epic; stories identity-model#844–850 |
+| `planning-artifacts/epics/epic-oidc-spec-citations.md` + `docs/oidc-citation-audit-2026-10-03/` | [identity-model#852](https://github.com/jamescrowley321/identity-model/issues/852) epic; stories identity-model#853–861, plus identity-model#771, identity-model#773, identity-model#774 |
+| `planning-artifacts/epics/epic-cloudflare-access-provider.md` | [identity-model#1033](https://github.com/jamescrowley321/identity-model/issues/1033) epic; stories identity-model#1034–1038 |
+| `planning-artifacts/epics/epic-26-full-parity.md` | [identity-model#573](https://github.com/jamescrowley321/identity-model/issues/573) epic; identity-model#958, identity-model#959, identity-model#757, identity-model#758, identity-model#578, identity-model#579, identity-model#574–576, identity-model#762, identity-model#828, identity-model#867, identity-model#868, identity-model#890, identity-model#932, identity-model#961, identity-model#963 |
+| `planning-artifacts/epics/epic-rar-rich-authorization-requests.md` | [identity-model#220](https://github.com/jamescrowley321/identity-model/issues/220) |
+| `planning-artifacts/epics/epic-ciba-backchannel-authentication.md` | [identity-model#217](https://github.com/jamescrowley321/identity-model/issues/217) |
+| `planning-artifacts/epics/epic-identity-model-v5-release.md` | [identity-model#904](https://github.com/jamescrowley321/identity-model/issues/904) epic; Phase D2 stories identity-model#934, identity-model#930, identity-model#888, identity-model#953, identity-model#952, identity-model#949, identity-model#950, identity-model#951; FAPI completeness [identity-model#954](https://github.com/jamescrowley321/identity-model/issues/954) (identity-model#955–959, identity-model#478, identity-model#906, identity-model#975, identity-model#1021) |
+| `ralph-prompts/identity-model-v5-fapi.md` + `hats/identity-model-v5-fapi.yml` | identity-model#934, identity-model#930, identity-model#888, identity-model#953, identity-model#952, identity-model#949, identity-model#950, identity-model#951, identity-model#955, identity-model#956, identity-model#975, identity-model#478, identity-model#1021, identity-model#957, identity-model#1030, identity-model#958, identity-model#959, identity-model#906 |
+| `planning-artifacts/epics/epic-identity-model-v5-design-cleanup.md` | [identity-model#1057](https://github.com/jamescrowley321/identity-model/issues/1057) epic (Gate A); [identity-model#1069](https://github.com/jamescrowley321/identity-model/issues/1069) epic (Gate B, 5.x) |
+| `planning-artifacts/epics/epic-identity-model-v5-conformance.md` | sub-issues of [identity-model#904](https://github.com/jamescrowley321/identity-model/issues/904), listed in the epic; first alpha identity-model#1149 |
+| `planning-artifacts/epics/epic-identity-model-v5-prerelease.md` | sub-issues of [identity-model#904](https://github.com/jamescrowley321/identity-model/issues/904), listed in the epic; 5.0.0 final identity-model#915 |
 
 ### identity-stack (`jamescrowley321/identity-stack`) — Track 2
 
 | Planning artifact | Tracking issue(s) |
 |---|---|
-| `planning-artifacts/epics-ory-sso-provider.md` | #376, #377, #378 |
-| `planning-artifacts/epics-tfc-environments.md` | [#411](https://github.com/jamescrowley321/identity-stack/issues/411) epic; stories #413–#418 |
-| — (app side of `epic-25-injected-config.md`; design lives in the issues) | #406, #407 |
-| `docs/ory-sso-provider-context.md`, `docs/ory-iac-automation-plan.md` | #376–#378 |
-| `planning-artifacts/epics/epic-cloudflare-access-provider.md` | [#531](https://github.com/jamescrowley321/identity-stack/issues/531) epic; stories #532–#535 |
-| `planning-artifacts/epics/epic-zitadel-provider.md` | [#563](https://github.com/jamescrowley321/identity-stack/issues/563) epic; stories #564–#570 |
-| `planning-artifacts/epics/epic-provider-neutral-api.md` | [#672](https://github.com/jamescrowley321/identity-stack/issues/672) epic; stories #673–#683 |
-| `planning-artifacts/epics/epic-keycloak-provider.md` | [#552](https://github.com/jamescrowley321/identity-stack/issues/552) epic; stories #553–#557, #559, #561, #562 (authorization model superseded) |
-| `planning-artifacts/epics/epic-keycloak-canonical-authorization.md` | [#552](https://github.com/jamescrowley321/identity-stack/issues/552) epic; stories #655–#661 |
-| `ralph-prompts/keycloak-zitadel.md` + `hats/keycloak-zitadel.yml` | #584, #566, #557, #559, #554, #561, #562, #586, #613, #617, #618, #606, #607, #587, #588 |
-| `ralph-prompts/ory-frontend-logout.md` | #377, #378 |
+| `planning-artifacts/epics-ory-sso-provider.md` | identity-stack#376, identity-stack#377, identity-stack#378 |
+| `planning-artifacts/epics-tfc-environments.md` | [identity-stack#411](https://github.com/jamescrowley321/identity-stack/issues/411) epic; stories identity-stack#413–418 |
+| — (app side of `epic-25-injected-config.md`; design lives in the issues) | identity-stack#406, identity-stack#407 |
+| `docs/ory-sso-provider-context.md`, `docs/ory-iac-automation-plan.md` | identity-stack#376–378 |
+| `planning-artifacts/epics/epic-cloudflare-access-provider.md` | [identity-stack#531](https://github.com/jamescrowley321/identity-stack/issues/531) epic; stories identity-stack#532–535 |
+| `planning-artifacts/epics/epic-zitadel-provider.md` | [identity-stack#563](https://github.com/jamescrowley321/identity-stack/issues/563) epic; stories identity-stack#564–570 |
+| `planning-artifacts/epics/epic-provider-neutral-api.md` | [identity-stack#672](https://github.com/jamescrowley321/identity-stack/issues/672) epic; stories identity-stack#673–683 |
+| `planning-artifacts/epics/epic-keycloak-provider.md` | [identity-stack#552](https://github.com/jamescrowley321/identity-stack/issues/552) epic; stories identity-stack#553–557, identity-stack#559, identity-stack#561, identity-stack#562 (authorization model superseded) |
+| `planning-artifacts/epics/epic-keycloak-canonical-authorization.md` | [identity-stack#552](https://github.com/jamescrowley321/identity-stack/issues/552) epic; stories identity-stack#655–661 |
+| `ralph-prompts/keycloak-zitadel.md` + `hats/keycloak-zitadel.yml` | identity-stack#584, identity-stack#566, identity-stack#557, identity-stack#559, identity-stack#554, identity-stack#561, identity-stack#562, identity-stack#586, identity-stack#613, identity-stack#617, identity-stack#618, identity-stack#606, identity-stack#607, identity-stack#587, identity-stack#588 |
+| `ralph-prompts/ory-frontend-logout.md` | identity-stack#377, identity-stack#378 |
 
 ### terraform-provider-descope / oss-admin — Track 3
 
@@ -79,7 +79,7 @@ artifacts or issues here.
 
 Gated. No issues filed, deliberately: four decisions and four blockers are unresolved.
 
-The documents landed on `main` in #108 — six under `docs/governed-brain-*.md` plus the
+The documents landed on `main` in identity-brain#108 — six under `docs/governed-brain-*.md` plus the
 research passes under `docs/research/`. Landing them is not scheduling them;
 nothing here gets an issue until the four decisions in
 `docs/governed-brain-where-it-stands.md` are settled.
@@ -91,8 +91,8 @@ Naming the gap is the point — a silent absence reads identically to an oversig
 | Planning artifact | Why there is no issue |
 |---|---|
 | `planning-artifacts/epics/epic-24-identity-capability-gaps.md` | `status: proposed` — not yet accepted into a repo's backlog |
-| `planning-artifacts/epics/epic-17-fapi-attacker-model-tests.md` | Written 2026-08-02, never filed. Distinct from #476, which tracks FAPI2 *hardening*, not the attacker-model suite |
-| `planning-artifacts/epics/epic-16-audit-remediation.md` | Remediation shipped under the closed #300 umbrella; the epic doc is the record of what was decided |
+| `planning-artifacts/epics/epic-17-fapi-attacker-model-tests.md` | Written 2026-08-02, never filed. Distinct from identity-model#476, which tracks FAPI2 *hardening*, not the attacker-model suite |
+| `planning-artifacts/epics/epic-16-audit-remediation.md` | Remediation shipped under the closed identity-model#300 umbrella; the epic doc is the record of what was decided |
 | `planning-artifacts/epics/epic-18-load-soak-testing.md`, `epic-21-cross-platform-serializer.md`, `epic-22-framework-middlewares.md` | Decomposition written ahead of the work; not yet filed |
 | `planning-artifacts/epics/epic-6-advanced-tier.md` | Draft from 2026-04-04, written against the pre-consolidation monorepo brief and never filed. RAR has its own epic since (identity-model#220) |
 | `docs/idea-open-identity.md` | A parked idea, not work |
