@@ -16,6 +16,9 @@ node_modules/
 # Ralph orchestrator runtime state
 .ralph/
 
+# Copies of each loop's event logs and stack ledger, written by ralph-prompts/run.sh on exit
+/loop-logs/
+
 # BMAD personal (installer-managed, per-user)
 _bmad/config.user.toml
 _bmad/custom/config.user.toml

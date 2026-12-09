@@ -11,6 +11,7 @@
 # its own clone <hub>/worktrees/<repo>/<loop>-clone and its worktree is cut from that, so loops
 # sharing a repo never share a git dir (e.g. cert-go + cert-rust).
 #          RALPH_CLONE=1 run.sh identity-model-cert-go identity-model main
+# On exit it copies .ralph/events-*.jsonl and .ralph/stack-ledger.md to <hub>/loop-logs/<repo>/<loop>/<UTC time>/.
 set -euo pipefail
 loop="${1:?usage: run.sh <loop-name> [repo] [base]}"
 repo="${2:-identity-model}"
@@ -47,7 +48,23 @@ else
 fi
 cp "$prompt" "$wt/PROMPT.md"
 cd "$wt"
+# On any exit, including Ctrl-C, keep a copy of the loop's event logs and stack ledger in
+# <hub>/loop-logs/<repo>/<loop>/<UTC time>/ (git-ignored): .ralph/ dies with the worktree.
+save_logs() {
+  local rc=$? f out files=()
+  trap - EXIT INT TERM HUP
+  for f in "$wt"/.ralph/events-*.jsonl "$wt"/.ralph/stack-ledger.md; do
+    [[ -f "$f" ]] && files+=("$f")
+  done
+  if (( ${#files[@]} )); then
+    out="$hub/loop-logs/$repo/$loop/$(date -u +%Y-%m-%dT%H%M%SZ)"
+    mkdir -p "$out" && cp -p "${files[@]}" "$out/" && echo "loop logs saved to $out" >&2
+  fi
+  exit "$rc"
+}
+trap save_logs EXIT INT TERM HUP
 if [[ -f "$hats" ]]; then
-  exec ralph run -c ralph.yml -H "$hats" --idle-timeout 0
+  ralph run -c ralph.yml -H "$hats" --idle-timeout 0
+else
+  ralph run --idle-timeout 0
 fi
-exec ralph run --idle-timeout 0
