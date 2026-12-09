@@ -1,6 +1,6 @@
 ---
 title: "How the brain works"
-description: "What identity-brain is and is not, why it exists, how the hub and its child repositories are laid out, and how a piece of work moves from an idea to a merged pull request."
+description: "The end-to-end walk-through: how the hub and its child repositories are laid out, and how a piece of work moves from an idea to a merged pull request, with a link to the concept behind each step."
 status: current
 last_verified: 2026-12-08
 ---
@@ -13,36 +13,10 @@ identity-domain research, epics, and the prompts that drive autonomous agents. I
 application code**. The code lives in four child repositories, which are cloned *into* the
 hub so one agent session can read the plan and change the code from the same folder.
 
-This page is the overview. Each section links to the document that covers it in full.
-
-## What it is, and what it is not
-
-| The brain is | The brain is not |
-|---|---|
-| The *why* and the decomposition: decisions, research, epics | A place where code is committed. Code is committed in the child that owns it, through that child's pull request |
-| A hub that agents are opened in, with the code repositories cloned under `repos/` | A monorepo. Each child is an independent repository with its own history, remote, CI and `AGENTS.md` |
-| A map from planning artifacts to GitHub issues ([`status.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/status.md)) | A status tracker. Whether something is open, in progress or done lives in GitHub issues and nowhere else |
-| The home of the ralph loop prompts that run agents autonomously | Something that merges. Loops open pull requests; a person merges them |
-| A published site plus two machine-readable files for agents | The library's documentation. That lives with [identity-model](https://jamescrowley321.github.io/identity-model/) |
-
-## Why it exists
-
-Three problems, each of which shaped a rule.
-
-1. **Planning documents drift from the code.** On 2026-09-15 the whole corpus (152 files) was
-   measured against source and live APIs; 86 files were retired, and the roadmap was found
-   asserting that a consolidation had been deferred when it had already shipped. So the rule
-   is that source and live APIs outrank every document here, and every claim about a child
-   repository is checked against that repository and dated. Evidence:
-   [re-grounding design](reground-2026-09-15-design.md).
-2. **Hand-kept status always loses.** At retirement on 2026-09-05, `task-queue.md` and
-   `sprint-plan.md` carried 34 rows marked `pending` against issues that were already closed.
-   So status lives only in GitHub issues, and work is named only by issue number, written
-   `repo#N`.
-3. **Agents need the plan and the code in one tree.** An agent working from a planning
-   repository in one folder and code in another had to be handed paths into someone's home
-   directory. Cloning the children into the hub removed that. The layout and its rules:
-   [workspace layout](workspace-layout.md).
+This page is the walk-through: the layout, then one piece of work from idea to merge. The
+ideas behind each step (why status stays out of documents, why reviewers start cold, why a
+person merges) each have a short page of their own under [Concepts](concepts/index.md); start
+with [What a brain is](index.md) if you are new to the pattern.
 
 ## The layout
 
@@ -76,31 +50,11 @@ The children, as of 2026-12-08 (the registry is the table in
 | `terraform-provider-descope` | Fork of the Descope Terraform provider | Expertise |
 | `oss-admin` *(private)* | Terraform roots for the repositories' GitHub settings, branch protection and CI secrets. Read-only to agents unless a person asks | Expertise |
 
-## The four tracks
+## The program
 
-The program is four independent tracks. **They do not gate each other**; the only coupling is
-that `identity-stack`'s backend depends on `py-identity-model`. What each track is for, and
-what done looks like, is the [program map](roadmap.md).
-
-| Track | Goal |
-|---|---|
-| Library | A credible, certified, multi-language open-source identity library |
-| Proving ground | Run the library against real providers end to end |
-| Expertise | Keep provider tooling and repository governance reproducible from Terraform |
-| Governed brain | Research: agent memory as an authorization problem. Gated, nothing built |
-
-## Where truth lives
-
-When two sources disagree, the higher one wins and the lower one gets fixed.
-
-1. **Child source and live APIs.**
-2. **GitHub issues**, for status.
-3. **[The program map](roadmap.md)**, for what the work is and why.
-4. **Everything else in `docs/`**, for depth on one subject.
-5. **[`llms.txt`](https://jamescrowley321.github.io/identity-brain/llms.txt) and
-   [`workspace.yml`](https://jamescrowley321.github.io/identity-brain/workspace.yml)**,
-   mirrors of the prose for agents to fetch. They carry their own verification date and
-   never outrank the documents.
+The work is split into four independent [tracks](concepts/tracks.md) that do not gate each
+other: Library, Proving ground, Expertise and Governed brain. What each is for, and what done
+looks like, is the [program map](roadmap.md).
 
 ## How a piece of work moves
 
@@ -118,6 +72,12 @@ flowchart LR
     P --> V["Fresh-context review<br/>blind-peer-review lenses"]
     V --> H[A person merges]
 ```
+
+Each step is a concept: [from idea to issue](concepts/idea-to-issue.md),
+[worktrees](concepts/worktrees.md), [loops](concepts/loops.md),
+[fresh-context review](concepts/fresh-context-review.md) and
+[the human merge](concepts/human-merge.md). Throughout, the documents carry the plan and the
+issues carry the status ([plan, not status](concepts/plan-not-status.md)).
 
 1. **Plan.** A decision or a piece of research is written in `docs/`. When it becomes work,
    an epic is written under `_bmad-output/planning-artifacts/epics/` with rationale,
@@ -137,21 +97,6 @@ flowchart LR
 5. **Merge.** A person merges. The issue closes, and that is the only place the work is
    recorded as done.
 
-## Skills
-
-The hub's own skills are written once, in `.agents/skills/<name>/SKILL.md`, for every agent
-harness (Claude Code, Codex, pi). `tools/sync_claude_skills.py` copies them to
-`.claude/skills/`, which is the only folder Claude Code reads. As of 2026-12-08:
-
-| Skill | Does |
-|---|---|
-| `resume-brain` | "Where was I?": reconciles sessions, worktrees and pull requests across the hub and its children, cleans up what is safe, and starts the next item |
-| `ralph-status` | Shows every running ralph loop: phase, worktree, queue and open pull requests |
-| `ralph-audit` | Audits the loop prompts for token waste; see [ralph loop efficiency](ralph-loop-efficiency.md) |
-
-The BMAD-METHOD skills (`/bmad-*`) are generated by `npx bmad-method install` into
-`.claude/skills/` and are not tracked.
-
 ## Using it
 
 | You want to | Start at |
@@ -169,6 +114,10 @@ The BMAD-METHOD skills (`/bmad-*`) are generated by `npx bmad-method install` in
 [`AGENTS.md`](https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md) in full
 before changing anything; this page summarises it and does not replace it.
 
+Recurring procedures, such as resuming after a break or checking on the loops, are
+[skills](concepts/skills.md); the one for picking work back up is described under
+[resuming](concepts/resuming.md).
+
 ## What keeps it honest
 
 Two checks run on every pull request to the hub (`.github/workflows/checks.yml` and
@@ -181,4 +130,4 @@ Two checks run on every pull request to the hub (`.github/workflows/checks.yml` 
 
 Neither check can tell whether a fact is still true. That is what `last_verified` is for: it
 records when a document was last checked against source, so a reader can judge how far to
-trust it.
+trust it. Which source wins when two disagree is [ground truth](concepts/ground-truth.md).
