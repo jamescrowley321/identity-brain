@@ -30,8 +30,8 @@ const sidebars: SidebarsConfig = {
         'identity-capability-gap-analysis-2026-09-05',
         'descope-data-model',
         'oidc-certification-analysis',
+        'providers',
         'ory-sso-provider-context',
-        'ory-iac-automation-plan',
         {
           type: 'category',
           label: 'OIDC citation audit (2026-10-03)',

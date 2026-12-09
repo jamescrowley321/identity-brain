@@ -29,8 +29,8 @@ maps each planning artifact to the issue tracking it.
   they solve, the RFC behind each, and where each one is available today.
 - **[Program map](roadmap.md)** — the four tracks, what each is for, and where its work is
   tracked.
-- **[System architecture](system-architecture.md)** — C4 context, component architecture,
-  canonical identity ER diagram, request lifecycle, ADR index.
+- **[System architecture](system-architecture.md)** — the cross-repository view: how the
+  repositories connect, where each documents its internals, how secrets flow.
 - **[Glossary](glossary.md)** — terms used across these documents.
 
 ## How work gets done
@@ -57,8 +57,10 @@ maps each planning artifact to the issue tracking it.
   expansion plan.
 - **[Descope data model](descope-data-model.md)** — how one provider maps onto OAuth 2.0 and
   OIDC: the `dct` and `tenants` claims, grant types, session management.
-- **[Ory SSO provider context](ory-sso-provider-context.md)** and
-  **[Ory IaC automation plan](ory-iac-automation-plan.md)** — the Ory track.
+- **[Identity providers](providers.md)** — every provider identity-stack supports or plans,
+  where its adapter and Terraform live, and the epic that tracks it.
+- **[Ory in identity-stack](ory-sso-provider-context.md)** — what ships, the decisions that
+  still hold, the Terraform root, and the open Ory work.
 
 ## Governed brain
 
@@ -93,7 +95,7 @@ Kept because the reasoning is worth reading, not because it is current.
   the published site and the machine-readable layer.
 - **[open-identity](idea-open-identity.md)** — a rebrand around provider-portable identity,
   planned in September 2026 and never started.
-- **[Deployment ideas](ideas.md)** — free-tier hosting on Supabase or Cloudflare, and the 10ms
+- **[Deployment ideas](ideas.md)** — free-tier hosting on Cloudflare, and the 10ms
   CPU ceiling that has to be measured first.
 - **[Archive index](https://github.com/jamescrowley321/identity-brain/blob/main/_archive/README.md)**
   — retired artifacts: what each was, why it went, and the `git show` that prints it back. The
