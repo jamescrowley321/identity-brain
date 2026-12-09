@@ -2,18 +2,18 @@
 title: "Code Review Process"
 description: "The independent review lenses, what each one catches, and the order findings are triaged in."
 status: current
-last_verified: 2026-09-15
+last_verified: 2026-12-08
 ---
 
 # Code Review Process
 
-This document describes how code quality is enforced across the auth workspace using independent review agents.
+This document describes how code quality is enforced across the hub's child repositories using independent review agents.
 
 ## Why Independent Review Contexts
 
-The auth workspace uses AI-driven development loops (Ralph Orchestrator) to implement features autonomously. Early on, code reviews were performed within the same conversation context as the implementation — the reviewer had already "seen" the code it wrote and was biased toward confirming its own work.
+The platform uses AI-driven development loops (Ralph Orchestrator) to implement features autonomously. Early on, code reviews were performed within the same conversation context as the implementation — the reviewer had already "seen" the code it wrote and was biased toward confirming its own work.
 
-**The result:** Reviews were shallow. They found surface-level style issues but missed real bugs, security vulnerabilities, and logic errors. PRs #178-181 in identity-stack demonstrated the problem: reviews passed, but independent re-review found dozens of genuine issues including cross-tenant IDOR vulnerabilities, privilege escalation paths, and resource leaks.
+**The result:** Reviews were shallow. They found surface-level style issues but missed real bugs, security vulnerabilities, and logic errors. PRs identity-stack#178–#181 demonstrated the problem: reviews passed, but independent re-review found dozens of genuine issues including cross-tenant IDOR vulnerabilities, privilege escalation paths, and resource leaks.
 
 **The fix:** Each reviewer runs in a completely fresh context with zero access to the implementation plan, task-state, or conversation history. They read the code cold.
 
@@ -101,6 +101,8 @@ Five specialized reviewers, each designed to catch a different class of defects:
 **Template:** [`review-agents/viper.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/ralph-prompts/review-agents/viper.md)
 
 ## Review Flow in Ralph Loops
+
+There are three places the lenses run. A **phase-router** loop's `review` phase spawns the reviewer templates in `ralph-prompts/review-agents/`, as drawn below. A **hat-collection** loop's Critic hat runs the `blind-peer-review:check` skill against the story's diff and sends findings back to the Builder. And every non-draft pull request to the hub, identity-model, identity-stack and terraform-provider-descope gets the same skill from that repository's `claude.yml` workflow when it opens or leaves draft (checked 2026-12-08).
 
 ```mermaid
 flowchart TD

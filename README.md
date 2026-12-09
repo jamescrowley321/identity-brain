@@ -19,6 +19,11 @@ It is also a case study in **agentic software development**: AI agents plan the 
 (BMAD-METHOD), execute it autonomously (Ralph Orchestrator), and review it adversarially in
 fresh contexts with no access to the implementation.
 
+**New here?** Read **[How the brain works](docs/how-the-brain-works.md)** — what this
+repository is and is not, how the hub and its child clones are laid out, where truth lives,
+and how a piece of work moves from an idea to a merged pull request. This README is the
+short version.
+
 ## What this is
 
 Four independent tracks, not one program. **They do not gate each other.**
@@ -99,10 +104,10 @@ links; it does not restate.
 Three layers, each documented in full:
 
 1. **[BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) plans** — product briefs, epics and stories, available as `/bmad-*` skills in Claude Code.
-2. **[Ralph Orchestrator](https://github.com/mikeyobrien/ralph-orchestrator) executes** — one phase per iteration, state persisted to disk, git worktrees for isolation. See [ralph loop process](docs/ralph-loop-process.md) and the [runner guide](_bmad-output/implementation-artifacts/ralph-runner-guide.md).
-3. **Independent agents review** — each reviewer runs in a fresh context with zero access to the implementation, so it reads the code cold. See [review process](docs/review-process.md).
+2. **[Ralph Orchestrator](https://github.com/mikeyobrien/ralph-orchestrator) executes** — either a phase router (one phase per iteration, state persisted to disk) or a hat collection (Stacker → Builder → Critic → Shipper), each in its own git worktree under `worktrees/`. See [ralph loop process](docs/ralph-loop-process.md) and the [runner guide](_bmad-output/implementation-artifacts/ralph-runner-guide.md).
+3. **Independent agents review** — each reviewer runs in a fresh context with zero access to the implementation, so it reads the code cold, in the loop and again on the pull request (`.github/workflows/claude.yml`). See [review process](docs/review-process.md).
 
-Loops never merge their own pull requests.
+Loops never merge their own pull requests; a person does.
 
 ## Where status lives
 

@@ -8,6 +8,7 @@ import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
 const sidebars: SidebarsConfig = {
   planning: [
     'index',
+    'how-the-brain-works',
     'what-you-can-build',
     {
       type: 'category',

@@ -2,16 +2,16 @@
 title: "Ralph Loop Efficiency — Token Optimization"
 description: "A token-waste audit of the loop prompts, and the prompt sizing that came out of it."
 status: current
-last_verified: 2026-09-07
+last_verified: 2026-12-08
 ---
 
 # Ralph Loop Efficiency — Token Optimization
 
-This document describes the token efficiency architecture for ralph loops, the optimizations applied, and how to audit for regressions.
+This document describes the token efficiency architecture for ralph loops, the optimizations applied, and how to audit for regressions. It covers the **phase-router** loop shape; hat collections (see [ralph loop process](ralph-loop-process.md#two-loop-shapes)) load their prompt plus one hat's instructions per activation and were not part of the original audit. The before/after budgets below are estimates from the 2026-09 optimization pass and have not been re-measured.
 
 ## Architecture: Router + Shared Phase Files
 
-All ralph prompts follow the **router + phase file** pattern to minimize tokens loaded per iteration:
+Phase-router prompts follow the **router + phase file** pattern to minimize tokens loaded per iteration:
 
 ```
 PROMPT.md (router)          phases/<phase>.md (shared)
@@ -49,7 +49,7 @@ Fix tasks: `setup → fix → test → review → review-fix → ci → complete
 ### 2. Prompt size
 
 **Risk:** Self-contained prompts load all phase instructions every iteration.
-**Mitigation:** Router + phase file pattern. Each iteration loads the router plus one phase file, not every phase's instructions. Routers measured 396–2,332 words on 2026-11-01 (`wc -w`); only `run-next-task.md` is under 650, so the larger routers are the open regression this audit exists to catch.
+**Mitigation:** Router + phase file pattern. Each iteration loads the router plus one phase file, not every phase's instructions. Loop prompts measured 412–3,774 words on 2026-12-08 (`wc -w`, all 20 loop prompts, both shapes); only `run-next-task.md` is under 650, and the two certification hat prompts are the largest. The larger prompts are the open regression this audit exists to catch.
 
 ### 3. Mandatory review agents
 
@@ -63,7 +63,7 @@ Fix tasks: `setup → fix → test → review → review-fix → ci → complete
 ### 4. CLAUDE.md bloat
 
 **Risk:** Every iteration loads workspace + repo CLAUDE.md content.
-**Mitigation:** Trimmed workspace CLAUDE.md from 1,575 to 601 words (-62%). Trimmed PIM CLAUDE.md from 2,377 to 1,437 words (-40%). Detailed content moved to architecture docs.
+**Mitigation (2026-09):** Trimmed the workspace CLAUDE.md from 1,575 to 601 words (-62%) and py-identity-model's CLAUDE.md from 2,377 to 1,437 words (-40%), moving detail to architecture docs. The rules now live in tool-neutral `AGENTS.md` files that `CLAUDE.md` imports, so the audit measures both.
 
 ### 5. Context reconstruction
 

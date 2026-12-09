@@ -46,6 +46,9 @@ stale only when a new epic is written, never merely because work progressed.
 | `planning-artifacts/epics/epic-ciba-backchannel-authentication.md` | [#217](https://github.com/jamescrowley321/identity-model/issues/217) |
 | `planning-artifacts/epics/epic-identity-model-v5-release.md` | [#904](https://github.com/jamescrowley321/identity-model/issues/904) epic; Phase D2 stories #934, #930, #888, #953, #952, #949, #950, #951; FAPI completeness [#954](https://github.com/jamescrowley321/identity-model/issues/954) (#955–#959, #478, #906, #975, #1021) |
 | `ralph-prompts/identity-model-v5-fapi.md` + `hats/identity-model-v5-fapi.yml` | #934, #930, #888, #953, #952, #949, #950, #951, #955, #956, #975, #478, #1021, #957, #1030, #958, #959, #906 |
+| `planning-artifacts/epics/epic-identity-model-v5-design-cleanup.md` | [#1057](https://github.com/jamescrowley321/identity-model/issues/1057) epic (Gate A); [#1069](https://github.com/jamescrowley321/identity-model/issues/1069) epic (Gate B, 5.x) |
+| `planning-artifacts/epics/epic-identity-model-v5-conformance.md` | sub-issues of [#904](https://github.com/jamescrowley321/identity-model/issues/904), listed in the epic; first alpha #1149 |
+| `planning-artifacts/epics/epic-identity-model-v5-prerelease.md` | sub-issues of [#904](https://github.com/jamescrowley321/identity-model/issues/904), listed in the epic; 5.0.0 final #915 |
 
 ### identity-stack (`jamescrowley321/identity-stack`) — Track 2
 
@@ -92,6 +95,7 @@ Naming the gap is the point — a silent absence reads identically to an oversig
 | `planning-artifacts/epics/epic-17-fapi-attacker-model-tests.md` | Written 2026-08-02, never filed. Distinct from #476, which tracks FAPI2 *hardening*, not the attacker-model suite |
 | `planning-artifacts/epics/epic-16-audit-remediation.md` | Remediation shipped under the closed #300 umbrella; the epic doc is the record of what was decided |
 | `planning-artifacts/epics/epic-18-load-soak-testing.md`, `epic-21-cross-platform-serializer.md`, `epic-22-framework-middlewares.md` | Decomposition written ahead of the work; not yet filed |
+| `planning-artifacts/epics/epic-6-advanced-tier.md` | Draft from 2026-04-04, written against the pre-consolidation monorepo brief and never filed. RAR has its own epic since (identity-model#220) |
 | `docs/idea-open-identity.md` | A parked idea, not work |
 | `docs/ideas.md` | Recorded thinking, explicitly not scheduled |
 
@@ -100,9 +104,11 @@ Naming the gap is the point — a silent absence reads identically to an oversig
 This is the normal state, not a gap. Standalone backlog items are filed straight to GitHub
 and need no decomposition here — middleware fixes, dependency bumps, flaky-test triage.
 
-Three are epic-shaped and have carried no planning artifact since 2026-09-05:
-`identity-brain#61` (tier-2 FOSS security hardening), `#66` (cross-repo Security-tab
-triage), and `#94` (Keycloak provider integration).
+Two are epic-shaped and have carried no planning artifact since 2026-09-05:
+`identity-brain#61` (tier-2 FOSS security hardening) and `identity-brain#66` (cross-repo
+Security-tab triage). A third, `identity-brain#94` (Keycloak provider integration), was the
+planning issue that `epic-keycloak-provider.md` was promoted from; that work is now tracked as
+identity-stack#552.
 
 ## Reading current state
 

@@ -11,7 +11,7 @@
 
 schema: identity-brain/workspace
 version: 2
-verified: 2026-12-04
+verified: 2026-12-08
 verified_against: source tree and the GitHub API, not other planning documents
 
 project:
@@ -59,8 +59,10 @@ workspace:
   hub_contains_toolchain: false   # the docs site lives in site/
   legacy_note: >-
     ralph-prompts/run.sh and the ralph-status and ralph-audit skills use the hub's child clones
-    first and also read ~/repos/auth/; the runner guide still assumes ~/repos/auth/. There, this repository's checkout is still named identity-stack-planning, its name
-    before 2026-12-04; check git remote -v.
+    first and also read ~/repos/auth/. Most loop prompts still name ~/repos/auth/ paths in their
+    own text (22 files under ralph-prompts/ on 2026-12-08) and are not edited while loops may be
+    running. Under ~/repos/auth/, this repository's checkout is still named
+    identity-stack-planning, its name before 2026-12-04; check git remote -v.
 
 repositories:
   - github: jamescrowley321/identity-model
@@ -89,7 +91,9 @@ repositories:
       Postgres identity. Not a product.
     depends_on:
       - package: py-identity-model
-        constraint: ">=3.8.5,<4"
+        constraint: "git commit 23cf375 of identity-model, subdirectory py (a 5.0 pre-release)"
+        planned_constraint: ">=5.0.0,<6"    # identity-stack#584
+        checked: 2026-12-08                 # backend/pyproject.toml on identity-stack main
         note: the only dependency between any two tracks
 
   - github: jamescrowley321/terraform-provider-descope
@@ -101,8 +105,11 @@ repositories:
     private: true
     agent_access: read-only unless a person asks for the change in that session
     role: One Terraform root per administered repository — GitHub settings, branch protection, CI secrets.
-    administers: [identity-model, identity-stack, terraform-provider-descope]
-    does_not_administer: [identity-brain]
+    administers: [identity-model, identity-stack, terraform-provider-descope, identity-brain]
+    administers_note: >-
+      For identity-brain, only the github-pages environment (oss-admin#54, 2026-12-08); its
+      settings and branch protection are not managed. oss-admin also administers repositories
+      outside this platform.
 
   - github: jamescrowley321/identity-model-legacy
     archived: true

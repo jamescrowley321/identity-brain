@@ -1,17 +1,61 @@
 ---
 title: "Ralph Loop Process"
-description: "How a story becomes a merged pull request: the phase pipeline, task-state persistence, and worktree isolation."
+description: "How a story becomes a pull request: the two loop shapes (phase router and hat collection), state on disk, and worktree isolation."
 status: current
-last_verified: 2026-09-07
+last_verified: 2026-12-08
 ---
 
 # Ralph Loop Process
 
-This document describes how autonomous task execution works in the auth workspace using Ralph Orchestrator, from story planning through merged PR.
+This document describes how autonomous task execution works across the hub and its child
+repositories using [Ralph Orchestrator](https://github.com/mikeyobrien/ralph-orchestrator), from
+story planning to a pull request a person can merge. Loops never merge their own pull requests.
+
+Facts about the prompt set below were read from
+`_bmad-output/implementation-artifacts/ralph-prompts/` on 2026-12-08; that directory is the
+source of truth and this page drifts from it.
 
 ## Overview
 
-A ralph loop is an autonomous execution cycle that takes a task from the queue, implements it through a multi-phase pipeline, reviews it with independent agents, and delivers a PR. Each iteration completes one phase, persists state to disk, and exits — allowing crash recovery, manual inspection, and fresh context on every phase.
+A ralph loop is an autonomous execution cycle that takes a story from a queue of GitHub issues,
+implements it, reviews it with independent agents, and delivers a PR. Each iteration starts
+with a fresh context and persists what it learned to disk, which allows crash recovery, manual
+inspection between steps, and no context carried from implementation into review.
+
+## Two loop shapes
+
+The prompt set holds two kinds of loop. On 2026-12-08, 11 of the 20 loop prompts were hat
+collections (`zitadel.md` reuses `hats/keycloak-zitadel.yml`); the rest were phase routers or
+one-shot audits. `RED-BLUE-GATE.md` is a gate other prompts include, not a loop.
+
+| | Phase router | Hat collection |
+|---|---|---|
+| Unit of an iteration | One phase of one task (`analyze`, `implement`, …) | One hat's turn, triggered by an event |
+| Instructions | Router prompt + one shared file from `phases/` | Prompt (queue, rules, gates) + `hats/<loop>.yml` |
+| State on disk | `.claude/task-state.md` | `.ralph/stack-ledger.md` (and `.ralph/specs/`) |
+| Review | `review` phase spawns the reviewers in `review-agents/` | Critic hat runs the `blind-peer-review:check` lenses |
+| Examples | `run-next-task`, `pim-conformance-evidence`, `token-harness`, `ory-frontend-logout` | `identity-model-stack`, `identity-model-cert-go`, `keycloak-zitadel`, `fastapi-identity-stack` |
+
+**Hat collections** are the newer shape, modelled on ralph's built-in `code-assist`
+collection. Roles hand work to each other by publishing events:
+
+```mermaid
+flowchart LR
+    S["Stacker<br/>picks the next story,<br/>cuts its branch"] -->|tasks.ready| B["Builder<br/>implements"]
+    B -->|review.ready| C["Critic<br/>fresh-eyes review<br/>+ mechanical gates"]
+    C -->|review.rejected| B
+    C -->|review.passed| SH["Shipper<br/>opens the PR,<br/>drives CI"]
+    SH -->|ci.failed| B
+    SH -->|queue.advance| S
+```
+
+`identity-model-stack` stacks each story's branch on the previous one; `keycloak-zitadel`
+branches every story from `main`, has two Builders on different models chosen by a tier
+column in the queue, and waits for a person to merge each PR before the queue advances. The
+specifics are in each `hats/<loop>.yml` header.
+
+The rest of this page describes the phase router in detail, because its phase files are
+shared by every loop of that shape.
 
 ```mermaid
 flowchart LR
@@ -32,23 +76,16 @@ Architecture decisions (ADRs), component diagrams, data models, and interface co
 
 Each story has a title, acceptance criteria, and dependency information. Created via `/bmad-create-epics-and-stories`.
 
-### 4. Stories enter the task queue
+### 4. Stories become GitHub issues
 
-GitHub issues are the single source of truth for all work across all repos. A per-workstream ralph prompt may carry its own embedded queue for the stories it is driving, but that queue is scoped to one loop and dies with it. Each tracked unit of work has:
-
-| Field | Description |
-|-------|-------------|
-| ID | Unique task identifier (T1, T2, ...) |
-| Issue | GitHub issue number |
-| Status | `pending` / `in_progress` / `done` / `blocked` / `wontfix` |
-| Description | What the task implements |
-| Branch | Git branch name |
-| Iterations | Effort size estimate |
-| Depends On | Task IDs that must complete first |
+GitHub issues are the single source of truth for all work across all repos. A loop prompt
+carries a *Queue* section that lists, in order, the issue numbers it will drive; that queue is
+scoped to one loop and dies with it. There is no shared markdown task queue: `task-queue.md`
+was retired on 2026-09-05.
 
 ### 5. Ralph loop picks up the task
 
-A ralph prompt file reads the queue, finds the next `pending` task whose dependencies are all `done`, and begins execution.
+A ralph prompt reads its queue, finds the next open issue in order, and begins execution. `run-next-task.md`, which has no queue of its own, takes the first open issue of the epic it is driving, in the order the epic body lists them.
 
 ## The Phase Pipeline
 
@@ -94,7 +131,7 @@ flowchart TD
 | **pr** | Push branch, create PR. | Automated |
 | **docs** | Update documentation if the story requires it. The worktree loop prompts include it; `run-next-task.md` skips it. | Paige (Tech Writer) |
 | **ci** | Wait for CI checks. If CI fails: diagnose, fix, re-push. | Amelia (Developer) |
-| **complete** | Mark task done in queue, delete task-state file, clean up worktree. | Automated |
+| **complete** | Close the issue (or let the merged PR close it), delete the task-state file, clean up the worktree. | Automated |
 
 ### Fix Task Phases
 
@@ -123,11 +160,11 @@ Every phase writes its output to `.claude/task-state.md` in the target repo. Thi
 **Example task-state file:**
 
 ```yaml
-story: 1.3
 issue: 140
-branch: canonical/story-1.3-error-model-result-types
-base_branch: canonical/story-1.2-alembic-schema
-worktree: /tmp/sss-canonical-story-1.3
+repo: identity-stack
+branch: canonical/error-model-result-types
+base_branch: canonical/alembic-schema
+worktree: <hub>/worktrees/identity-stack/ralph-<loop>
 phase: implement
 ```
 
@@ -159,16 +196,17 @@ Below the metadata header, the file accumulates section content as phases comple
 
 ## Worktree Isolation
 
-Story-based loops create isolated git worktrees so multiple stories can execute in parallel without filesystem conflicts.
+Every loop runs in its own git worktree, so the child's primary clone in `repos/` stays on its
+default branch and several loops can run at once without touching each other's files.
 
 ```mermaid
 flowchart TD
-    MAIN["identity-stack<br/>(main repo)"]
+    MAIN["repos/jamescrowley321/identity-model<br/>(primary clone, on main)"]
 
-    subgraph worktrees["Active Worktrees"]
-        WT1["Story 1.1<br/>/tmp/is-gateway-story-1.1"]
-        WT2["Story 1.3<br/>/tmp/sss-canonical-story-1.3"]
-        WT3["Gateway<br/>/tmp/identity-stack-gateway"]
+    subgraph worktrees["worktrees/identity-model/"]
+        WT1["ralph-identity-model-stack"]
+        WT2["identity-model-cert-go-clone<br/>(RALPH_CLONE=1)"]
+        WT3["fix-some-bug<br/>(a person's session)"]
     end
 
     MAIN --> worktrees
@@ -176,43 +214,51 @@ flowchart TD
     style worktrees fill:none,stroke:#888,stroke-dasharray:5
 ```
 
-**Lifecycle:**
-1. **Setup:** `git worktree add /tmp/<name> -b <branch> origin/<base-branch>`
-2. **All phases** execute in the worktree directory (not the main repo)
-3. **Complete:** `git worktree remove /tmp/<name>`
+**Lifecycle** (as `run.sh` does it, read 2026-12-08):
+1. **Setup:** `git worktree add <hub>/worktrees/<repo>/ralph-<loop> -b ralph/<loop> origin/<base>`, then the prompt is copied in as `PROMPT.md`
+2. **All iterations** execute in that worktree, never in the primary clone
+3. **Relaunch** reuses the existing worktree and its `.ralph/` state; a legacy `/tmp/<loop>-ralph` worktree is reused if one exists
 
-**Benefits:**
-- Multiple stories run in parallel without conflict
-- Clean branch state (no stale files from other work)
-- Easy recovery if a loop crashes (worktree is self-contained)
-- Main repo stays on its own branch undisturbed
+**One loop per repository at a time**, because loops sharing a repository share its git
+directory. `RALPH_CLONE=1` lifts that: the loop gets its own clone at
+`worktrees/<repo>/<loop>-clone` and its worktree is cut from there (used for the Go and Rust
+certification loops, which run side by side in identity-model).
+
+The worktree folder is deliberately not hidden; see
+[Workspace layout](workspace-layout.md) for why.
 
 ## Running a Ralph Loop
 
 ### Prerequisites
 
 - [Ralph Orchestrator](https://github.com/mikeyobrien/ralph-orchestrator) installed
-- `ralph.yml` in the target repo (present in identity-stack and identity-model)
-- A clone of the target repo under `~/repos/auth/`
+- `ralph.yml` in the target repo (present in identity-stack and identity-model), unless the loop ships its own core config (`keycloak-zitadel.ralph.yml`)
+- The target repo cloned at `repos/jamescrowley321/<repo>/` (see [`repos/README.md`](https://github.com/jamescrowley321/identity-brain/blob/main/repos/README.md)); `run.sh` falls back to `~/repos/auth/<repo>/` for older setups
 
 ### Starting a loop
 
 ```bash
-# From the planning repo: creates /tmp/<loop>-ralph off origin/<base>,
+# From the hub: creates worktrees/<repo>/ralph-<loop> off origin/<base>,
 # installs the prompt as PROMPT.md, loads hats/<loop>.yml if present, runs ralph
 _bmad-output/implementation-artifacts/ralph-prompts/run.sh <loop-name> [repo] [base]
 
 # e.g.
 _bmad-output/implementation-artifacts/ralph-prompts/run.sh ory-frontend-logout identity-stack
+RALPH_CLONE=1 _bmad-output/implementation-artifacts/ralph-prompts/run.sh identity-model-cert-go identity-model main
 ```
 
-`repo` is the local directory name under `~/repos/auth/` and defaults to `identity-model`; `base` defaults to `main`.
+`repo` is the child's GitHub name and defaults to `identity-model`; `base` defaults to `main`.
+Some loops cannot use `run.sh` and say so in their hat file's header: `keycloak-zitadel` needs a
+worktree under `$HOME` for Docker bind mounts and its own core config.
 
 ### Monitoring
 
 ```bash
-# Current phase and task
+# Current phase and task (phase router)
 cat .claude/task-state.md | head -10
+
+# Current story and history (hat collection)
+cat .ralph/stack-ledger.md
 
 # Full task state with review findings
 cat .claude/task-state.md
@@ -226,11 +272,13 @@ uv run .agents/skills/ralph-status/scripts/ralph_state.py
 
 ### Available Prompts
 
-The prompt set is the source of truth — see [`_bmad-output/implementation-artifacts/ralph-prompts/`](https://github.com/jamescrowley321/identity-brain/tree/main/_bmad-output/implementation-artifacts/ralph-prompts/) (plus `phases/`, `review-agents/` and `hats/`). The directory listing is authoritative; this list drifts. On 2026-11-01 it held:
+The prompt set is the source of truth — see [`_bmad-output/implementation-artifacts/ralph-prompts/`](https://github.com/jamescrowley321/identity-brain/tree/main/_bmad-output/implementation-artifacts/ralph-prompts/) (plus `phases/`, `review-agents/` and `hats/`). The directory listing is authoritative; this list drifts. On 2026-12-08 it held:
 
-- **General:** `run-next-task.md`, `planning-reality-audit.md`, `retro-review-sweep.md`
-- **identity-stack:** `ory-frontend-logout.md`
-- **identity-model:** `identity-model-stack.md` (with `hats/identity-model-stack.yml`), `identity-model-go-rust-parity.md`, `pim-fapi2-hardening.md`, `pim-conformance-evidence.md`, `pim-capacity-breakpoint.md`, `token-harness.md`, `RED-BLUE-GATE.md`
+- **General:** `run-next-task.md`, `planning-reality-audit.md`, `retro-review-sweep.md`, and `RED-BLUE-GATE.md` (a gate other prompts include, not a loop)
+- **identity-stack:** `keycloak-zitadel.md`, `zitadel.md`, `fastapi-identity-stack.md`, `ory-frontend-logout.md`
+- **identity-model:** `identity-model-stack.md`, `identity-model-contract.md`, `identity-model-cert-go.md`, `identity-model-cert-rust.md`, `identity-model-parity-1.md`, `identity-model-parity-2.md`, `identity-model-v5-conformance.md`, `identity-model-v5-fapi.md`, `identity-model-go-rust-parity.md`, `pim-fapi2-hardening.md`, `pim-conformance-evidence.md`, `pim-capacity-breakpoint.md`, `token-harness.md`
+
+Which issues each loop drives is in [`status.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/status.md); whether a loop is running is what the `ralph-status` skill reports.
 
 ### Stopping a loop
 
@@ -238,52 +286,28 @@ Ralph loops can be stopped between iterations (each iteration is a clean exit po
 
 ### Adjusting the queue
 
-Adjust the queue on GitHub (close, reprioritise, relabel, or edit the epic body that orders the stories) to:
-- Reorder tasks (ralph picks the first pending task with met dependencies)
-- Skip tasks (change status to `wontfix`)
-- Add new tasks
-- Change dependencies
+Close, relabel or reprioritise issues on GitHub, or edit the epic body that orders the stories. A loop's own *Queue* section is part of its prompt: do not edit it while the loop is running, because the next iteration reads the changed file.
 
 ## Cross-Repo Dependencies
 
-The task queue tracks dependencies across repos:
-
-```mermaid
-flowchart LR
-    subgraph tfp["terraform-provider-descope"]
-        T4["T4: permission/role resources"]
-        T5["T5: SSO resource"]
-        T12["T12: FGA resources"]
-    end
-    subgraph is["identity-stack"]
-        T16["T16: RBAC"]
-        T18["T18: SSO config"]
-        T72["T72: FGA/ReBAC"]
-    end
-    subgraph pim["identity-model"]
-        T34["T34: token validation"]
-    end
-
-    T4 --> T16
-    T5 --> T18
-    T12 --> T72
-    T34 -.->|"runtime dep"| is
-```
-
-Ralph loops running in different repos respect these dependencies — a task won't be picked up if its cross-repo dependency is still pending.
+A loop works in one repository and never modifies another (a rule in every prompt). The one
+runtime coupling between repositories is that `identity-stack`'s backend depends on
+`py-identity-model`; when a story needs a library change first, that change is its own issue in
+`identity-model`, and the identity-stack story waits for the released version. Loops do not
+track cross-repo dependencies for you: the epic body says what blocks what.
 
 ## Iteration Model
 
 Each ralph invocation runs **one phase per iteration**, then exits cleanly:
 
 ```
-Iteration 1:  Read queue → Pick task → setup phase → write state → exit
+Iteration 1:  Read queue → Pick issue → setup phase → write state → exit
 Iteration 2:  Read state → analyze phase → update state → exit
 Iteration 3:  Read state → implement phase → update state → exit
 Iteration 4:  Read state → test phase → update state → exit
 ...
 Iteration N:  Read state → ci passes → mark done → delete state → exit
-Next task:    No state file → Read queue → Pick next task → repeat
+Next issue:   No state file → Read queue → Pick next issue → repeat
 ```
 
 **Why this design:**
@@ -307,7 +331,7 @@ event_loop:
   max_consecutive_failures: 5
 ```
 
-(As in `identity-stack/ralph.yml` and `identity-model/ralph.yml`, checked 2026-11-01.)
+(As in `identity-stack/ralph.yml`, checked 2026-12-08. Hat collections override `event_loop` in their own file: `max_iterations: 400` and `max_runtime_seconds: 604800`, because a long stack takes days.)
 
 | Field | Description |
 |-------|-------------|

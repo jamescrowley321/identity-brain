@@ -45,26 +45,33 @@ Documents are read by people and by agents, so write to be checked:
 ## Making the change
 
 ```bash
-git switch -c docs/<short-description>
+# from the hub root, in a worktree: never edit the primary checkout
+git fetch origin
+git worktree add worktrees/identity-brain/<short-description> -b docs/<short-description> origin/main
+cd worktrees/identity-brain/<short-description>
 # edit
-cd site && npm run build   # builds the site; fails on any broken internal link
+uv run tools/check_hub.py              # front matter, sidebar, skill copies, workspace.yml, llms.txt links
+(cd site && npm ci && npm run build)   # fails on any broken internal link
 ```
 
 - **Conventional commits**, Angular convention: `docs:`, `feat:`, `fix:`, `chore:`, `ci:`.
 - **Always work on a feature branch.** Never commit to `main`.
 - Open a pull request. Every change lands that way.
 
-The site build is the only mechanical check, and it is real: `onBrokenLinks` is set to `throw`,
-so a link to a file that does not exist fails the build rather than shipping a dead link.
-Broken anchors only warn (`onBrokenAnchors: 'warn'`). CI runs the build only on push to `main`
-(`.github/workflows/deploy.yml`), not on pull requests, so run it locally before you open one.
+Two mechanical checks run in CI on every pull request (checked 2026-12-08):
+`tools/check_hub.py` (`.github/workflows/checks.yml`) and the site build
+(`.github/workflows/deploy.yml`, which deploys only from `main`). The build is real:
+`onBrokenLinks` is set to `throw`, so a link to a file that does not exist fails it rather than
+shipping a dead link. Broken anchors only warn (`onBrokenAnchors: 'warn'`). Run both locally
+before you open a pull request.
 `site/package.json` asks for Node 26 or newer, which is what CI uses; run `npm ci` in `site/` once first.
 
 ## Adding a document
 
 1. Write it in `docs/` with the four front-matter keys.
 2. Add it to `site/sidebars.ts` so it appears on the published site.
-3. Run `npm run build` in `site/` to confirm it parses and its links resolve.
+3. If it is one an agent should read early, add it to `site/static/llms.txt`.
+4. Run `uv run tools/check_hub.py` and `npm run build` in `site/` to confirm it parses and its links resolve.
 
 A document that is a dated design decision follows the form of
 [`reground-2026-09-15-design.md`](docs/reground-2026-09-15-design.md): evidence first, then the

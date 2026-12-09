@@ -88,6 +88,9 @@ export default function Home(): ReactNode {
                 <Link className={styles.actionPrimary} to="/docs">
                   Read the decisions
                 </Link>
+                <Link className={styles.actionSecondary} to="/docs/how-the-brain-works">
+                  How the brain works
+                </Link>
                 <Link className={styles.actionSecondary} href={IM_DOCS}>
                   identity-model docs
                 </Link>
@@ -265,7 +268,8 @@ export default function Home(): ReactNode {
               <h2 className={styles.sectionTitleSmall}>If you are an agent</h2>
               <p className={styles.lede}>
                 Start at <code>AGENTS.md</code> for what is authoritative and what must not be
-                touched. Two files publish at the site root to be fetched rather than read:{' '}
+                touched, and <Link to="/docs/how-the-brain-works">how the brain works</Link> for
+                the layout of the hub and its child repositories. Two files publish at the site root to be fetched rather than read:{' '}
                 <a href="/identity-brain/llms.txt">llms.txt</a> and{' '}
                 <a href="/identity-brain/workspace.yml">workspace.yml</a>.
               </p>

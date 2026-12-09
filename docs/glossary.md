@@ -2,7 +2,7 @@
 title: "Glossary"
 description: "Definitions for the terms used across these documents, plus the decoder for the retired identifier families."
 status: current
-last_verified: 2026-09-15
+last_verified: 2026-12-08
 ---
 
 # Glossary
@@ -145,7 +145,7 @@ global meaning. Prefer the GitHub issue number.
 
 **PKCE (Proof Key for Code Exchange)** — An OAuth extension that protects the authorization-code flow by binding the exchange to a verifier held by the client. Defined by [RFC 7636](https://www.rfc-editor.org/rfc/rfc7636.html).
 
-**Phase** — A single unit of work within a ralph loop iteration. Each iteration completes one phase, then exits. The phase files are `setup`, `analyze`, `implement`, `test`, `review`, `review-fix`, `fix`, `docs`, `pr`, `ci` and `complete` (`ralph-prompts/phases/`); `review` spawns the reviewer subagents. See [ralph loop process](ralph-loop-process.md).
+**Phase** — A single unit of work within a phase-router ralph loop iteration. Each iteration completes one phase, then exits. The phase files are `setup`, `analyze`, `implement`, `test`, `review`, `review-fix`, `fix`, `docs`, `pr`, `ci` and `complete` (`ralph-prompts/phases/`); `review` spawns the reviewer subagents. See [ralph loop process](ralph-loop-process.md).
 
 **Problem Detail** — RFC 9457 standard error response format. Used by the canonical identity service. Includes `type` (URI), `title`, `status`, `detail`, `instance` (request path), and `traceId` (OpenTelemetry). Content-Type: `application/problem+json`.
 
@@ -163,7 +163,7 @@ See ADR-3 in [system architecture](system-architecture.md).
 
 **RAR (Rich Authorization Requests)** — An OAuth extension for expressing structured authorization details beyond a flat scope string. Defined by [RFC 9396](https://www.rfc-editor.org/rfc/rfc9396.html).
 
-**Ralph loop** — An autonomous execution cycle driven by Ralph Orchestrator. Reads the task queue, picks the next pending task, executes one phase per iteration, persists state to `.claude/task-state.md`, and signals completion. See [ralph loop process](ralph-loop-process.md).
+**Ralph loop** — An autonomous execution cycle driven by Ralph Orchestrator. Reads its queue of GitHub issues, picks the next open one, works it either one phase per iteration (state in `.claude/task-state.md`) or as a hat collection (state in `.ralph/stack-ledger.md`), opens a PR it never merges, and signals completion. See [ralph loop process](ralph-loop-process.md).
 
 **Ralph Orchestrator** — External autonomous AI agent orchestration tool. Rust-based, hat-based pub/sub architecture. Configured via `ralph.yml` in each application repo. See [mikeyobrien/ralph-orchestrator](https://github.com/mikeyobrien/ralph-orchestrator).
 
@@ -187,7 +187,11 @@ See ADR-3 in [system architecture](system-architecture.md).
 
 **Red Team** — Review agent persona: offensive red team specialist. Activated only for changes touching auth, middleware, token, or infrastructure code. Runs a 3-stage pipeline: Recon → Vulnerability Analysis → Exploit Validation. Scores findings with CVSS v3.1. See [review process](review-process.md).
 
-**Worktree** — Git worktree used for filesystem isolation in story-based ralph loops. Each story gets its own worktree (e.g., `/tmp/sss-canonical-story-1.3`) so multiple loops can run in parallel without interference. Cleaned up when the story completes.
+**Worktree** — A git worktree under `worktrees/<repo>/<branch-slug>/` in the hub, used for all branch work, a person's or a loop's. A ralph loop's is `worktrees/<repo>/ralph-<loop>/`. Older loops used `/tmp/<loop>-ralph`, which `run.sh` still reuses if it exists. See [workspace layout](workspace-layout.md).
+
+**Hat collection** — A ralph loop shape in which roles (Stacker, Builder, Critic, Shipper) hand a story to each other by publishing events, defined in `ralph-prompts/hats/<loop>.yml`. State lives in `.ralph/stack-ledger.md`. See [ralph loop process](ralph-loop-process.md#two-loop-shapes).
+
+**Hub** — This repository: the planning and orchestration repository that agents are opened in, with the code repositories cloned under `repos/` as children. See [how the brain works](how-the-brain-works.md).
 
 **Write-through sync** — Data consistency pattern used by the canonical identity model. API-originated writes go to Postgres first (source of truth), then sync to the identity provider. Sync failures are logged and warned but never rolled back — a reconciliation job catches up asynchronously. See ADR-CANON-7 in [system architecture](system-architecture.md).
 

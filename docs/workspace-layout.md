@@ -2,12 +2,14 @@
 title: "Workspace layout"
 description: "The planning-hub pattern — one repository that holds the reasoning and hosts the code repositories as child clones — and how this repository applies it."
 status: current
-last_verified: 2026-12-04
+last_verified: 2026-12-08
 ---
 
 # Workspace layout
 
-This repository is a **planning hub**. Agents are opened here, and the code repositories sit
+This repository is a **planning hub**. (For the overview of what the hub holds and how work
+moves through it, read [how the brain works](how-the-brain-works.md) first; this page is the
+layout and its rules.) Agents are opened here, and the code repositories sit
 underneath it as child clones. One session has the plan and the code in one tree: it reads
 the reasoning, works in the child repositories, and opens their pull requests, with no paths
 into anyone's home directory.
@@ -131,9 +133,9 @@ that owns it.
 **Older checkouts.** Repositories cloned elsewhere before this layout keep working, along
 with any worktrees and loops running from them. The `run.sh` launcher and the `ralph-status`
 and `ralph-audit` skills use the hub's child clones first and also read `~/repos/auth/`; a
-loop already running in a `/tmp` worktree resumes there. The runner guide still assumes
-`~/repos/auth/`, and the
-[loop process](ralph-loop-process.md) and [glossary](glossary.md) still describe `/tmp`
-worktrees for it. Do not move a checkout that has worktrees or a
+loop already running in a `/tmp` worktree resumes there. Most loop prompts still
+name `~/repos/auth/` paths in their own text: on 2026-12-08, 22 of the files under
+`ralph-prompts/` (prompts, two phase files and one hat file) did. They are left alone while
+loops may be running against them. Do not move a checkout that has worktrees or a
 running loop; clone fresh into `repos/` and let the old one drain. Wherever a repository is
 checked out, confirm it with `git remote -v` before writing its name into a document.
