@@ -3,14 +3,14 @@ title: "Descope Data Model: OAuth 2.0 / OpenID Connect Mapping"
 sidebar_label: "Descope data model"
 description: "How Descope maps onto OAuth 2.0 and OIDC: the dct and tenants claims, supported grant types, and session management."
 status: current
-last_verified: 2026-03-26
+last_verified: 2026-12-08
 ---
 
 # Descope Data Model: OAuth 2.0 / OpenID Connect Mapping
 
 This document maps Descope platform concepts to standard OAuth 2.0 and OpenID Connect specifications. It serves as a reference for developers working across the identity-model, identity-stack and terraform-provider-descope repositories.
 
-> **Verification (2026-12-08).** The cross-repository table at the end was re-checked against the three repositories on that date. The Descope vendor facts (token lifetimes, endpoint paths, `amr` values) were last checked on 2026-03-26 and have not been re-verified. identity-stack also accepts Descope's `https://api.descope.com/v1/apps/{ProjectID}` issuer for inbound-app tokens (`backend/app/middleware/providers.py`).
+> **Verification (2026-12-08).** The cross-repository table at the end was re-checked against the three repositories on that date. The Descope vendor facts — endpoint paths, the access-key exchange, token lifetimes, `amr` and `drn` values, JWT template limits — were re-checked on 2026-12-08 against Descope's public docs (`docs.descope.com`) and the live discovery documents of Descope's public sample project `P2OkfVnJi5Ht7mpCqHjx17nV5epH` (project-level at `https://api.descope.com/{ProjectID}/.well-known/openid-configuration`, inbound-app at `https://api.descope.com/v1/apps/{ProjectID}/.well-known/openid-configuration`). Six statements from the 2026-03-26 version were wrong or unsupported and are corrected below; anything Descope's docs do not state is marked as such. identity-stack accepts three Descope issuer forms — `https://api.descope.com/{ProjectID}`, `https://api.descope.com/v1/apps/{ProjectID}`, and the bare `{ProjectID}` on session and access-key tokens (`backend/app/middleware/providers.py`, `main` at `8c985f5`).
 
 ## Core Architecture
 
@@ -45,25 +45,34 @@ Descope Project (= OIDC Provider / Authorization Server)
 | Project ID | `issuer`, `aud` claim, `client_id` (for federated apps) | The Project ID is the OIDC issuer identifier |
 | Discovery endpoint | `/.well-known/openid-configuration` | `https://api.descope.com/{ProjectID}/.well-known/openid-configuration` |
 | JWKS endpoint | RFC 7517 JWKS | `https://api.descope.com/{ProjectID}/.well-known/jwks.json` |
-| Authorization endpoint | OAuth 2.1 Authorization Endpoint | `/oauth2/v1/authorize` (federated) or `/oauth2/v1/apps/authorize` (inbound apps) |
-| Token endpoint | OAuth 2.1 Token Endpoint | `/oauth2/v1/token` or `/oauth2/v1/apps/token` |
-| UserInfo endpoint | OIDC Core 5.3 | `/oauth2/v1/userinfo` |
-| End Session endpoint | OIDC RP-Initiated Logout | `/oauth2/v1/logout` |
-| Revocation endpoint | RFC 7009 | `/oauth2/v1/revoke` |
-| Registration endpoint | RFC 7591 Dynamic Client Registration | Available when DCR is enabled |
+| Authorization endpoint | OAuth 2.1 Authorization Endpoint | `/oauth2/v1/{ProjectID}/authorize` (project) or `/oauth2/v1/apps/authorize` (inbound apps) |
+| Token endpoint | OAuth 2.1 Token Endpoint | `/oauth2/v1/{ProjectID}/token` or `/oauth2/v1/apps/token` |
+| UserInfo endpoint | OIDC Core 5.3 | `/oauth2/v1/userinfo` or `/oauth2/v1/apps/userinfo` |
+| End Session endpoint | OIDC RP-Initiated Logout | `/oauth2/v1/{ProjectID}/logout` (project only; the inbound-app document lists none) |
+| Revocation endpoint | RFC 7009 | `/oauth2/v1/revoke` or `/oauth2/v1/apps/revoke` |
+| Introspection endpoint | RFC 7662 | `/oauth2/v1/introspect` (project document) |
+| Registration endpoint | RFC 7591 Dynamic Client Registration | The inbound-app document lists `/v1/mgmt/inboundapp/app/{ProjectID}/register`; Descope now configures DCR on MCP Servers rather than inbound apps (see *Inbound Apps* below) |
 
-**Key distinction:** Descope has two sets of OAuth2 endpoints:
-- **Project-level** (`/oauth2/v1/*`) — Descope as IdP (federated apps)
-- **Inbound App-level** (`/oauth2/v1/apps/*`) — registered third-party OAuth2 clients
+The paths above are verbatim from the two live discovery documents (2026-12-08). Descope's
+[OIDC endpoints page](https://docs.descope.com/getting-started/oidc-endpoints) shows the
+project-level authorize, token and logout paths *without* the project ID
+(`/oauth2/v1/authorize`); the live document puts it in the path. Read the endpoints from
+discovery rather than building them. Descope also serves the project's keys at
+`/v2/keys/{ProjectID}` ([API reference](https://docs.descope.com/api/session/get-keys-v2)).
+
+**Key distinction:** Descope has two sets of OAuth2 endpoints, each with its own discovery document and issuer:
+- **Project-level** (`/oauth2/v1/{ProjectID}/*`, issuer `https://api.descope.com/{ProjectID}`) — Descope as IdP (federated apps)
+- **Inbound App-level** (`/oauth2/v1/apps/*`, issuer `https://api.descope.com/v1/apps/{ProjectID}`) — registered third-party OAuth2 clients
 
 ### Supported Grant Types
 
 | Grant Type | Spec | Descope Support |
 |------------|------|-----------------|
 | Authorization Code + PKCE | OAuth 2.1 Section 4.1, RFC 7636 | Primary grant type; PKCE mandatory for public clients |
-| Client Credentials | OAuth 2.1 Section 4.2 | Via Access Keys at `/v1/access-keys/exchange` or `/oauth2/v1/apps/token` |
-| Refresh Token | OAuth 2.1 Section 4.3 | `grant_type=refresh_token`; rotation enabled by default |
-| JWT Bearer | RFC 7523 | Beta — exchange external OIDC tokens for Descope tokens |
+| Client Credentials | OAuth 2.1 Section 4.2 | Via Access Keys at `/v1/auth/accesskey/exchange`, or `grant_type=client_credentials` at the token endpoint (both discovery documents advertise it) |
+| Refresh Token | OAuth 2.1 Section 4.3 | `grant_type=refresh_token`; rotation is optional (see *Session Management*) |
+| JWT Bearer | RFC 7523 | Documented without a beta label for inbound apps — "confidential clients only; off by default" ([docs](https://docs.descope.com/identity-federation/inbound-apps/grant-types/jwt-bearer)). Exchanges external tokens for Descope tokens |
+| Token Exchange | RFC 8693 | Advertised in both discovery documents (`urn:ietf:params:oauth:grant-type:token-exchange`) |
 | Implicit | OAuth 2.0 (removed in 2.1) | Only for custom OAuth providers as client; not recommended |
 
 ---
@@ -156,8 +165,8 @@ Descope uses RBAC delivered as JWT claims, not OAuth2 scopes.
 | Permitted IPs | No standard | IP allowlisting for key usage |
 
 **Exchange flow:**
-1. Client sends `Authorization: Bearer {ProjectID}:{AccessKeySecret}` to `/v1/access-keys/exchange`
-2. Descope returns a short-lived session JWT (configurable, default 3 minutes)
+1. Client sends `Authorization: Bearer {ProjectID}:{AccessKeySecret}` in a `POST` to `/v1/auth/accesskey/exchange` ([API reference](https://docs.descope.com/api/access-keys/exchange-key))
+2. Descope returns a short-lived session JWT. Its lifetime is a project setting, at least 3 minutes and at most 1 month ([project settings](https://docs.descope.com/management/project-settings)); the docs state no default. identity-stack sets it to 3 minutes (`access_key_session_token_expiration` in `infra/project.tf`)
 3. JWT includes the key's configured roles, permissions, and custom claims
 
 ---
@@ -182,7 +191,9 @@ Authentication methods are how users prove identity *before* tokens are issued. 
 | SSO (OIDC) | OpenID Connect | `fed` | Enterprise IdP federation |
 | MFA (composite) | — | `mfa` | Indicates multi-factor was completed |
 
-**Social OAuth Providers (built-in):** Apple, Discord, Facebook, GitHub, GitLab, Google, LinkedIn, Microsoft, Slack. Custom OIDC providers also supported.
+The `amr` values above are the ones Descope's [token reference](https://docs.descope.com/management/token) lists (checked 2026-12-08).
+
+**Social OAuth Providers (built-in):** the Descope JS SDK's provider enum names nine — Apple, Discord, Facebook, GitHub, GitLab, Google, LinkedIn, Microsoft, Slack (`descope-js`, `packages/sdks/core-js-sdk/src/sdk/oauth/types.ts`, 2026-12-08). Descope's [provider guides](https://docs.descope.com/auth-methods/oauth/providers) cover a different set, including Ethereum Wallet, ID.me, KakaoTalk, LINE, Login.gov, Spotify and TikTok, and have no guide for Discord, GitLab, LinkedIn or Slack. Custom OIDC providers are also supported.
 
 ---
 
@@ -202,7 +213,7 @@ Third-party applications that authenticate users through Descope.
 | Approved Callback URLs | `redirect_uris` | RFC 6749 Section 3.1.2 |
 | Permission Scopes | OAuth2 scopes | Action-based permissions |
 | User Information Scopes | OIDC scopes | Which user attributes the app can access |
-| Dynamic Client Registration | RFC 7591 | Self-registration at `/register` endpoint |
+| Dynamic Client Registration | RFC 7591 | No longer configured on inbound apps: "To allow clients to self-register (for example with MCP servers), configure an MCP Server instead" ([docs](https://docs.descope.com/identity-federation/inbound-apps/creating-inbound-apps), 2026-12-08). The inbound-app discovery document still lists a `registration_endpoint` |
 
 ### Federated Apps = Descope as IdP (Outbound OIDC/SAML)
 
@@ -251,7 +262,7 @@ Descope Flows are a visual, no-code workflow builder for authentication journeys
 | Authorization Claims Schema | — | Three modes: Default (tenant-nested), Current Tenant (flat), No Descope Claims |
 | Custom claims via Flow | — | Flow actions can add/override claims at runtime |
 
-**Constraints:** Max 60 chars per key, 500 chars per value, 100 keys per JWT.
+**Constraints:** Max 60 chars per key, 500 chars per value, 100 keys per JWT ([token reference](https://docs.descope.com/management/token), checked 2026-12-08).
 
 ---
 
@@ -262,21 +273,24 @@ Descope Flows are a visual, no-code workflow builder for authentication journeys
 | Session Token | Access Token (short-lived JWT) | OAuth 2.1 Section 1.4 |
 | Refresh Token | OAuth2 Refresh Token | OAuth 2.1 Section 4.3 |
 | Token Refresh | `grant_type=refresh_token` | OAuth 2.1 Section 4.3.1 |
-| Refresh Token Rotation | OAuth 2.1 recommendation | OAuth 2.1 Section 4.3.3; enabled by default |
+| Refresh Token Rotation | OAuth 2.1 recommendation | OAuth 2.1 Section 4.3.3. A pro+ tier setting, described as "when enabled"; the docs state no default. identity-stack turns it on (`refresh_token_rotation = true` in `infra/project.tf`) |
 | Session Inactivity Timeout | No direct standard | Descope-specific; configurable per project or tenant |
 | Logout (single session) | RP-Initiated Logout | OIDC RP-Initiated Logout Section 2 |
 | Logout (all sessions) | — | Descope-specific; invalidates all refresh tokens |
-| End Session | OIDC End Session endpoint | `/oauth2/v1/logout` |
+| End Session | OIDC End Session endpoint | `/oauth2/v1/{ProjectID}/logout` |
 | Token Revocation | RFC 7009 | `/oauth2/v1/revoke` |
 | Step-up Token | — | Separate short-lived token for elevated auth |
 | Trusted Device Token | — | Device trust with configurable timeout |
 
-**Default Token Lifetimes:**
-- Session token: 10 minutes (min 3 minutes)
-- Refresh token: 4 weeks (min 3 minutes)
-- Step-up token: 10 minutes
-- Trusted device token: 365 days
-- Access key session: 3 minutes
+**Token lifetimes.** Descope's [project settings](https://docs.descope.com/management/project-settings) page states the bounds but no default for any token (checked 2026-12-08). The defaults this page used to list (10 minutes, 4 weeks, 10 minutes, 365 days, 3 minutes) could not be found in Descope's docs and are removed. What can be stated:
+
+| Token | Bound in Descope's docs | identity-stack sets (`infra/`, `main` at `8c985f5`) |
+|---|---|---|
+| Session token | At least 3 minutes, no longer than the refresh token timeout | 10 minutes (`session_token_expiration`) |
+| Refresh token | At most 6 months, or 3 years on the Enterprise tier; no minimum stated | 4 weeks (`refresh_token_expiration`) |
+| Step-up token | Not stated | Not set |
+| Trusted device token | At least 3 minutes | Not set |
+| Access key session token | At least 3 minutes, at most 1 month | 3 minutes |
 
 ---
 
@@ -292,7 +306,7 @@ These claims extend standard JWT/OIDC claims:
 | `exp`, `iat` | Expiration, Issued At | Yes — RFC 7519 Sections 4.1.4, 4.1.6 |
 | `amr` | Authentication Methods References | Yes — RFC 8176 |
 | `azp` | Authorized Party | Yes — OIDC Core Section 2 |
-| `drn` | **Descope Resource Name** — token storage location (`ds`=session, `dr`=refresh) | No — Descope-specific |
+| `drn` | **Descope Resource Name** — "where the token is stored. Typically `DS` for Descope-managed sessions" ([token reference](https://docs.descope.com/management/token)). Uppercase; identity-stack accepts only `DS` on the bare issuer (`session_token_kinds` in `providers.py`). A refresh-token value is not documented | No — Descope-specific |
 | `dct` | **Descope Current Tenant** — active tenant ID | No — Descope-specific |
 | `tenants` | **Tenant map** — `{tenant_id: {roles, permissions}}` | No — Descope-specific |
 | `roles` | **Project-level roles** — array of role names | No — Descope-specific |
