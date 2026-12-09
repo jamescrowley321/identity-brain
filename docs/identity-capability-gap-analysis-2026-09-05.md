@@ -44,7 +44,7 @@ every consumer.
 ## Identity-project dependencies to verify
 
 Existing architecture and reconciliation records indicate these useful identity-project capabilities,
-but Story 24.0 must verify them against current source, tests, and conformance evidence:
+but the baseline reconciliation (the first step under *Work mapping*) must verify them against current source, tests, and conformance evidence:
 
 - a canonical Postgres model for users, tenants, roles, permissions, memberships, provider links,
   and providers;
@@ -133,17 +133,31 @@ The following interfaces are the intended planning outputs. They are not yet imp
 
 ## Work mapping
 
-| Story | Outcome | Primary target | Depends on |
+No GitHub issue tracks any of these steps: on 2026-12-08 the epic behind them,
+[`epic-24-identity-capability-gaps.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/planning-artifacts/epics/epic-24-identity-capability-gaps.md),
+was still `proposed` and not accepted into any repository's backlog (see
+[`status.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/status.md)).
+The steps are named in words until issues exist; file them before referring to one as work.
+
+| Step | Outcome | Primary target | Depends on |
 |---|---|---|---|
-| 24.0 — Reconcile the identity baseline | Source-verified capability matrix with evidence status and gaps | `identity-stack`, `identity-model`, `py-identity-model` | None |
-| 24.1 — Stabilize principal resolution | One canonical identity-resolution path and normalized principal | `identity-stack` | 24.0 |
-| 24.2 — Establish protocol and security-profile coverage | Versioned parity/conformance matrix, including FAPI profile mapping | `identity-model`, `py-identity-model` | 24.0 |
-| 24.3 — Establish resource-server verification | Stable standalone verification boundary delegated to protocol libraries | `identity-stack`, `identity-model`, `py-identity-model` | 24.1, 24.2 |
-| 24.4 — Add resource and trust registration | Versioned issuer/resource/gateway/key lifecycle boundary | `identity-stack` | 24.1, 24.2 |
-| 24.5 — Integrate delegation and sender proof | Bounded proof/delegation evidence in principal and audit contracts | `identity-model`, `py-identity-model`, `identity-stack` | 24.2, 24.3 |
-| 24.6 — Integrate verifiable credential evidence | Bounded VC/VP verification result with explicit ownership and privacy rules | `identity-stack` | 24.2, 24.3 |
-| 24.7 — Add relationship authorization adapter | Provider-neutral port with OpenFGA-compatible binding and fail-closed outcomes | `identity-stack` | 24.1, 24.4 |
-| 24.8 — Prove isolation and publish capability report | Negative tests, redaction, deployment parity, and evidence-backed handoff | `identity-stack`, `identity-model`, `py-identity-model` | 24.1–24.7 |
+| Reconcile the identity baseline | Source-verified capability matrix with evidence status and gaps | `identity-stack`, `identity-model`, `py-identity-model` | Nothing |
+| Stabilize principal resolution | One canonical identity-resolution path and normalized principal | `identity-stack` | The baseline |
+| Establish protocol and security-profile coverage | Versioned parity/conformance matrix, including FAPI profile mapping | `identity-model`, `py-identity-model` | The baseline |
+| Establish resource-server verification | Stable standalone verification boundary delegated to protocol libraries | `identity-stack`, `identity-model`, `py-identity-model` | Principal resolution; protocol coverage |
+| Add resource and trust registration | Versioned issuer/resource/gateway/key lifecycle boundary | `identity-stack` | Principal resolution; protocol coverage |
+| Integrate delegation and sender proof | Bounded proof/delegation evidence in principal and audit contracts | `identity-model`, `py-identity-model`, `identity-stack` | Protocol coverage; resource-server verification |
+| Integrate verifiable credential evidence | Bounded VC/VP verification result with explicit ownership and privacy rules | `identity-stack` | Protocol coverage; resource-server verification |
+| Add relationship authorization adapter | Provider-neutral port with OpenFGA-compatible binding and fail-closed outcomes | `identity-stack` | Principal resolution; trust registration |
+| Prove isolation and publish capability report | Negative tests, redaction, deployment parity, and evidence-backed handoff | `identity-stack`, `identity-model`, `py-identity-model` | Every step above |
+
+Some of this has moved since 2026-09-05 without these steps being filed. Checked against
+identity-stack `main` on 2026-12-08: a provider-neutral relationship store exists
+(`RELATIONSHIP_STORE`, with Descope FGA and OpenFGA bindings in
+`backend/app/services/relationship_store.py`), and one resolver decides the tenant and the
+grants for every provider (its ADR 0009). Delegated actors (RFC 8693 `act`) are
+identity-stack#544, and revocation before expiry for claims-based providers is
+identity-stack#542.
 
 ## Boundary invariants
 
@@ -171,6 +185,6 @@ targets:
   condensed from the retired PRD, architecture, and epic documents.
 - [`idp-rbac-comparison.md`](idp-rbac-comparison.md) — canonical RBAC and proxied relationship
   authorization boundary.
-- [`system-architecture.md`](system-architecture.md) — canonical identity tables, tenant isolation,
-  gateway topology, and existing ADR index.
+- [`system-architecture.md`](system-architecture.md) — how the repositories connect, and where
+  identity-stack documents its canonical tables, tenant isolation and gateway topology.
 - [`glossary.md`](glossary.md) — acronym definitions and links to normative sources.
