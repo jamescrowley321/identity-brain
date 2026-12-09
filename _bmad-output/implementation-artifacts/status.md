@@ -57,7 +57,7 @@ stale only when a new epic is written, never merely because work progressed.
 | `planning-artifacts/epics-ory-sso-provider.md` | identity-stack#376, identity-stack#377, identity-stack#378 |
 | `planning-artifacts/epics-tfc-environments.md` | [identity-stack#411](https://github.com/jamescrowley321/identity-stack/issues/411) epic; stories identity-stack#413–418 |
 | — (app side of `epic-25-injected-config.md`; design lives in the issues) | identity-stack#406, identity-stack#407 |
-| `docs/ory-sso-provider-context.md`, `docs/ory-iac-automation-plan.md` | identity-stack#376–378 |
+| `docs/ory-sso-provider-context.md` | identity-stack#376–378 |
 | `planning-artifacts/epics/epic-cloudflare-access-provider.md` | [identity-stack#531](https://github.com/jamescrowley321/identity-stack/issues/531) epic; stories identity-stack#532–535 |
 | `planning-artifacts/epics/epic-zitadel-provider.md` | [identity-stack#563](https://github.com/jamescrowley321/identity-stack/issues/563) epic; stories identity-stack#564–570 |
 | `planning-artifacts/epics/epic-provider-neutral-api.md` | [identity-stack#672](https://github.com/jamescrowley321/identity-stack/issues/672) epic; stories identity-stack#673–683 |
