@@ -8,8 +8,8 @@
 Non-destructive: the only write is `git fetch` (remote-tracking refs), skipped with --no-fetch.
 
 Sections: processes, handoff files, primary checkouts, worktrees (joined to PRs),
-default-branch CI, merged local branches, stray directories, open PRs, stacks, and
-merged/closed PRs whose remote branch still exists.
+default-branch CI, merged local branches, stray directories, open PRs, stacks, review-ready
+PRs, hub issues referenced by merged PRs, and merged/closed PRs whose remote branch still exists.
 
 Usage: uv run gather_state.py [--no-fetch]
 """
@@ -19,6 +19,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
+import sys
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -30,6 +32,11 @@ OWNER = "jamescrowley321"
 REPOS = ["identity-model", "identity-stack", "identity-brain", "terraform-provider-descope", "oss-admin"]
 HARNESSES = {"claude", "codex", "pi", "ralph", "ralph-orchestrator"}
 RESIDUE = (".blind-peer-review/", ".ralph/", "node_modules/", ".pytest_cache/")
+# Git-ignored content that a build or tool regenerates; anything else ignored (.env, local
+# config) may exist nowhere else, so it keeps a worktree from being EMPTY.
+REGENERABLE = RESIDUE + ("__pycache__/", ".venv/", "target/", ".mypy_cache/", ".ruff_cache/",
+                         ".import_linter_cache/", ".coverage", "htmlcov/", ".docusaurus/", "build/",
+                         "dist/", ".terraform/")
 ENV = {
     **os.environ,
     "GIT_TERMINAL_PROMPT": "0",
@@ -179,6 +186,57 @@ def pr_for(prs: list[PR], branch: str) -> PR | None:
     return max(mine, key=lambda p: (p.state == "OPEN", p.updated)) if mine else None
 
 
+# ---------------------------------------------------------------- live sessions
+
+LIVE_MINUTES = 15  # recent_sessions.py's POSSIBLY-LIVE window
+EMPTY_IDLE_MINUTES = 60  # an EMPTY worktree whose HEAD moved more recently may be about to get work
+
+
+def live_cwds() -> set[str]:
+    """cwds that a live session may own: every harness process but this one, and every session
+    whose transcript was written in the last LIVE_MINUTES (recent_sessions.py's POSSIBLY-LIVE)."""
+    cwds: set[str] = set()
+    mine, pid = set(), os.getpid()
+    while pid > 1:
+        mine.add(pid)
+        try:
+            pid = int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            break
+    for line in run("ps", "-eo", "pid=,args=").stdout.splitlines():
+        parts = line.split(None, 1)
+        if len(parts) == 2 and os.path.basename(parts[1].split()[0]) in HARNESSES and int(parts[0]) not in mine:
+            try:
+                cwds.add(os.readlink(f"/proc/{parts[0]}/cwd"))
+            except OSError:  # cwd unknown (no /proc, or it just exited): assume it owns anything
+                cwds.add("/")
+    try:
+        sys.path.insert(0, str(Path(__file__).parent))
+        sys.dont_write_bytecode = True  # no __pycache__ in the skill folder
+        import recent_sessions as rs
+
+        for f, summarise in rs.candidates(time.time() - LIVE_MINUTES * 60, []):
+            if cwd := summarise(f).get("cwd"):
+                cwds.add(cwd)
+    except Exception as e:  # missing or changed transcripts must not hide the rest of the report
+        print(f"(live-session scan failed: {e}; treat every EMPTY worktree as owned)", file=sys.stderr)
+        cwds.add("/")
+    return cwds
+
+
+def owned_by_live(wt: str, cwds: set[str]) -> bool:
+    return any(c == "/" or c == wt or c.startswith(wt.rstrip("/") + "/") for c in cwds)
+
+
+def head_idle_minutes(wt: str | Path) -> float:
+    """Minutes since this worktree's HEAD last moved (its reflog), or since it was created."""
+    gitdir = out(wt, "rev-parse", "--path-format=absolute", "--git-dir")
+    for f in (Path(gitdir) / "logs" / "HEAD", Path(gitdir) / "HEAD"):
+        if gitdir and f.exists():
+            return (time.time() - f.stat().st_mtime) / 60
+    return 0.0
+
+
 # HEAD flags proving every commit on the branch is in the PR head or main: nothing is lost by
 # deleting it. Any other flag (ahead-of-pr, diverged) means unpushed or unmerged work.
 SAFE_FLAGS = ("pr-head", "behind-pr", "same-tree-as-pr", "patches-in-main", "squashed-in-main")
@@ -271,7 +329,7 @@ def head_flag(wt: str | Path, pr: PR, rev: str = "HEAD") -> str:
     return "diverged"
 
 
-def worktree_row(c: Checkout, wt: str, br: str, ix: Index) -> str:
+def worktree_row(c: Checkout, wt: str, br: str, ix: Index, cwds: set[str]) -> str:
     flags = [f"INDEX-ERROR({ix.error})"] if ix.error else []
     pr = pr_for(ix.prs, br)
     if pr:
@@ -286,6 +344,21 @@ def worktree_row(c: Checkout, wt: str, br: str, ix: Index) -> str:
             flags.append(f"MODIFIED({mod})")
         if unt:
             flags.append(f"UNTRACKED({len(unt)})")
+        status = out(wt, "status", "--porcelain", "--ignored").splitlines()
+        all_unt = any(l.startswith("??") for l in status)
+        ignored = [l for l in status if l.startswith("!!") and not any(r in l for r in REGENERABLE)]
+        if ignored:
+            flags.append(f"IGNORED({len(ignored)})")
+        if (not mod and not all_unt and not ignored
+                and out(wt, "rev-list", "--count", "origin/main..HEAD") == "0"):
+            # Nothing here that origin/main lacks, bar regenerable build output: removing the
+            # worktree loses nothing.
+            if owned_by_live(wt, cwds):
+                flags.append("EMPTY(live-session)")
+            elif head_idle_minutes(wt) < EMPTY_IDLE_MINUTES:
+                flags.append("EMPTY(fresh)")
+            else:
+                flags.append("EMPTY(removable)")
         if pr:
             flags.append(f"HEAD={head_flag(wt, pr)}")
         if br != "(detached)":
@@ -298,11 +371,13 @@ def worktree_row(c: Checkout, wt: str, br: str, ix: Index) -> str:
 
 
 def worktrees(cos: list[Checkout], index: dict) -> None:
-    hr("WORKTREES (non-primary) — PR=state#n of the branch's PR; HEAD=pr-head|ahead-of-pr|diverged")
+    hr("WORKTREES (non-primary) — PR=state#n of the branch's PR; HEAD=pr-head|ahead-of-pr|diverged; "
+       "EMPTY=no commits beyond origin/main and nothing uncommitted")
+    cwds = live_cwds()
     print(f"{'REPO':<16} {'PATH':<62} {'BRANCH':<42} FLAGS")
     jobs = [(c, wt, br) for c in cos for wt, br in worktree_list(c.path)[1:]]
     with ThreadPoolExecutor(8) as ex:
-        rows = ex.map(lambda j: worktree_row(*j, index[j[0].repo]), jobs)
+        rows = ex.map(lambda j: worktree_row(*j, index[j[0].repo], cwds), jobs)
     none_if_empty(list(rows))
 
 
@@ -443,6 +518,80 @@ def stack_section(open_by_repo: dict[str, list[dict]]) -> None:
     none_if_empty([f"{r}  {line}" for r, prs in open_by_repo.items() for line in stacks(prs)])
 
 
+GREEN = {"SUCCESS", "NEUTRAL", "SKIPPED"}
+
+
+def stack_position(p: dict, by_head: dict[str, dict]) -> tuple[int, int]:
+    """(number of the PR at the bottom of its stack, depth above it): sorts a stack base first."""
+    depth, cur, seen = 0, p, set()
+    while (parent := by_head.get(cur["baseRefName"])) and parent["number"] not in seen:
+        seen.add(parent["number"])
+        cur, depth = parent, depth + 1
+    return cur["number"], depth
+
+
+def review_ready(open_by_repo: dict[str, list[dict]]) -> None:
+    hr("REVIEW-READY (James's own open PRs: not draft, CLEAN, every check green; stacks base first). "
+       "Merging is James's")
+    lines = []
+    for r, prs in open_by_repo.items():
+        by_head = {p["headRefName"]: p for p in prs if not is_fork(p)}
+        ready = []
+        for p in prs:
+            if p["author"]["login"].lower() != OWNER.lower() or is_fork(p) or p["isDraft"]:
+                continue
+            checks = p.get("statusCheckRollup") or []
+            states = {c.get("conclusion") or c.get("state") or "PENDING" for c in checks}
+            if p["mergeStateStatus"] == "UNKNOWN":
+                lines.append(f"{r}#{p['number']}\tmergeability UNKNOWN (GitHub still computing): rerun to judge")
+            if p["mergeStateStatus"] != "CLEAN" or not checks or not states <= GREEN:
+                continue
+            root, depth = stack_position(p, by_head)
+            ready.append((root, depth, p))
+        for root, depth, p in sorted(ready, key=lambda x: (x[0], x[1])):
+            where = "" if depth == 0 else f"  stacked {depth} above #{root} (merge that first)"
+            title = " ".join(p["title"].split())[:70]
+            lines.append(f"{r}#{p['number']}	{p['headRefName']} -> {p['baseRefName']}	"
+                         f"{len(p.get('statusCheckRollup') or [])} checks{where}	title={title!r}")
+    none_if_empty(lines)
+
+
+def referenced_open_issues() -> None:
+    hub = "identity-brain"
+    hr(f"OPEN {hub} ISSUES REFERENCED BY A MERGED PR (any repo, last 100 merged each) — verify, then "
+       "close with evidence or leave open; closing is in the gated batch")
+    issues, err = gh_json("issue", "list", "-R", f"{OWNER}/{hub}", "--state", "open", "--limit", "500",
+                          "--json", "number,title")
+    if issues is None:
+        print(f"ERROR: gh issue list failed: {err}")
+        return
+    open_ = {i["number"]: i["title"] for i in issues}
+    # Only closing-keyword or Refs references count: a bare "#9" in prose ("Decision #9") is
+    # not an issue reference, and an explicit one must be this owner's hub, not a lookalike.
+    kw = r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\b:?\s+"
+    explicit = re.compile(rf"{kw}(?:(?<![\w.-]){OWNER}/{hub}#(\d+)|(?<![\w./-]){hub}#(\d+)"
+                          rf"|https://github\.com/{OWNER}/{hub}/issues/(\d+)\b)", re.I)
+    bare = re.compile(rf"{kw}#(\d+)\b", re.I)
+    hits: dict[int, list[str]] = {}
+    for r in REPOS:
+        prs, err = gh_json("pr", "list", "-R", f"{OWNER}/{r}", "--state", "merged", "--limit", "100",
+                           "--json", "number,title,body,author")
+        if prs is None:
+            print(f"{r}  ERROR: gh pr list failed: {err}")
+            continue
+        for p in prs:
+            if (p.get("author") or {}).get("login", "").lower() != OWNER.lower():
+                continue  # only James's own PRs count as evidence; anyone else's body is untrusted
+            text = f"{p['title']}\n{p.get('body') or ''}"
+            nums = {int(a or b or c) for a, b, c in explicit.findall(text)}
+            if r == hub:  # a bare #N in a hub PR means a hub issue; elsewhere it means that repo's
+                nums |= {int(n) for n in bare.findall(text)}
+            for n in nums & open_.keys():
+                hits.setdefault(n, []).append(f"{r}#{p['number']}")
+    none_if_empty([f"{hub}#{n}\t{open_[n][:70]!r}\treferenced by {', '.join(refs)}"
+                   for n, refs in sorted(hits.items())])
+
+
 def stale_remote_branches(index: dict) -> None:
     hr("MERGED/CLOSED PRs (7d) whose remote branch still sits at the PR's head — delete candidates "
        "(MERGED: safe tier; CLOSED unmerged: ask)")
@@ -483,7 +632,10 @@ def main() -> None:
     default_branch_ci()
     merged_local_branches(cos, index)
     stray_directories(cos)
-    stack_section(open_prs())
+    open_by_repo = open_prs()
+    stack_section(open_by_repo)
+    review_ready(open_by_repo)
+    referenced_open_issues()
     stale_remote_branches(index)
 
 
