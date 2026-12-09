@@ -48,23 +48,26 @@ else
 fi
 cp "$prompt" "$wt/PROMPT.md"
 cd "$wt"
-# On any exit, including Ctrl-C, keep a copy of the loop's event logs and stack ledger in
-# <hub>/loop-logs/<repo>/<loop>/<UTC time>/ (git-ignored): .ralph/ dies with the worktree.
+# Keep a copy of the loop's event logs and stack ledger in <hub>/loop-logs/<repo>/<loop>/<UTC
+# time>/ (git-ignored): .ralph/ goes with the worktree. ralph is exec'd so it keeps this PID and
+# receives every signal directly; a watcher that ignores INT, HUP and TERM copies the files
+# once that PID is gone, however the loop ended.
 save_logs() {
-  local rc=$? f out files=()
-  trap - EXIT INT TERM HUP
+  local f out files=()
   for f in "$wt"/.ralph/events-*.jsonl "$wt"/.ralph/stack-ledger.md; do
     [[ -f "$f" ]] && files+=("$f")
   done
-  if (( ${#files[@]} )); then
-    out="$hub/loop-logs/$repo/$loop/$(date -u +%Y-%m-%dT%H%M%SZ)"
-    mkdir -p "$out" && cp -p "${files[@]}" "$out/" && echo "loop logs saved to $out" >&2
+  (( ${#files[@]} )) || return 0
+  out="$hub/loop-logs/$repo/$loop/$(date -u +%Y-%m-%dT%H%M%SZ)"
+  if mkdir -p "$out" && cp -p "${files[@]}" "$out/"; then
+    echo "loop logs saved to $out" >&2
+  else
+    echo "run.sh: could not save loop logs to $out" >&2
   fi
-  exit "$rc"
 }
-trap save_logs EXIT INT TERM HUP
+pid=$$
+( trap '' INT HUP TERM; while kill -0 "$pid" 2>/dev/null; do sleep 5; done; save_logs ) </dev/null &
 if [[ -f "$hats" ]]; then
-  ralph run -c ralph.yml -H "$hats" --idle-timeout 0
-else
-  ralph run --idle-timeout 0
+  exec ralph run -c ralph.yml -H "$hats" --idle-timeout 0
 fi
+exec ralph run --idle-timeout 0

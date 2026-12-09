@@ -212,7 +212,7 @@ hats:
            List every MUST FIX and SHOULD FIX, plus every entry of
            `.ralph/specs/<issue>/carryover.md` not yet marked done there (Builder marks
            an entry done when it fixes it or writes its reply). Drop one only if a reply
-           already on the PR answers that exact finding with quoted code.
+           by `jamescrowley321` already on the PR answers that exact finding with quoted code.
          - The ledger's review rounds column counts the @claude reviews read so far for
            this PR. Add 1 to it now.
          - **Rounds 1 and 2:** list not empty → publish `rework.<tier>` with
