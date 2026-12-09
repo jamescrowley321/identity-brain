@@ -1,247 +1,253 @@
-.inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 32px;
-}
+/* Home page. One centred column of about 960px; typographic, with the concept map as
+   the one illustrative element (DESIGN.md). Colours come from the theme's variables in
+   src/css/custom.css so light and dark modes both hold. */
 
-/* Hero — asymmetric, and the evidence sits in it rather than under it. */
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 6vw, 4rem) 24px 2.5rem;
+}
 
 .hero {
-  background: oklch(0.145 0 0);
-  color: oklch(0.985 0 0);
-  padding: clamp(3.5rem, 8vw, 6rem) 0;
-  border-bottom: 1px solid oklch(0.67 0.2 278 / 40%);
+  margin-bottom: 0.5rem;
 }
 
-.heroGrid {
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 4rem;
-  align-items: center;
-}
-
-.heroTitle {
-  /* Infima paints h1 with --ifm-heading-color, which is ink in the light theme. */
-  color: oklch(0.985 0 0);
-  font-size: clamp(2.25rem, 4.4vw, 3.75rem);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.02;
-  margin: 0 0 1.5rem;
-  max-width: 16ch;
-}
-
-.heroBody {
-  max-width: 54ch;
-  margin: 0 0 2.25rem;
-  font-size: 1.0625rem;
-  line-height: 1.65;
-  color: oklch(0.985 0 0 / 80%);
-}
-
-/* The hero verdict sits on ink, so it restates its own surface. */
-.heroVerdict :global(figure) {
-  background: oklch(1 0 0 / 5%);
-  border-left-color: oklch(0.67 0.2 278);
-}
-
-.heroVerdict :global(figure) * {
-  color: oklch(0.985 0 0) !important;
-}
-
-.heroVerdict :global(figure) p:first-of-type,
-.heroVerdict :global(figure) dfn {
-  color: oklch(0.985 0 0 / 62%) !important;
-}
-
-.heroVerdict :global(figure) > div + div {
-  border-top-color: oklch(1 0 0 / 12%);
-}
-
-.heroActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.actionPrimary,
-.actionSecondary {
-  display: inline-flex;
-  align-items: center;
-  height: 48px;
-  padding: 0 1.5rem;
-  border-radius: 0.625rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
-}
-
-.actionPrimary {
-  background: oklch(0.565 0.235 276);
-  color: oklch(0.99 0 0);
-}
-
-.actionPrimary:hover {
-  background: oklch(0.67 0.2 278);
-  color: oklch(0.99 0 0);
-  text-decoration: none;
-}
-
-.actionSecondary {
-  border: 1px solid var(--plan-rule);
-  color: var(--ifm-color-primary);
-}
-
-.actionSecondary:hover {
-  border-color: var(--brand);
-  text-decoration: none;
-}
-
-.hero .actionSecondary {
-  border-color: oklch(0.985 0 0 / 30%);
-  color: oklch(0.985 0 0);
-}
-
-.hero .actionSecondary:hover {
-  border-color: oklch(0.67 0.2 278);
-  color: oklch(0.79 0.14 280);
-}
-
-/* Sections ---------------------------------------------------------------- */
-
-.section,
-.sectionAlt {
-  padding: clamp(3.5rem, 7vw, 5.5rem) 0;
-}
-
-.sectionAlt {
-  background: var(--plan-surface);
-  border-block: 1px solid var(--plan-rule);
-}
-
-.sectionTitle {
-  max-width: 22ch;
-  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
-  font-weight: 600;
+.title {
+  font-size: clamp(2.25rem, 5vw, 2.85rem);
   letter-spacing: -0.03em;
-  line-height: 1.1;
-  margin: 0 0 1.25rem;
-  color: var(--plan-ink);
+  margin: 0 0 1rem;
 }
 
-.sectionTitleSmall {
-  font-size: 1.375rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-  margin: 0 0 0.875rem;
-  color: var(--plan-ink);
-}
-
-/* Body copy is ink, not grey. Grey is for metadata only. */
 .lede {
-  max-width: 66ch;
-  margin: 0 0 2.5rem;
-  font-size: 1.0625rem;
-  line-height: 1.65;
-  color: var(--ifm-font-color-base);
+  font-size: clamp(1.15rem, 2.2vw, 1.375rem);
+  line-height: 1.45;
+  max-width: 46ch;
+  margin: 0;
 }
 
-.note {
-  max-width: 70ch;
-  margin: 2rem 0 0;
-  font-size: 0.9375rem;
-  line-height: 1.6;
+.sub {
   color: var(--plan-muted);
+  font-size: 1rem;
+  margin: 0.85rem 0 0;
 }
 
-.verdicts {
-  display: grid;
-  gap: 1.25rem;
+.kicker {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--plan-muted);
+  margin: 3.25rem 0 1rem;
 }
 
-/* What is here — a list, not a deck of cards. */
+/* Principles ------------------------------------------------------------- */
 
-.bodies {
+.principles {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-width: 78ch;
-}
-
-.body {
-  padding: 1.75rem 0;
-  border-top: 1px solid var(--plan-rule);
-}
-
-.body:last-child {
-  border-bottom: 1px solid var(--plan-rule);
-}
-
-.bodyTitle {
-  margin: 0 0 0.5rem;
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
-}
-
-.bodyTitle a {
-  color: var(--plan-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--plan-rule);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.25em;
-  transition: color 120ms ease, text-decoration-color 120ms ease;
-}
-
-.bodyTitle a:hover {
-  color: var(--ifm-color-primary);
-  text-decoration-color: var(--brand);
-}
-
-.bodyText {
-  margin: 0;
-  max-width: 70ch;
-  font-size: 1rem;
-  line-height: 1.65;
-  color: var(--ifm-font-color-base);
-}
-
-.codeTabs {
-  max-width: 760px;
-  margin: 0 0 2.5rem;
-}
-
-.split {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 3.5rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 28px;
 }
 
-.split .lede {
-  margin-bottom: 1.75rem;
+.principles li {
+  margin: 0;
 }
 
-/* Responsive -------------------------------------------------------------- */
+.principles a {
+  display: block;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--plan-rule);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
 
-@media (max-width: 996px) {
-  .heroGrid {
+.principles a:hover .principleTitle,
+.principles a:focus-visible .principleTitle {
+  color: var(--ifm-color-primary);
+}
+
+.principleTitle {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.principleTitle::after {
+  content: ' →';
+  color: var(--ifm-color-primary);
+}
+
+.principleBody {
+  display: block;
+  color: var(--plan-muted);
+  font-size: 0.9rem;
+  margin-top: 0.2rem;
+}
+
+/* Concept map ------------------------------------------------------------ */
+
+.map {
+  margin: 0;
+  border: 1px solid var(--plan-rule);
+  border-radius: 12px;
+  padding: 20px;
+  background: var(--plan-surface);
+}
+
+.mapSvg {
+  display: block;
+  font-family: var(--ifm-font-family-base);
+}
+
+.edge {
+  fill: none;
+  stroke: var(--plan-muted);
+  stroke-opacity: 0.55;
+  stroke-width: 1.5;
+}
+
+.arrowHead {
+  fill: var(--plan-muted);
+  fill-opacity: 0.7;
+}
+
+.edgeLabel {
+  font-size: 11px;
+  fill: var(--plan-muted);
+}
+
+.node rect,
+.nodeHub rect {
+  fill: var(--plan-ground);
+  stroke: var(--plan-rule);
+  stroke-width: 1.5;
+  transition: stroke 120ms ease;
+}
+
+.node rect {
+  stroke: color-mix(in oklch, var(--plan-muted) 45%, transparent);
+}
+
+.nodeHub rect {
+  fill: var(--brand-soft);
+  stroke: var(--ifm-color-primary);
+  stroke-width: 2;
+}
+
+.node:hover rect,
+.node:focus-visible rect {
+  stroke: var(--ifm-color-primary);
+  stroke-width: 2;
+}
+
+.node:focus-visible,
+.nodeHub:focus-visible {
+  outline: none;
+}
+
+.node:focus-visible rect,
+.nodeHub:focus-visible rect {
+  stroke-width: 3;
+  stroke: var(--ifm-color-primary);
+}
+
+.nodeName {
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--ifm-font-color-base);
+}
+
+.nodeHub .nodeName {
+  font-weight: 600;
+}
+
+.nodeSub {
+  font-size: 11.5px;
+  fill: var(--plan-muted);
+}
+
+.mapCaption {
+  color: var(--plan-muted);
+  font-size: 0.8125rem;
+  margin-top: 0.75rem;
+}
+
+.listTitle {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.conceptList {
+  font-size: 0.9375rem;
+  color: var(--plan-muted);
+  padding-left: 1.4rem;
+  margin: 0;
+  columns: 2;
+  column-gap: 28px;
+}
+
+.conceptList li {
+  break-inside: avoid;
+  margin-bottom: 0.35rem;
+}
+
+.conceptList a {
+  font-weight: 500;
+}
+
+/* Doors ------------------------------------------------------------------ */
+
+.doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.door {
+  border: 1px solid var(--plan-rule);
+  border-radius: 12px;
+  padding: 22px;
+  background: var(--plan-ground);
+}
+
+.door h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1875rem;
+}
+
+.door p {
+  margin: 0 0 0.9rem;
+  color: var(--plan-muted);
+}
+
+.door a {
+  font-weight: 600;
+}
+
+/* Footer line ------------------------------------------------------------ */
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: 3.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--plan-rule);
+  font-size: 0.875rem;
+  color: var(--plan-muted);
+}
+
+@media (max-width: 760px) {
+  .principles,
+  .doors {
     grid-template-columns: 1fr;
-    gap: 2.5rem;
   }
-  .heroTitle {
-    max-width: 20ch;
-  }
-  .split {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-  }
-}
 
-@media (max-width: 640px) {
-  .inner {
-    padding: 0 20px;
+  .conceptList {
+    columns: 1;
   }
 }

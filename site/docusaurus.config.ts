@@ -3,8 +3,9 @@ import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
-  title: 'Identity Stack Brain',
-  tagline: 'The planning repo for a multi-repo identity platform. No application code.',
+  title: 'identity-brain',
+  tagline:
+    "One repository that holds the plan, the rules and the agents' tools for work spread across many repositories. This one plans a multi-repo identity platform.",
   favicon: 'img/favicon.svg',
 
   future: {v4: true},
@@ -72,22 +73,12 @@ const config: Config = {
     },
     image: 'img/social-card.png',
     navbar: {
-      title: 'Identity Stack Brain',
+      title: 'identity-brain',
       logo: {alt: '', src: 'img/logo.svg'},
       items: [
-        {type: 'docSidebar', sidebarId: 'planning', position: 'left', label: 'Documentation'},
+        {to: '/docs/concepts/', label: 'Concepts', position: 'left', activeBaseRegex: '/docs/concepts/'},
         {to: '/docs/roadmap', label: 'Program map', position: 'left'},
-        {to: '/docs/governed-brain-where-it-stands', label: 'Governed brain', position: 'left'},
-        {
-          href: 'https://jamescrowley321.github.io/identity-model/',
-          label: 'The library',
-          position: 'right',
-        },
-        {
-          href: 'https://github.com/jamescrowley321/identity-brain/issues',
-          label: 'Status',
-          position: 'right',
-        },
+        {to: '/desk', label: 'Planning desk', position: 'left'},
         {
           href: 'https://github.com/jamescrowley321/identity-brain',
           label: 'GitHub',
@@ -101,7 +92,10 @@ const config: Config = {
         {
           title: 'Read',
           items: [
+            {label: 'What a brain is', to: '/docs/'},
+            {label: 'Concepts', to: '/docs/concepts/'},
             {label: 'Program map', to: '/docs/roadmap'},
+            {label: 'Planning desk', to: '/desk'},
             {label: 'System architecture', to: '/docs/system-architecture'},
             {label: 'IdP authorization comparison', to: '/docs/idp-rbac-comparison'},
             {label: 'Glossary', to: '/docs/glossary'},
