@@ -12,9 +12,12 @@ import styles from './desk.module.css';
 const GH = 'https://github.com/jamescrowley321';
 const OWNER = 'jamescrowley321';
 
-/** A GitHub search across several repositories (signed in, for the global search pages). */
-const search = (kind: 'issues' | 'pulls', type: 'issue' | 'pr', repos: string[], extra = '') =>
-  `https://github.com/${kind}?q=${encodeURIComponent(
+/**
+ * A GitHub search across several repositories. github.com/search works signed out; the
+ * /issues and /pulls dashboards send signed-out visitors to the login page.
+ */
+const search = (kind: 'issues' | 'pullrequests', type: 'issue' | 'pr', repos: string[], extra = '') =>
+  `https://github.com/search?type=${kind}&q=${encodeURIComponent(
     [`is:open`, `is:${type}`, ...repos.map((r) => `repo:${OWNER}/${r}`), extra]
       .filter(Boolean)
       .join(' '),
@@ -77,7 +80,7 @@ const TRACKS: Track[] = [
 const ACROSS: DeskLink[] = [
   {
     label: 'Open pull requests: identity-model, identity-stack, terraform-provider-descope, identity-brain',
-    href: search('pulls', 'pr', ['identity-model', 'identity-stack', 'terraform-provider-descope', 'identity-brain']),
+    href: search('pullrequests', 'pr', ['identity-model', 'identity-stack', 'terraform-provider-descope', 'identity-brain']),
     marker: 'external',
   },
   {
