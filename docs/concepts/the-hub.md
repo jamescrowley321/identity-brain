@@ -2,7 +2,7 @@
 title: "The hub"
 description: "One repository holds the plan; the code repositories are cloned inside it, so one agent session sees both."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # The hub
@@ -33,7 +33,7 @@ the code and opens the child's pull request, all from one tree.
   [`repos/README.md`](https://github.com/jamescrowley321/identity-brain/blob/main/repos/README.md), which holds the clone loop. A child's primary
   clone stays on its default branch.
 - One tracked registry names the children: the table under *Child repositories* in
-  [`AGENTS.md`](https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md#child-repositories). On 2026-12-08 it listed
+  [`AGENTS.md`](https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md#child-repositories). On 2026-12-10 it listed
   `identity-model`, `identity-stack`, `terraform-provider-descope` and the private
   `oss-admin`, plus the archived `identity-model-legacy`, which is not cloned.
 - Each child's own `AGENTS.md` governs work inside it; the hub never copies a child's build

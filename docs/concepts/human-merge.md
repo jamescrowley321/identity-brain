@@ -2,7 +2,7 @@
 title: "The human merge"
 description: "Agents propose changes as pull requests; a person reviews and merges every one."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # The human merge
@@ -29,7 +29,7 @@ before trusting either.
   committed to `main` directly, and autonomous loops never merge their own pull requests.
 - The phase routers' `complete` phase says it outright: the owner reviews and merges every
   pull request manually, and loops never call `gh pr merge`, `--auto` or a merge queue
-  (`ralph-prompts/phases/complete.md`, read 2026-12-08).
+  (`ralph-prompts/phases/complete.md`, read 2026-12-10).
 - Some loops wait on the merge: `keycloak-zitadel` does not pick its next story until the
   previous story's pull request has been merged by a person.
 - Agents opened by hand follow the same rule: they push the branch and open the pull request,

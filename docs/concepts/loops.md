@@ -2,7 +2,7 @@
 title: "Loops"
 description: "Autonomous agents work a queue of issues, one fresh context per step with state on disk, and open pull requests that a person merges."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # Loops
@@ -33,7 +33,7 @@ steps; and nothing from implementation leaks into review.
 - Two shapes. A *phase router* does one phase per iteration (analyze, implement, test,
   review, …) with state in `.claude/task-state.md`. A *hat collection* passes work between
   roles (Stacker, Builder, Critic, Shipper) by event, with state in `.ralph/stack-ledger.md`.
-  On 2026-12-08, 10 of the 19 loop prompts were hat collections.
+  On 2026-12-10, 10 of the 19 loop prompts were hat collections.
 - `ralph-prompts/run.sh <loop> [repo] [base]` makes the loop's worktree at
   `worktrees/<repo>/ralph-<loop>` and starts it. One loop per repository at a time, unless it
   is launched with its own clone (`RALPH_CLONE=1`).

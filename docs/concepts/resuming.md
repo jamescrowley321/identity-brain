@@ -2,7 +2,7 @@
 title: "Resuming"
 description: "Rebuilding 'where was I' from live state (sessions, worktrees, pull requests) rather than from memory or handoff notes."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # Resuming

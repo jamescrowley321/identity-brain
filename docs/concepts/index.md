@@ -3,7 +3,7 @@ title: "Concepts"
 sidebar_label: "Overview"
 description: "The ideas behind an AI brain, one short page each, in reading order: the hub, plan versus status, ground truth, tracks, idea to issue, worktrees, loops, review, the human merge, skills, resuming and retiring."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # Concepts
@@ -34,7 +34,7 @@ look. Read them in order; each page links to the next at the bottom.
 
 ## Copying the pattern
 
-The parts worth copying into your own brain, as they exist here on 2026-12-08:
+The parts worth copying into your own brain, as they exist here on 2026-12-10:
 
 - [`AGENTS.md`](https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md): the tool-neutral rules every agent reads first.
 - The layout: `repos/<owner>/<repo>/` for the child clones and `worktrees/<repo>/<branch>/`

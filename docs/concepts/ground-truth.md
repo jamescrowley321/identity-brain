@@ -2,7 +2,7 @@
 title: "Ground truth"
 description: "Source and live systems outrank documents; every document carries the date it was last checked against them."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # Ground truth

@@ -2,7 +2,7 @@
 title: "Skills"
 description: "Reusable procedures the brain carries for every agent, written once in a harness-neutral form and copied to where each harness looks."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # Skills
@@ -33,7 +33,7 @@ tools does not mean rewriting the brain.
   on every pull request.
 - Steps name no harness-specific tool, and helper scripts are standard-library Python run with
   `uv run`. A skill that shows a page runs a local app.
-- On 2026-12-08 the hub tracked three:
+- On 2026-12-10 the hub tracked three:
 
   | Skill | Does |
   |---|---|

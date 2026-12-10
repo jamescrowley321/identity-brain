@@ -2,7 +2,7 @@
 title: "Plan, not status"
 description: "The hub holds the why and the decomposition; whether work is open, in progress or done lives only in the issue tracker."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # Plan, not status

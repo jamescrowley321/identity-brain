@@ -2,7 +2,7 @@
 title: "Worktrees"
 description: "Every change happens on its own branch in its own folder, so primary checkouts stay clean and concurrent sessions never collide."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # Worktrees

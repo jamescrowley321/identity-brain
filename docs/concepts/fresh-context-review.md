@@ -2,7 +2,7 @@
 title: "Fresh-context review"
 description: "Every change is reviewed by independent agents that never saw the implementation, each looking for a different class of defect."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # Fresh-context review
@@ -36,7 +36,7 @@ implementation reads the code cold.
   findings back to the Builder.
 - On every non-draft pull request to the hub, identity-model, identity-stack and
   terraform-provider-descope, that repository's `claude.yml` workflow runs the same lenses
-  (checked 2026-12-08).
+  (checked 2026-12-10).
 - Findings are triaged P0 (always fixed), P1 (fixed where straightforward) and P2 (skipped
   unless trivial). P0 findings that survive three fix rounds block the task for a person.
 

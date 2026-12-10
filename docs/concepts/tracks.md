@@ -2,7 +2,7 @@
 title: "Tracks"
 description: "Independent streams of work that don't gate each other, each with its own goal and its own test of done."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # Tracks

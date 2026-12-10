@@ -2,7 +2,7 @@
 title: "Retiring"
 description: "Spent artifacts leave the working tree, with an index row that says what each was, what replaced it and how to print it back from git history."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # Retiring

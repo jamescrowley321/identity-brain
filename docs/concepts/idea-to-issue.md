@@ -2,7 +2,7 @@
 title: "From idea to issue"
 description: "A decision becomes an epic, the epic becomes issues in the repository that does the work, and the mapping is written down once."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # From idea to issue

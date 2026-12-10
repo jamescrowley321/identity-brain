@@ -3,7 +3,7 @@ title: "What a brain is"
 sidebar_label: "What a brain is"
 description: "Start here: what an AI brain is, the problem it solves, what it holds and what it never holds, and how this one, identity-brain, is put together."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # What a brain is

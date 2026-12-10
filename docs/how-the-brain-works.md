@@ -2,7 +2,7 @@
 title: "How the brain works"
 description: "The end-to-end walk-through: how the hub and its child repositories are laid out, and how a piece of work moves from an idea to a merged pull request, with a link to the concept behind each step."
 status: current
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 ---
 
 # How the brain works
@@ -40,7 +40,7 @@ identity-brain/                  the hub: agents are opened here
 └── worktrees/<repo>/<branch>/   every branch's working tree, hub's and children's (git-ignored)
 ```
 
-The children, as of 2026-12-08 (the registry is the table in
+The children, as of 2026-12-10 (the registry is the table in
 [`AGENTS.md`](https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md#child-repositories)):
 
 | Child | What it is | Track |
@@ -120,12 +120,13 @@ Recurring procedures, such as resuming after a break or checking on the loops, a
 
 ## What keeps it honest
 
-Two checks run on every pull request to the hub (`.github/workflows/checks.yml` and
-`deploy.yml`, checked 2026-12-08):
+Two checks run on pull requests to the hub: `check_hub.py` on every one
+(`.github/workflows/checks.yml`), and the site build on any that touches `docs/`, `site/` or
+`deploy.yml` (`.github/workflows/deploy.yml`). Both checked 2026-12-10:
 
 | Check | Fails when |
 |---|---|
-| `uv run tools/check_hub.py` | A skill's `.claude/skills/` copy is stale; a document in `docs/` lacks one of the four front-matter keys or a sidebar entry; `workspace.yml` is malformed; an `llms.txt` link points at a file that does not exist |
+| `uv run tools/check_hub.py` | A skill's `.claude/skills/` copy is stale; a document in `docs/` lacks one of the four front-matter keys or a sidebar entry; `workspace.yml` is malformed or its claims disagree with the tree (and with the child clones, where they are cloned); an `llms.txt` link points at a file that does not exist; a loop prompt lacks its trust-boundary section, or `status.md` writes a bare `#N` |
 | `npm run build` in `site/` | Any internal link is broken (`onBrokenLinks: 'throw'`) |
 
 Neither check can tell whether a fact is still true. That is what `last_verified` is for: it
