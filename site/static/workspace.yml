@@ -15,12 +15,13 @@ verified: 2026-12-08
 verified_against: source tree and the GitHub API, not other planning documents
 
 project:
-  name: Identity Stack Brain
+  name: identity-brain
   repository: jamescrowley321/identity-brain
   site: https://jamescrowley321.github.io/identity-brain/
   contains_application_code: false
   naming_note: >-
-    "Identity Stack Brain" is the current name. The repository was renamed from
+    "identity-brain" is the current name; the site and README were titled "Identity
+    Stack Brain" until 2026-12-08. The repository was renamed from
     identity-stack-planning to identity-brain on 2026-12-04; GitHub redirects the old
     URLs. A rebrand to open-identity was planned in September 2026 and never started;
     see docs/idea-open-identity.md.

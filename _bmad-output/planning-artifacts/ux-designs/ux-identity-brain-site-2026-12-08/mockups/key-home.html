@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>identity-brain — home (mock)</title>
+<style>
+/* Governing spine sections: EXPERIENCE.md "Home page", "Component Patterns" (concept map,
+   door card); DESIGN.md Colors, Typography, Do's and Don'ts. Static mock: no JS, no network. */
+:root { --primary: oklch(0.49 0.24 273); --ink: #1c1b22; --muted: #5b5966; --line: #e4e2ea;
+  --bg: #fbfbfd; --lib: #2d6a4f; --pg: #40916c; --exp: #52525b; --gb: #f59e0b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #d9d8df; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; color: var(--ink); }
+.frame { max-width: 1120px; margin: 24px auto; background: var(--bg); border-radius: 10px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,.15); }
+.chrome { background: #ececf1; padding: 8px 12px; font-size: 12px; color: var(--muted); }
+nav { display: flex; gap: 22px; align-items: center; padding: 14px 32px; border-bottom: 1px solid var(--line); font-size: 14px; }
+nav b { margin-right: 18px; } nav a { color: var(--ink); text-decoration: none; } nav .r { margin-left: auto; color: var(--muted); }
+main { max-width: 960px; margin: 0 auto; padding: 56px 32px 40px; }
+h1 { font-size: 44px; letter-spacing: -0.02em; margin: 0 0 14px; }
+.lede { font-size: 22px; line-height: 1.45; max-width: 760px; margin: 0; }
+.sub { color: var(--muted); font-size: 16px; margin: 12px 0 0; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 52px 0 16px; }
+.principles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; }
+.principles a { display: block; padding: 14px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 17px; }
+.principles a span { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; }
+.principles a::after { content: " →"; color: var(--primary); }
+.map { border: 1px solid var(--line); border-radius: 12px; padding: 24px; background: #fff; }
+svg text { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 13px; }
+.node rect { fill: #fff; stroke: #c9c6d4; stroke-width: 1.5; rx: 10; }
+.hub rect { fill: color-mix(in oklch, var(--primary) 10%, white); stroke: var(--primary); stroke-width: 2; }
+.edge { stroke: #b8b5c4; stroke-width: 1.5; fill: none; marker-end: url(#arr); }
+.maplist { font-size: 13px; color: var(--muted); margin-top: 12px; }
+.doors { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.door { border: 1px solid var(--line); border-radius: 12px; padding: 22px; background: #fff; }
+.door h3 { margin: 0 0 6px; font-size: 19px; } .door p { margin: 0 0 14px; color: var(--muted); }
+.door a { color: var(--primary); font-weight: 600; text-decoration: none; }
+footer { border-top: 1px solid var(--line); padding: 18px 32px; font-size: 13px; color: var(--muted); display: flex; gap: 24px; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="chrome">jamescrowley321.github.io/identity-brain/</div>
+  <nav><b>identity-brain</b><a href="#">Concepts</a><a href="#">Program map</a><a href="#">Planning desk</a><span class="r">GitHub</span></nav>
+  <main>
+    <h1>identity-brain</h1>
+    <p class="lede">A brain is one repository that holds the plan, the rules and the agents' tools for work spread across many repositories, so a person and their agents think from the same place.</p>
+    <p class="sub">This one plans a multi-repo identity platform.</p>
+
+    <h2>What makes it work</h2>
+    <div class="principles">
+      <a href="#">The plan lives in one place<span>The code stays in the repositories that own it, cloned inside the brain.</span></a>
+      <a href="#">Status lives in the tracker<span>Documents hold the why. Whether work is done lives in issues, and nowhere else.</span></a>
+      <a href="#">The tree outranks the document<span>Source and live systems win; every document carries the date it was checked.</span></a>
+      <a href="#">Agents propose; a person merges<span>Loops and sessions open pull requests. Review is fresh-context. Merging is human.</span></a>
+    </div>
+
+    <h2>The brain as a system</h2>
+    <div class="map">
+      <svg viewBox="0 0 880 300" width="100%" role="img" aria-label="Concept map of the brain">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b8b5c4"/></marker></defs>
+        <path class="edge" d="M330,150 L210,70"/><path class="edge" d="M330,150 L210,230"/>
+        <path class="edge" d="M550,150 L660,70"/><path class="edge" d="M660,100 L660,135"/>
+        <path class="edge" d="M660,175 L660,210"/><path class="edge" d="M440,185 L440,225"/>
+        <path class="edge" d="M330,150 L150,150"/>
+        <g class="node hub"><rect x="330" y="115" width="220" height="70"/><text x="440" y="145" text-anchor="middle" font-weight="600">The hub</text><text x="440" y="165" text-anchor="middle" fill="#5b5966">plan · rules · skills</text></g>
+        <g class="node"><rect x="90" y="45" width="140" height="50"/><text x="160" y="75" text-anchor="middle">Repositories inside</text></g>
+        <g class="node"><rect x="20" y="125" width="130" height="50"/><text x="85" y="155" text-anchor="middle">Tracks</text></g>
+        <g class="node"><rect x="90" y="205" width="140" height="50"/><text x="160" y="235" text-anchor="middle">Plan → issues</text></g>
+        <g class="node"><rect x="590" y="45" width="140" height="50"/><text x="660" y="75" text-anchor="middle">Sessions &amp; loops</text></g>
+        <g class="node"><rect x="590" y="135" width="140" height="40"/><text x="660" y="160" text-anchor="middle">Worktrees</text></g>
+        <g class="node"><rect x="590" y="210" width="140" height="40"/><text x="660" y="235" text-anchor="middle">Fresh-context review</text></g>
+        <g class="node"><rect x="370" y="225" width="140" height="40"/><text x="440" y="250" text-anchor="middle">The human merge</text></g>
+        <g class="node"><rect x="760" y="125" width="110" height="50"/><text x="815" y="155" text-anchor="middle">Resuming</text></g>
+      </svg>
+      <div class="maplist">Also as a list: The hub · Repositories inside · Tracks · Plan → issues · Sessions &amp; loops · Worktrees · Fresh-context review · The human merge · Resuming</div>
+    </div>
+
+    <h2>Go further</h2>
+    <div class="doors">
+      <div class="door"><h3>See it planning a real program</h3><p>Four independent tracks behind a certified identity library.</p><a href="#">Program map →</a></div>
+      <div class="door"><h3>Build your own brain</h3><p>The ideas, one short page each, starting with the hub.</p><a href="#">Concepts →</a></div>
+    </div>
+  </main>
+  <footer><span>Agents: start at AGENTS.md · llms.txt</span><span>Planning desk →</span></footer>
+</div>
+</body>
+</html>

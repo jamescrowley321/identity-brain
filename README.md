@@ -1,8 +1,4 @@
-# Identity Stack Brain
-
-*Formerly `identity-stack-planning`, renamed to `identity-brain` on 2026-12-04; old GitHub
-links redirect. The [open-identity rebrand](docs/idea-open-identity.md), planned in
-September 2026, was never started.*
+# identity-brain
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Planning docs](https://img.shields.io/badge/docs-planning%20hub-2d6a4f.svg)](docs/index.md)
@@ -10,68 +6,56 @@ September 2026, was never started.*
 
 **[Read it as a site → jamescrowley321.github.io/identity-brain](https://jamescrowley321.github.io/identity-brain/)**
 
-Planning and orchestration hub for a multi-repo identity platform. **Zero application code** —
-only the architecture decisions, domain research, and autonomous-execution prompts that drive
-development across four code repositories, which are cloned into it under `repos/` so agents
-opened here work on them directly.
+A **brain** is one repository that holds the plan, the rules and the agents' tools for work
+spread across many repositories, so a person and their agents think from the same place.
+This one plans a multi-repo, open-source identity platform.
 
-It is also a case study in **agentic software development**: AI agents plan the work
-(BMAD-METHOD), execute it autonomously (Ralph Orchestrator), and review it adversarially in
-fresh contexts with no access to the implementation.
+The code is not here. Each code repository stays independent, with its own history, pull
+requests and checks, and is cloned *inside* the brain under `repos/` so an agent opened here
+can read the plan and change the code from one folder. The brain holds the reasoning: what
+the work is, why, how it decomposes, and the rules every agent follows.
 
-**New here?** Read **[How the brain works](docs/how-the-brain-works.md)** — what this
-repository is and is not, how the hub and its child clones are laid out, where truth lives,
-and how a piece of work moves from an idea to a merged pull request. This README is the
-short version.
+## Why
 
-## What this is
+Work that spans several repositories, done partly by AI agents, drifts in predictable ways:
+plans fall out of step with the code, status gets copied into documents and goes stale,
+concurrent sessions collide and forget what they were doing, and agents review their own work
+in the context that wrote it. Each idea below is a habit that answers one of those, written
+where every agent reads it. **[What a brain is](docs/index.md)** is the longer version.
 
-Four independent tracks, not one program. **They do not gate each other.**
+## The ideas
 
-| Track | Goal | Repos |
+One short page each, in reading order:
+
+| Concept | In one line |
+|---|---|
+| [The hub](https://jamescrowley321.github.io/identity-brain/docs/concepts/the-hub) | One repository holds the plan; the code repositories are cloned inside it |
+| [Plan, not status](https://jamescrowley321.github.io/identity-brain/docs/concepts/plan-not-status) | The hub holds the *why* and the decomposition; status lives only in the issue tracker |
+| [Ground truth](https://jamescrowley321.github.io/identity-brain/docs/concepts/ground-truth) | Source and live systems outrank documents; documents carry the date they were checked |
+| [Tracks](https://jamescrowley321.github.io/identity-brain/docs/concepts/tracks) | Independent streams of work that don't gate each other |
+| [From idea to issue](https://jamescrowley321.github.io/identity-brain/docs/concepts/idea-to-issue) | Decision, then epic, then issues in the repository that does the work, mapped once |
+| [Worktrees](https://jamescrowley321.github.io/identity-brain/docs/concepts/worktrees) | Every change on its own branch in its own folder; primary checkouts stay clean |
+| [Loops](https://jamescrowley321.github.io/identity-brain/docs/concepts/loops) | Autonomous agents work a queue of issues and open pull requests |
+| [Fresh-context review](https://jamescrowley321.github.io/identity-brain/docs/concepts/fresh-context-review) | Reviewers that never saw the implementation |
+| [The human merge](https://jamescrowley321.github.io/identity-brain/docs/concepts/human-merge) | Agents propose; a person merges |
+| [Skills](https://jamescrowley321.github.io/identity-brain/docs/concepts/skills) | Reusable, harness-neutral procedures the brain carries for every agent |
+| [Resuming](https://jamescrowley321.github.io/identity-brain/docs/concepts/resuming) | "Where was I" rebuilt from live state, not memory |
+| [Retiring](https://jamescrowley321.github.io/identity-brain/docs/concepts/retiring) | Old artifacts leave the tree but stay recoverable from history |
+
+How they fit together end to end: **[How the brain works](docs/how-the-brain-works.md)**.
+
+## The program
+
+Four independent tracks. **They do not gate each other**; the one real coupling is that
+`identity-stack`'s backend depends on `py-identity-model` for token validation. What each is
+for, and what done looks like: **[the program map](docs/roadmap.md)**.
+
+| Track | Goal | Repositories |
 |---|---|---|
 | **Library** | A credible, certified, multi-language open-source identity library | `identity-model` |
 | **Proving ground** | Run the library against real providers end to end, in a working application | `identity-stack` |
 | **Expertise** | Keep provider tooling and repository governance in working order | `terraform-provider-descope`, `oss-admin` |
-| **Governed brain** | Research: agent memory as an authorization problem. Gated, nothing built | — |
-
-```mermaid
-graph LR
-    subgraph t1["Track 1 — library"]
-        IM["identity-model<br/>py · go · rust · spec · conformance"]
-    end
-    subgraph t2["Track 2 — proving ground"]
-        IS["identity-stack<br/>FastAPI · React · canonical identity"]
-        PROV["Descope · Ory · Keycloak · Zitadel"]
-    end
-    subgraph t3["Track 3 — expertise"]
-        TFP["terraform-provider-descope"]
-        OSS["oss-admin<br/>TF roots · variable sets"]
-    end
-    subgraph t4["Track 4 — governed brain"]
-        GB["research · gated"]
-    end
-    IM -->|"pinned dependency"| IS
-    IS --> PROV
-    OSS --> TFP
-
-    style IM fill:#2d6a4f,color:#fff
-    style IS fill:#40916c,color:#fff
-    style GB fill:#f59e0b,color:#000
-```
-
-The one real coupling is that arrow: `identity-stack/backend` depends on `py-identity-model`
-for token validation. Everything else is independent.
-
-The library is the flagship, and Python is **OpenID Certified® by the OpenID Foundation as a
-Relying Party** — Basic, Config and Form Post Basic RP, since 2 July 2026. It is the certified
-reference the family's Go and Rust native libraries are built to match.
-
-`identity-stack` is **not a product**. It is where the library gets run end to end against
-real providers rather than test doubles — POC-grade by design. Any given provider in it is
-one implementation of the standards, not the subject.
-
-Full detail: **[docs/roadmap.md](docs/roadmap.md)**.
+| **Governed brain** | Research: agent memory as an authorization problem. Gated, nothing built | none |
 
 ## The repositories
 
@@ -99,26 +83,14 @@ links; it does not restate.
 | `.agents/skills/` | This repo's own skills (`ralph-audit`, `ralph-status`, `resume-brain`), for every agent harness. `.claude/skills/` holds generated copies for Claude Code |
 | `_bmad/` | Vendored BMAD-METHOD v6 install — not edited by hand |
 
-## How work gets done
+## Setup
 
-Three layers, each documented in full:
-
-1. **[BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) plans** — product briefs, epics and stories, available as `/bmad-*` skills in Claude Code.
-2. **[Ralph Orchestrator](https://github.com/mikeyobrien/ralph-orchestrator) executes** — either a phase router (one phase per iteration, state persisted to disk) or a hat collection (Stacker → Builder → Critic → Shipper), each in its own git worktree under `worktrees/`. See [ralph loop process](docs/ralph-loop-process.md) and the [runner guide](_bmad-output/implementation-artifacts/ralph-runner-guide.md).
-3. **Independent agents review** — each reviewer runs in a fresh context with zero access to the implementation, so it reads the code cold, in the loop and again on the pull request (`.github/workflows/claude.yml`). See [review process](docs/review-process.md).
-
-Loops never merge their own pull requests; a person does.
-
-## Where status lives
-
-**GitHub issues are the source of truth.** Planning artifacts here hold the *why* and the
-decomposition; they never carry status. `task-queue.md` and `sprint-plan.md` were retired on
-2026-09-05 for drifting from the issues they duplicated — a hand-reconciled tracker always
-loses to the system that updates itself.
-
-The artifact → issue map is
-[`status.md`](_bmad-output/implementation-artifacts/status.md); it contains no status words,
-only stable identifiers.
+Clone the hub, materialize the BMAD-METHOD skills, then clone the children with the loop in
+[`repos/README.md`](repos/README.md). The commands, and what each needs (`git`, `gh`, Node,
+`uv`), are in [workspace layout → how this repository applies it](docs/workspace-layout.md#how-this-repository-applies-it).
+Planning uses [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) (`/bmad-*` skills);
+loops run on [Ralph Orchestrator](https://github.com/mikeyobrien/ralph-orchestrator), launched
+as the [runner guide](_bmad-output/implementation-artifacts/ralph-runner-guide.md) describes.
 
 ## For agents
 
@@ -141,6 +113,17 @@ its own verification date.
 This is a planning repository, so a contribution is a change to a *plan*. See
 [CONTRIBUTING.md](CONTRIBUTING.md). Vulnerabilities in the code these plans describe belong in
 the relevant repository — see [SECURITY.md](SECURITY.md).
+
+## History
+
+Formerly `identity-stack-planning`, renamed to `identity-brain` on 2026-12-04; old GitHub
+links redirect. Until 2026-12-08 the site and this README were titled "Identity Stack Brain".
+The [open-identity rebrand](docs/idea-open-identity.md), planned in September 2026, was never
+started. `task-queue.md` and `sprint-plan.md` were retired on 2026-09-05 for drifting from the
+issues they duplicated, and on 2026-09-15 the planning corpus was measured against source and
+86 of its 152 files were retired ([re-grounding design](docs/reground-2026-09-15-design.md)).
+Everything retired is listed, with the command that prints it back, in
+[`_archive/README.md`](_archive/README.md).
 
 ## License
 
