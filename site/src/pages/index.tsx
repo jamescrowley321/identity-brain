@@ -1,6 +1,5 @@
 import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import styles from './index.module.css';
 
@@ -112,7 +111,6 @@ const EDGES: [string, boolean][] = [
 ];
 
 function ConceptMap(): ReactNode {
-  const base = useBaseUrl('/docs/concepts/');
   return (
     <figure className={styles.map}>
       <svg
@@ -156,7 +154,12 @@ function ConceptMap(): ReactNode {
           const w = n.w ?? W;
           const cx = n.x + w / 2;
           return (
-            <a key={n.id} href={`${base}${n.id}`} className={n.hub ? styles.nodeHub : styles.node}>
+            // Link renders an SVG <a> here, so the broken-link checker sees every node
+            // and a click navigates client-side.
+            <Link
+              key={n.id}
+              to={`/docs/concepts/${n.id}`}
+              className={n.hub ? styles.nodeHub : styles.node}>
               <title>{`${c.name}: ${c.line}`}</title>
               <rect x={n.x} y={n.y} width={w} height={H} rx={10} />
               <text
@@ -171,7 +174,7 @@ function ConceptMap(): ReactNode {
                   {n.sub}
                 </text>
               )}
-            </a>
+            </Link>
           );
         })}
       </svg>
