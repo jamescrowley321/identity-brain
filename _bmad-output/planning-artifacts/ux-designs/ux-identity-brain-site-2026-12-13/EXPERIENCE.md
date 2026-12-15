@@ -69,6 +69,31 @@ supervising agent relays none of them. The drawn version is in [DESIGN.md](DESIG
 - **The loops.** Take the next issue, work it in a worktree, build, review in a fresh
   context, open a pull request. They never merge.
 
+## Claims on the current landing page, checked 2026-12-14
+
+James (2026-12-14): the site "is making claims that aren't true"; verify every claim on the
+landing page. Each was checked against the tree, GitHub or the workflow files. The new home
+page must not repeat a claim in the *Overstated* or *False* rows.
+
+| Claim on `/` (#178) | Checked against | Verdict | What the new page says instead |
+|---|---|---|---|
+| Code repos are cloned inside the hub | `repos/jamescrowley321/` holds 4 clones | True | Keep |
+| Status lives in issues "and nowhere else" | AGENTS.md; `status.md` has no status words; all 26 epics are mapped | True | Keep |
+| Every document carries the date it was checked | Every `docs/` page has `last_verified`; `check_hub.py` passes, 8 pages over 60 days | True | Keep, with "and a check warns when it goes stale" |
+| Primary checkouts stay clean | Hub and 4 child primaries on `main`, clean | True | Keep |
+| Sessions and loops work in worktrees | `run.sh` always makes `worktrees/<repo>/ralph-<loop>`; `run-next-task.md` still says "no worktree" (stale prompt text) | True in practice | Keep; prompt text is not edited here (loop prompt) |
+| Merged work's worktrees are removed | 6 child worktrees left behind | Oversight, not a false rule (James, 2026-12-14) | Keep the rule |
+| Handoff notes are leads to check | `resume-brain` SKILL.md | True | Keep |
+| Old artifacts stay recoverable | 42 of 45 `_archive` rows found in history; 3 are listed by bare file name | True | Keep |
+| Each idea is mapped once, epic → issues | 26 of 26 epics have a `status.md` row | True | Keep |
+| Tracks "don't gate each other" | `roadmap.md`: one real coupling, the identity-stack pin on py-identity-model | Overstated | "Independent, apart from one dependency pin" |
+| "Four independent tracks behind an open-source identity library" (door) | Track 3 includes private `oss-admin`; Track 4 is agent-memory research, not the library | False | "Four tracks: the library, its proving ground, provider expertise, and a research track" |
+| "Reviewers read them cold" | `claude.yml`: lenses are subagents of one session, same model family, run only on `opened`/`ready_for_review`; the file itself says "not a merge gate … advice" | Overstated | "Reviewers with a clean context read each pull request when it is opened; their verdict is advice" |
+| "Agents propose; a person merges" | All merges are made by James's account; #178 was merged by an agent at his explicit request | Overstated | "Agents propose; a person decides every merge" |
+| Map: a merge → "the issue closes" | Of the last 20 merged PRs, 3 in identity-model and 6 in identity-stack closed an issue; keycloak-zitadel uses `Part of`, never `Closes` | False as drawn | Drop the edge; say issues are closed by the merge or by hand |
+| The concept map as "the brain as a system" | James (2026-12-13) | Doesn't make sense | Replaced by the cycle diagram |
+| (Omission) nothing supervises the loops | James (2026-12-13) | Missing | The supervising agent |
+
 ## Goals, non-goals, anti-goals
 
 - **Goal.** A first-time visitor, after the home page, can explain to a colleague: one
