@@ -70,7 +70,10 @@ stale only when a new epic is written, never merely because work progressed.
 
 | Planning artifact | Tracking issue(s) |
 |---|---|
-| — (no planning artifact; work is filed directly) | [terraform-provider-descope#109](https://github.com/jamescrowley321/terraform-provider-descope/issues/109) |
+| — (no planning artifact; retiring the provider fork, see the program map's Track 3) | [identity-model#1271](https://github.com/jamescrowley321/identity-model/pull/1271), [identity-stack#756](https://github.com/jamescrowley321/identity-stack/pull/756) (the two roots moving to the official `descope/descope` provider) |
+
+terraform-provider-descope#109 and terraform-provider-descope#229 belong to the fork being
+retired and are moot; they are no longer tracked here (2026-12-16).
 
 `oss-admin` is administered entirely through its Terraform roots and carries no planning
 artifacts or issues here.

@@ -8,7 +8,7 @@ last_verified: 2026-12-08
 
 # Descope Data Model: OAuth 2.0 / OpenID Connect Mapping
 
-This document maps Descope platform concepts to standard OAuth 2.0 and OpenID Connect specifications. It serves as a reference for developers working across the identity-model, identity-stack and terraform-provider-descope repositories.
+This document maps Descope platform concepts to standard OAuth 2.0 and OpenID Connect specifications. It serves as a reference for developers working across the identity-model and identity-stack repositories. The terraform-provider-descope fork is being retired in favour of the official `descope/descope` provider (2026-12-16); see the program map's Track 3.
 
 > **Verification (2026-12-08).** The cross-repository table at the end was re-checked against the three repositories on that date. The Descope vendor facts — endpoint paths, the access-key exchange, token lifetimes, `amr` and `drn` values, JWT template limits — were re-checked on 2026-12-08 against Descope's public docs (`docs.descope.com`) and the live discovery documents of Descope's public sample project `P2OkfVnJi5Ht7mpCqHjx17nV5epH` (project-level at `https://api.descope.com/{ProjectID}/.well-known/openid-configuration`, inbound-app at `https://api.descope.com/v1/apps/{ProjectID}/.well-known/openid-configuration`). Six statements from the 2026-03-26 version were wrong or unsupported and are corrected below; anything Descope's docs do not state is marked as such. identity-stack accepts three Descope issuer forms — `https://api.descope.com/{ProjectID}`, `https://api.descope.com/v1/apps/{ProjectID}`, and the bare `{ProjectID}` on session and access-key tokens (`backend/app/middleware/providers.py`, `main` at `8c985f5`).
 
@@ -346,6 +346,8 @@ This has **no OAuth2/OIDC equivalent** — it is an authorization model that com
 ---
 
 ## Cross-Repo Reference
+
+The provider column was written against the fork and has not been re-checked row by row against the official `descope/descope` provider. One difference is checked: the official provider has no tenant resource (its `docs/resources/` on 2026-12-16 has `tenant_attribute` but no `tenant`).
 
 | Concept | TF Provider Resource | identity-stack Usage | py-identity-model Feature |
 |---------|---------------------|--------------------|-----------------------|

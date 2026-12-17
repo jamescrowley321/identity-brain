@@ -11,7 +11,7 @@
 
 schema: identity-brain/workspace
 version: 2
-verified: 2026-12-08
+verified: 2026-12-16
 verified_against: source tree and the GitHub API, not other planning documents
 
 project:
@@ -99,8 +99,16 @@ repositories:
 
   - github: jamescrowley321/terraform-provider-descope
     role: >-
-      Terraform provider for one identity provider. A fork of descope/terraform-provider-descope;
-      pull requests go to the fork. Tooling for a provider, not a dependency of the library.
+      Terraform provider for one identity provider. A fork of descope/terraform-provider-descope,
+      being retired in favour of the official provider descope/descope (2026-12-16). Not archived
+      yet. Tooling for a provider, not a dependency of the library.
+    retiring: true
+    do_not_ground_on: true
+    superseded_by: "descope/descope (Terraform Registry), official upstream provider"
+    reason: >-
+      Its two consumers, identity-model infra/descope/ and identity-stack infra/, move to the
+      official provider in identity-model#1271 and identity-stack#756. New Descope Terraform work
+      goes in those roots, using the official provider.
 
   - github: jamescrowley321/oss-admin
     private: true
