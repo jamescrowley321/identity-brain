@@ -88,7 +88,7 @@ is an independent repository with its own remote). Clone them with the loop in
 |---|---|---|
 | `identity-model` | `repos/jamescrowley321/identity-model/` | The live polyglot monorepo and the survivor of consolidation. Holds `py/` (PyPI package `py-identity-model`, OpenID Certified RP), `go/`, `rust/` (crate `rs-identity-model`), `spec/`. **Ground all library work here.** |
 | `identity-stack` | `repos/jamescrowley321/identity-stack/` | FastAPI + React + Terraform proving ground |
-| `terraform-provider-descope` | `repos/jamescrowley321/terraform-provider-descope/` | Fork of `descope/terraform-provider-descope`; pull requests go to the fork |
+| `terraform-provider-descope` | `repos/jamescrowley321/terraform-provider-descope/` | Fork of `descope/terraform-provider-descope`, **being retired** in favour of the official provider `descope/descope` (2026-12-16). Do not ground new work on it: Descope Terraform work goes in the consuming roots, using the official provider. Not archived yet, so the clone stays |
 | `oss-admin` *(private)* | `repos/jamescrowley321/oss-admin/` | Terraform roots administering the open-source repositories |
 | `identity-model-legacy` | not cloned | **ARCHIVED — do not ground on it.** Its capability matrix is stale; it marks Python `planned` for flows that already ship |
 

@@ -108,7 +108,7 @@ const config: Config = {
             {label: 'identity-model', href: 'https://github.com/jamescrowley321/identity-model'},
             {label: 'identity-stack', href: 'https://github.com/jamescrowley321/identity-stack'},
             {
-              label: 'terraform-provider-descope',
+              label: 'terraform-provider-descope (retiring)',
               href: 'https://github.com/jamescrowley321/terraform-provider-descope',
             },
           ],
