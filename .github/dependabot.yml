@@ -2,9 +2,9 @@ version: 2
 
 # Grouping, schedule and cooldown match identity-stack's .github/dependabot.yml.
 #
-# Groups are split by update-type, so patch, minor and major bumps arrive as
-# separate pull requests: patches and minors flow through, and a major gets its
-# own focused pull request.
+# Groups are split by update-type, so each ecosystem gets up to three pull
+# requests: one for patches, one for minors and one for majors. Majors arrive
+# together, kept apart from the patches and minors.
 #
 # cooldown holds back freshly published releases for 7 days, so a compromised or
 # yanked version is not pulled in the moment it lands.

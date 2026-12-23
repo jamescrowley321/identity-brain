@@ -18,6 +18,10 @@ jobs:
       security-events: write
       contents: read
       actions: read
+    with:
+      # A pull request from a fork gets a read-only token, so the SARIF upload
+      # would fail there. The scan still runs and still gates.
+      upload-sarif: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
   # Full scan on push and schedule: uploads SARIF to the Security tab.
   # fail-on-vuln: false so a newly published advisory does not turn main red;
   # the finding still lands in the Security tab to be fixed by an upgrade.
