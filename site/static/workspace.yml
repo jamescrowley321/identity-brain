@@ -106,7 +106,7 @@ repositories:
     do_not_ground_on: true
     superseded_by: "descope/descope (Terraform Registry), official upstream provider"
     reason: >-
-      Its two consumers, identity-model infra/descope/ and identity-stack infra/, move to the
+      Its two consumers, identity-model infra/descope/ and identity-stack infra/, moved to the
       official provider in identity-model#1271 and identity-stack#756. New Descope Terraform work
       goes in those roots, using the official provider.
 

@@ -2,7 +2,7 @@
 title: "Program map"
 description: "Four independent tracks, what each is for, what done looks like, and where its work is tracked. Re-derived from GitHub issues and sibling-repo source."
 status: current
-last_verified: 2026-12-16
+last_verified: 2026-12-24
 ---
 
 # Program map
@@ -107,16 +107,16 @@ Descope provider.
 
 **The provider fork is being retired (2026-12-16).** `terraform-provider-descope` is a fork of
 `descope/terraform-provider-descope`; from now on the provider is the official one, `descope/descope`
-on the Terraform Registry (v1.5.0, released 2026-12-07). The fork's only consumers are two
-Terraform roots, and each has an open pull request moving it to `~> 1.5` of the official
-provider: identity-model#1271 (`infra/descope/`) and identity-stack#756 (`infra/`). Neither had
-merged on 2026-12-16. Do not ground new work on the fork; Descope Terraform work goes in those
-roots. The fork is not archived yet.
+on the Terraform Registry (v1.5.0, released 2026-12-07). The fork's only consumers were two
+Terraform roots, and both moved to `~> 1.5` of the official provider on 2026-12-24:
+identity-model#1271 (`infra/descope/`) and identity-stack#756 (`infra/`), each applied with a
+clean follow-up plan. Do not ground new work on the fork; Descope Terraform work goes in those
+roots. The fork was not archived as of 2026-12-24.
 
 **What stays a gap.** The official provider has no tenant resource: upstream's pull requests
 adding one, descope/terraform-provider-descope#344 and descope/terraform-provider-descope#487,
-were closed unmerged (2026-12-02 and 2026-11-26). identity-stack's tenants therefore leave
-Terraform.
+were closed unmerged (2026-12-02 and 2026-11-26). identity-stack's tenants therefore left
+Terraform; they still exist in Descope.
 
 `oss-admin` holds one Terraform root per administered repo — GitHub settings, branch
 protection, CI secrets — with state in HCP Terraform.
@@ -128,8 +128,8 @@ Infisical was rejected; HCP Vault was planned and abandoned on cost and end-of-l
 
 **Live work.** None on the fork. Its open issue terraform-provider-descope#109 (a file-renaming
 chore) and its open pull request terraform-provider-descope#229 (syncing upstream resources)
-are moot once the fork is retired; both were still open on 2026-12-16, and closing them is left
-to a person. The remaining work is the two migration pull requests above.
+are moot; both were still open on 2026-12-24, and closing them is left to a person. What remains
+is archiving the fork and retiring its `oss-admin` root.
 
 ---
 

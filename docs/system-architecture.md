@@ -79,7 +79,7 @@ Checked against each child's `main` on 2026-12-08.
 `identity-stack/backend` depends on `py-identity-model` for token validation. On 2026-12-08
 `backend/pyproject.toml` pinned it to identity-model commit `23cf375` (subdirectory `py`), a 5.0
 pre-release; the move to a released `>=5.0.0,<6` is identity-stack#584. Nothing else couples
-two repositories: terraform-provider-descope is tooling identity-stack's `infra/` uses, and
+two repositories: terraform-provider-descope is a retiring provider fork that nothing here uses since 2026-12-24, and
 oss-admin administers the others' GitHub settings.
 
 The library's protocol coverage — discovery, JWKS, JWT validation, PKCE, DPoP, PAR, JAR, device
