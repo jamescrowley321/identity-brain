@@ -65,14 +65,17 @@ Rules that follow from them:
 Tracking issue: identity-model#1318, which lists all fifteen stories in order. Rows are added
 here as their issues are written and approved; the loop builds only the rows below.
 
-| # | Issue | Story | Notes |
-|---|---|---|---|
-| 1 | identity-model#1319 | The four modules (`protocol`, `protocol.aio`, `flows`, `flows.aio`), the import-direction check and the `__all__` parity test | Moves nothing. `refactor(py)`. May wire the check into `Makefile`, `.pre-commit-config.yaml` and `.github/workflows/ci.yml` |
-| 2 | identity-model#1320 `!` | Errors, configuration and transport exported from `protocol`; two unused exception classes removed | Same objects as today's top-level names |
-| 3 | identity-model#1321 `!` | The process-wide default validation cache and the global counters removed; `cache` has no default | Does not touch the default HTTP client |
+| # | Issue | Story | Tier | Notes |
+|---|---|---|---|---|
+| 1 | identity-model#1319 | The four modules (`protocol`, `protocol.aio`, `flows`, `flows.aio`), the import-direction check and the `__all__` parity test | std | Moves nothing. `refactor(py)`. May wire the check into `Makefile`, `.pre-commit-config.yaml` and `.github/workflows/ci.yml` |
+| 2 | identity-model#1320 `!` | Errors, configuration and transport exported from `protocol`; two unused exception classes removed | std | Same objects as today's top-level names |
+| 3 | identity-model#1321 `!` | The process-wide default validation cache and the global counters removed; `cache` has no default | deep | Does not touch the default HTTP client |
 
 When the last row ships and no later row exists, Stacker publishes `LOOP_COMPLETE` with
 "queue empty: next rows not yet written".
+
+`Tier` picks the Builder: `std` (Opus 5.5) for a story that moves code and changes no behaviour,
+`deep` (Fable 5.2) for a story that changes a security check, a signature or a flow.
 
 Work top to bottom, one story per PR, each PR stacked on the previous one. Breaking stories
 (marked `!`) need `!` in the commit type and a `BREAKING CHANGE:` footer. The issue holds the
@@ -155,7 +158,9 @@ algorithm check, the 401/403 split) is not built, whoever wrote it: stop the sto
 
 - Conventional commits; the issue title's type/scope is the default. Python library changes
   use `(py)`, the middleware package `(fastapi)`, vectors and spec documents `(spec)`.
-- Every commit ends with `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`.
+- Every commit ends with the trailer for the Builder's tier: `std` →
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; `deep` →
+  `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`.
 - Stage explicit paths. Never `git add -A` / `git add .`.
 - Errors are typed (enums/variants), never magic strings. No inline `# noqa`; no CVE ignores.
 - Test assertions: deep equality and id-keyed lookups, no positional indexing or magic numbers.
@@ -212,7 +217,7 @@ Stacked on #<parent PR>    (omit when base = release/v5)
 ## AI provenance
 - [x] This PR was AI-assisted
 - Harness/agent: Claude Code, ralph-orchestrator loop `identity-model-v5-layers` (hats: Stacker, Builder, Critic, Shipper)
-- Model(s): Claude Fable 5.2 (claude-fable-5-2); blind-peer-review lenses as run (see comments)
+- Model(s): Builder <Claude Opus 5.5 (claude-opus-5-5) for std | Claude Fable 5.2 (claude-fable-5-2) for deep>; Critic Claude Fable 5.2; Stacker and Shipper Claude Sonnet 5.5; blind-peer-review lenses as run (see comments)
 - [ ] A human has reviewed this change and is accountable for it   ← leave unchecked; the owner (James Crowley) checks it at review
 
 ## Checklist
@@ -228,7 +233,7 @@ Never check the human-accountability box yourself.
 ## Ledger template (`.ralph/stack-ledger.md`)
 
 ```
-| # | issue | status | branch | parent | parent tip | tip | PR | note |
-|---|---|---|---|---|---|---|---|---|
+| # | issue | tier | status | branch | parent | parent tip | tip | PR | note |
+|---|---|---|---|---|---|---|---|---|---|
 ```
 Status: `in_progress` → `shipped` | `blocked` | `skipped`.
