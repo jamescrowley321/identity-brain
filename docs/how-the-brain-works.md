@@ -40,7 +40,7 @@ identity-brain/                  the hub: agents are opened here
 └── worktrees/<repo>/<branch>/   every branch's working tree, hub's and children's (git-ignored)
 ```
 
-The children, as of 2026-12-10 (the registry is the table in
+The children, as of 2026-12-24 (the registry is the table in
 [`AGENTS.md`](https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md#child-repositories)):
 
 | Child | What it is | Track |

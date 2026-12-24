@@ -126,8 +126,8 @@ protection, CI secrets — with state in HCP Terraform.
 in local execution mode. The free tier covers 500 managed resources and one concurrent run.
 Infisical was rejected; HCP Vault was planned and abandoned on cost and end-of-life.
 
-**Live work.** None on the fork: its open issue and pull requests were closed when it was
-archived. What remains is retiring its `oss-admin` root.
+**Live work.** None on the fork: its last open issue (terraform-provider-descope#109) and five
+open pull requests were closed on 2026-12-24, just before it was archived. What remains is retiring its `oss-admin` root.
 
 ---
 

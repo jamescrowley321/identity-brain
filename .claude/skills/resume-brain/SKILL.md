@@ -57,7 +57,7 @@ that has disappeared without being resolved.
 - **STRAY DIRECTORIES:** folders under `worktrees/` that no repository lists as a
   worktree, and folders under `repos/` that are not in the registry. Report them;
   don't clean them.
-- **LEGACY WORKSPACE:** checkouts in `~/repos/auth/` that aren't one of the five repos
+- **LEGACY WORKSPACE:** checkouts in `~/repos/auth/` that aren't one of the four repos
   (`agentic-ppp`, `identity-model-legacy`, …), non-git leftovers, and stale `.pid`
   files. Report them; don't clean them.
 

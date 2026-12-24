@@ -441,7 +441,7 @@ def stray_directories(cos: list[Checkout]) -> None:
             lines.append(f"{str(x):<70} unknown child (not in the AGENTS.md registry)")
     none_if_empty(lines)
 
-    hr(f"LEGACY WORKSPACE {WS} (not one of the five repos)")
+    hr(f"LEGACY WORKSPACE {WS} (not one of the four repos)")
     if not WS.is_dir():
         print("absent")
         return
