@@ -16,7 +16,7 @@ body:
       options:
         - Library (identity-model)
         - Proving ground (identity-stack)
-        - Expertise (terraform-provider-descope, oss-admin)
+        - Expertise (oss-admin)
         - Governed brain (research, gated)
         - The planning repository itself
         - New track

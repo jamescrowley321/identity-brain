@@ -1,6 +1,6 @@
 ---
 name: resume-brain
-description: "Use this skill as the starting move whenever James asks a general question about his own coding work in the identity-brain hub or its child repositories (identity-model, identity-stack, terraform-provider-descope, oss-admin, and the hub itself) instead of naming one specific task. Typical shapes: \"what should I work on?\", \"what's in flight / open / half-done?\", \"triage my PRs\", \"where was I?\", \"morning, no plan yet\", resuming after a break, /clear or crash. Invoke it before running any gh or git commands yourself, because a hand-rolled PR list misses handoff notes, recent sessions, worktree WIP and live-session ownership. The skill gives the status across repos (BEHIND, red, conflicted, waiting on James), does safe cleanup and rebases, then starts the top item. It is a code-workspace sweep, not a calendar/Slack brief or standup. Don't use it for a single named action: making one worktree, listing PRs in an unrelated repo, dependabot consolidation, one ralph loop's status, or writing a continuation prompt."
+description: "Use this skill as the starting move whenever James asks a general question about his own coding work in the identity-brain hub or its child repositories (identity-model, identity-stack, oss-admin, and the hub itself) instead of naming one specific task. Typical shapes: \"what should I work on?\", \"what's in flight / open / half-done?\", \"triage my PRs\", \"where was I?\", \"morning, no plan yet\", resuming after a break, /clear or crash. Invoke it before running any gh or git commands yourself, because a hand-rolled PR list misses handoff notes, recent sessions, worktree WIP and live-session ownership. The skill gives the status across repos (BEHIND, red, conflicted, waiting on James), does safe cleanup and rebases, then starts the top item. It is a code-workspace sweep, not a calendar/Slack brief or standup. Don't use it for a single named action: making one worktree, listing PRs in an unrelated repo, dependabot consolidation, one ralph loop's status, or writing a continuation prompt."
 argument-hint: "[--report-only] [--repo <name>] [--days <n>]"
 ---
 
@@ -57,7 +57,7 @@ that has disappeared without being resolved.
 - **STRAY DIRECTORIES:** folders under `worktrees/` that no repository lists as a
   worktree, and folders under `repos/` that are not in the registry. Report them;
   don't clean them.
-- **LEGACY WORKSPACE:** checkouts in `~/repos/auth/` that aren't one of the five repos
+- **LEGACY WORKSPACE:** checkouts in `~/repos/auth/` that aren't one of the four repos
   (`agentic-ppp`, `identity-model-legacy`, …), non-git leftovers, and stale `.pid`
   files. Report them; don't clean them.
 
@@ -250,8 +250,7 @@ session.
 6. Read the failure before you classify any red check:
    `gh run view <id> -R <repo> --log-failed | tail -60`. A check name alone isn't
    enough to call something a flake. Rerun only known flakes
-   (`gh run rerun <id> --failed`): terraform-provider-descope `E113009`,
-   identity-model load-smoke ES256, Docker Hub 5xx. An advisory (RUSTSEC, GO-…,
+   (`gh run rerun <id> --failed`): identity-model load-smoke ES256, Docker Hub 5xx. An advisory (RUSTSEC, GO-…,
    GHSA) is real work, and it usually reds `main` too.
 7. Restack a stacked PR whose base has merged, in this order:
    1. `gh pr edit <child> --base main` **first**.

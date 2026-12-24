@@ -40,14 +40,13 @@ identity-brain/                  the hub: agents are opened here
 └── worktrees/<repo>/<branch>/   every branch's working tree, hub's and children's (git-ignored)
 ```
 
-The children, as of 2026-12-10 (the registry is the table in
+The children, as of 2026-12-24 (the registry is the table in
 [`AGENTS.md`](https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md#child-repositories)):
 
 | Child | What it is | Track |
 |---|---|---|
 | `identity-model` | Polyglot OIDC/OAuth 2.0 client library: `py/` (PyPI `py-identity-model`, OpenID Certified RP), `go/`, `rust/` (crate `rs-identity-model`), `spec/`, `conformance/` | Library |
 | `identity-stack` | FastAPI + React + Terraform proving ground that runs the library against real providers | Proving ground |
-| `terraform-provider-descope` | Fork of the Descope Terraform provider | Expertise |
 | `oss-admin` *(private)* | Terraform roots for the repositories' GitHub settings, branch protection and CI secrets. Read-only to agents unless a person asks | Expertise |
 
 ## The program

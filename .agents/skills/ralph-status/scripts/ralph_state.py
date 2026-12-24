@@ -26,7 +26,7 @@ import time
 from pathlib import Path
 
 OWNER = "jamescrowley321"
-REPOS = ["identity-model", "identity-stack", "terraform-provider-descope", "identity-brain"]
+REPOS = ["identity-model", "identity-stack", "identity-brain"]
 # Legacy checkout directory -> GitHub name, for the ~/repos/auth layout.
 LEGACY = {"identity-stack": "identity-stack", "identity-model": "identity-model",
           "terraform-provider-descope": "terraform-provider-descope", "identity-stack-planning": "identity-brain"}

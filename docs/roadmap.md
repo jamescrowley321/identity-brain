@@ -105,13 +105,13 @@ free-only constraint. All eight issues were closed on 2026-09-20.
 **Done looks like.** Terraform remains the source of truth for deployment, using the official
 Descope provider.
 
-**The provider fork is being retired (2026-12-16).** `terraform-provider-descope` is a fork of
-`descope/terraform-provider-descope`; from now on the provider is the official one, `descope/descope`
+**The provider fork is archived (2026-12-24).** `terraform-provider-descope` is a fork of
+`descope/terraform-provider-descope`, kept as a stop-gap; the provider is the official one, `descope/descope`
 on the Terraform Registry (v1.5.0, released 2026-12-07). The fork's only consumers were two
 Terraform roots, and both moved to `~> 1.5` of the official provider on 2026-12-24:
 identity-model#1271 (`infra/descope/`) and identity-stack#756 (`infra/`), each applied with a
 clean follow-up plan. Do not ground new work on the fork; Descope Terraform work goes in those
-roots. The fork was not archived as of 2026-12-24.
+roots.
 
 **What stays a gap.** The official provider has no tenant resource: upstream's pull requests
 adding one, descope/terraform-provider-descope#344 and descope/terraform-provider-descope#487,
@@ -126,10 +126,8 @@ protection, CI secrets — with state in HCP Terraform.
 in local execution mode. The free tier covers 500 managed resources and one concurrent run.
 Infisical was rejected; HCP Vault was planned and abandoned on cost and end-of-life.
 
-**Live work.** None on the fork. Its open issue terraform-provider-descope#109 (a file-renaming
-chore) and its open pull request terraform-provider-descope#229 (syncing upstream resources)
-are moot; both were still open on 2026-12-24, and closing them is left to a person. What remains
-is archiving the fork and retiring its `oss-admin` root.
+**Live work.** None on the fork: its last open issue (terraform-provider-descope#109) and five
+open pull requests were closed on 2026-12-24, just before it was archived. What remains is retiring its `oss-admin` root.
 
 ---
 

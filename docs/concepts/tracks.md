@@ -32,7 +32,7 @@ at their own pace and be planned on their own.
   |---|---|---|
   | Library | A credible, certified, multi-language open-source identity library | `identity-model` |
   | Proving ground | Run the library against real providers end to end | `identity-stack` |
-  | Expertise | Keep provider tooling and repository governance reproducible from Terraform | `terraform-provider-descope`, `oss-admin` |
+  | Expertise | Keep provider tooling and repository governance reproducible from Terraform | `oss-admin` |
   | Governed brain | Research: agent memory as an authorization problem. Gated, nothing built | none (research in this hub) |
 
 - The one real coupling is that `identity-stack`'s backend depends on `py-identity-model`

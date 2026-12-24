@@ -29,7 +29,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 OWNER = "jamescrowley321"
-REPOS = ["identity-model", "identity-stack", "identity-brain", "terraform-provider-descope", "oss-admin"]
+REPOS = ["identity-model", "identity-stack", "identity-brain", "oss-admin"]
 HARNESSES = {"claude", "codex", "pi", "ralph", "ralph-orchestrator"}
 RESIDUE = (".blind-peer-review/", ".ralph/", "node_modules/", ".pytest_cache/")
 # Git-ignored content that a build or tool regenerates; anything else ignored (.env, local
@@ -441,7 +441,7 @@ def stray_directories(cos: list[Checkout]) -> None:
             lines.append(f"{str(x):<70} unknown child (not in the AGENTS.md registry)")
     none_if_empty(lines)
 
-    hr(f"LEGACY WORKSPACE {WS} (not one of the five repos)")
+    hr(f"LEGACY WORKSPACE {WS} (not one of the four repos)")
     if not WS.is_dir():
         print("absent")
         return
