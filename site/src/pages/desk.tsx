@@ -45,13 +45,14 @@ const TRACKS: Track[] = [
   },
   {
     name: 'Expertise',
-    repos: 'terraform-provider-descope, oss-admin',
+    repos: 'oss-admin, terraform-provider-descope (retiring)',
     links: [
       {label: 'Plan: program map, track 3', to: '/docs/roadmap#track-3--expertise-terraform-provider-descope-oss-admin', marker: 'site'},
       {
         label: 'Open issues in terraform-provider-descope',
         href: `${GH}/terraform-provider-descope/issues`,
         marker: 'external',
+        note: 'The fork is being retired in favour of the official descope/descope provider; its open items are moot.',
       },
       {
         label: 'Open issues in oss-admin',
