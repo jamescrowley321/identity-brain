@@ -62,7 +62,7 @@ Rules that follow from them:
 
 ## Queue
 
-Tracking issue: identity-model#1318, which lists all fifteen stories in order. Rows are added
+Tracking issue: identity-model#1318, which lists all 23 stories in order, each with the `spec/api` contract files it implements. Rows are added
 here as their issues are written and approved; the loop builds only the rows below.
 
 | # | Issue | Story | Tier | Notes |
@@ -70,6 +70,7 @@ here as their issues are written and approved; the loop builds only the rows bel
 | 1 | identity-model#1319 | The four modules (`protocol`, `protocol.aio`, `flows`, `flows.aio`), the import-direction check and the `__all__` parity test | std | Moves nothing. `refactor(py)`. May wire the check into `Makefile`, `.pre-commit-config.yaml` and `.github/workflows/ci.yml` |
 | 2 | identity-model#1320 `!` | Errors, configuration and transport exported from `protocol`; two unused exception classes removed | std | Same objects as today's top-level names |
 | 3 | identity-model#1321 `!` | The process-wide default validation cache and the global counters removed; `cache` has no default | deep | Does not touch the default HTTP client |
+| 4 | identity-model#1327 | A validator for the `spec/api` contract files and their examples, under `tools/`, with a make target and a CI job | std | Not Python library code: `ci(spec)`. Tests go in `tools/tests/` (`make test-tools`). Touches nothing under `py/` |
 
 When the last row ships and no later row exists, Stacker publishes `LOOP_COMPLETE` with
 "queue empty: next rows not yet written".
@@ -118,7 +119,9 @@ This loop may create or edit only: `py/src/**`, `py/packages/**`, `spec/**`, `do
 first story may also edit `Makefile`, `.pre-commit-config.yaml` and `.github/workflows/ci.yml`,
 only to wire the import-direction check into the existing lint target and job. `conformance/**`
 only in its own row. Never another workflow, `py/pyproject.toml` dependencies (a story that
-truly needs one: `build.blocked` with the reason), or repo tooling under `tools/`. Revert
+truly needs one: `build.blocked` with the reason), or repo tooling under `tools/`, except
+the row for identity-model#1327, which may add its one script under `tools/`, its tests under
+`tools/tests/`, a `Makefile` target and one job step in `.github/workflows/ci.yml`. Revert
 `py/uv.lock` after `make lint` unless dependencies changed.
 
 ## Stacking
