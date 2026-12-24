@@ -1,0 +1,36 @@
+# Scans the lockfiles (site/package-lock.json) against the OSV database. Modeled on
+# identity-model's osv-scanner.yml. No finding is ignored or allowlisted here: a
+# vulnerable dependency is upgraded, replaced or removed.
+name: OSV-Scanner
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 8 * * 1" # weekly Mon 08:23 UTC
+permissions: {}
+jobs:
+  # Pull request diff scan: fails only on vulnerabilities the pull request introduces.
+  scan-pr:
+    if: ${{ github.event_name == 'pull_request' }}
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+    with:
+      # A pull request from a fork gets a read-only token, so the SARIF upload
+      # would fail there. The scan still runs and still gates.
+      upload-sarif: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+  # Full scan on push and schedule: uploads SARIF to the Security tab.
+  # fail-on-vuln: false so a newly published advisory does not turn main red;
+  # the finding still lands in the Security tab to be fixed by an upgrade.
+  scan-scheduled:
+    if: ${{ github.event_name != 'pull_request' }}
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+    with:
+      fail-on-vuln: false
