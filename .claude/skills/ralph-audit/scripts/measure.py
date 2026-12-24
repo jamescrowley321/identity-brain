@@ -38,7 +38,7 @@ def find_hub() -> Path:
 HUB = find_hub()
 WS = Path(os.environ.get("WS", Path.home() / "repos/auth"))
 PROMPTS = HUB / "_bmad-output/implementation-artifacts/ralph-prompts"
-CHILDREN = ("identity-model", "identity-stack", "terraform-provider-descope")
+CHILDREN = ("identity-model", "identity-stack")
 
 
 def words(p: Path) -> int:

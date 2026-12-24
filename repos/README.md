@@ -8,7 +8,7 @@ From the hub root. Safe to re-run: it clones what is missing, fast-forwards what
 there, and installs each child's commit hooks (worktrees share them).
 
 ```bash
-for r in identity-model identity-stack terraform-provider-descope; do
+for r in identity-model identity-stack; do
   d="repos/jamescrowley321/$r"
   if [ -d "$d/.git" ]; then
     git -C "$d" pull --ff-only

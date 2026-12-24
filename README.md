@@ -54,7 +54,7 @@ for, and what done looks like: **[the program map](docs/roadmap.md)**.
 |---|---|---|
 | **Library** | A credible, certified, multi-language open-source identity library | `identity-model` |
 | **Proving ground** | Run the library against real providers end to end, in a working application | `identity-stack` |
-| **Expertise** | Keep provider tooling and repository governance in working order | `oss-admin`; `terraform-provider-descope` is being retired in favour of the official `descope/descope` provider |
+| **Expertise** | Keep provider tooling and repository governance in working order | `oss-admin` |
 | **Governed brain** | Research: agent memory as an authorization problem. Gated, nothing built | none |
 
 ## The repositories
@@ -66,7 +66,7 @@ links; it does not restate.
 |---|---|---|
 | [identity-model](https://github.com/jamescrowley321/identity-model) | Multi-language OIDC/OAuth2 **client** library — `py/ go/ rust/ spec/ conformance/` behind one harness. Provider-agnostic: one conformance suite runs against Keycloak, IdentityServer, node-oidc-provider and Descope. OpenID Certified RP | [![PyPI](https://img.shields.io/pypi/v/py-identity-model?label=py-identity-model)](https://pypi.org/project/py-identity-model/) |
 | [identity-stack](https://github.com/jamescrowley321/identity-stack) | Proving ground — FastAPI + React + Terraform, canonical Postgres identity, Tyk gateway, Descope, Ory, Keycloak and Zitadel ([providers](docs/providers.md)) | — |
-| [terraform-provider-descope](https://github.com/jamescrowley321/terraform-provider-descope) | **Being retired** (2026-12-16). Fork of the Descope Terraform provider; its consumers are moving to the official [`descope/descope`](https://registry.terraform.io/providers/descope/descope/latest) provider. See [Track 3](docs/roadmap.md#track-3--expertise-terraform-provider-descope-oss-admin) | — |
+| [terraform-provider-descope](https://github.com/jamescrowley321/terraform-provider-descope) | **Archived** (2026-12-24). A stop-gap fork of the Descope Terraform provider, superseded by the official [`descope/descope`](https://registry.terraform.io/providers/descope/descope/latest). See [Track 3](docs/roadmap.md#track-3--expertise-terraform-provider-descope-oss-admin) | — |
 | [oss-admin](https://github.com/jamescrowley321/oss-admin) *(private)* | One Terraform root per administered repo — GitHub settings, branch protection, CI secrets | — |
 
 ## Where things live

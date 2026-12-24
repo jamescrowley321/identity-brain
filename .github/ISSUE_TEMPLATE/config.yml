@@ -7,8 +7,8 @@ contact_links:
     url: https://github.com/jamescrowley321/identity-stack/issues/new
     about: Report against identity-stack.
   - name: Bug in the Descope Terraform provider
-    url: https://github.com/jamescrowley321/terraform-provider-descope/issues/new
-    about: Report against terraform-provider-descope.
+    url: https://github.com/descope/terraform-provider-descope/issues/new
+    about: The official provider is Descope's. The jamescrowley321 fork is archived.
   - name: Security vulnerability
     url: https://github.com/jamescrowley321/identity-brain/blob/main/SECURITY.md
     about: Do not open a public issue. Use private vulnerability reporting on the affected repository.

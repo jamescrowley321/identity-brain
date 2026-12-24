@@ -33,9 +33,9 @@ the code and opens the child's pull request, all from one tree.
   [`repos/README.md`](https://github.com/jamescrowley321/identity-brain/blob/main/repos/README.md), which holds the clone loop. A child's primary
   clone stays on its default branch.
 - One tracked registry names the children: the table under *Child repositories* in
-  [`AGENTS.md`](https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md#child-repositories). On 2026-12-10 it listed
-  `identity-model`, `identity-stack`, `terraform-provider-descope` and the private
-  `oss-admin`, plus the archived `identity-model-legacy`, which is not cloned.
+  [`AGENTS.md`](https://github.com/jamescrowley321/identity-brain/blob/main/AGENTS.md#child-repositories). On 2026-12-24 it listed
+  `identity-model`, `identity-stack` and the private `oss-admin`, plus the archived
+  `terraform-provider-descope` and `identity-model-legacy`, which are not cloned.
 - Each child's own `AGENTS.md` governs work inside it; the hub never copies a child's build
   or test commands. A child's rules cannot loosen the hub's rules on git, merging or secrets.
 - The hub root carries no toolchain. The docs site lives in `site/`, so a `node_modules/`

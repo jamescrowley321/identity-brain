@@ -72,8 +72,7 @@ stale only when a new epic is written, never merely because work progressed.
 |---|---|
 | — (no planning artifact; retiring the provider fork, see the program map's Track 3) | [identity-model#1271](https://github.com/jamescrowley321/identity-model/pull/1271), [identity-stack#756](https://github.com/jamescrowley321/identity-stack/pull/756) (the two roots' move to the official `descope/descope` provider) |
 
-terraform-provider-descope#109 and terraform-provider-descope#229 belong to the fork being
-retired and are moot; they are no longer tracked here (2026-12-16).
+The fork itself was archived on 2026-12-24, so nothing there is tracked here.
 
 `oss-admin` is administered entirely through its Terraform roots and carries no planning
 artifacts or issues here.
@@ -122,7 +121,7 @@ gh issue list -R jamescrowley321/identity-model --state open --limit 100
 gh issue view 614 -R jamescrowley321/identity-model
 
 # Cross-repo sweep of what is actually open right now
-for r in identity-model identity-stack terraform-provider-descope; do
+for r in identity-model identity-stack; do
   echo "== $r"; gh issue list -R jamescrowley321/$r --state open --limit 100
 done
 ```

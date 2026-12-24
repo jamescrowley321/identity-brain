@@ -13,7 +13,7 @@ advisory where a fix and a CVE can be coordinated.
 |---|---|
 | The OIDC/OAuth2 client libraries (Python, Go, Rust) or the FastAPI middleware | [identity-model advisories](https://github.com/jamescrowley321/identity-model/security/advisories/new) |
 | The reference platform — backend, frontend, gateway, infrastructure | [identity-stack advisories](https://github.com/jamescrowley321/identity-stack/security/advisories/new) |
-| The Descope Terraform provider fork, being retired in favour of the official `descope/descope` provider (2026-12-16) | [terraform-provider-descope advisories](https://github.com/jamescrowley321/terraform-provider-descope/security/advisories/new), while the fork is not archived. A problem in the official provider goes to [Descope](https://github.com/descope/terraform-provider-descope/security) |
+| The Descope Terraform provider | [Descope](https://github.com/descope/terraform-provider-descope/security): the official `descope/descope` provider is theirs. The `jamescrowley321/descope` fork was archived on 2026-12-24 and gets no fixes |
 
 **Please do not open a public issue for a security problem**, here or there.
 

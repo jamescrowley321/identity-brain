@@ -34,8 +34,8 @@ implementation reads the code cold.
   infrastructure.
 - In a hat collection, the Critic hat runs the `blind-peer-review:check` lenses and sends
   findings back to the Builder.
-- On every non-draft pull request to the hub, identity-model, identity-stack and
-  terraform-provider-descope, that repository's `claude.yml` workflow runs the same lenses
+- On every non-draft pull request to the hub, identity-model and
+  identity-stack, that repository's `claude.yml` workflow runs the same lenses
   (checked 2026-12-10).
 - Findings are triaged P0 (always fixed), P1 (fixed where straightforward) and P2 (skipped
   unless trivial). P0 findings that survive three fix rounds block the task for a person.
