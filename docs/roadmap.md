@@ -56,7 +56,7 @@ Which issues belong to which epic: [`status.md`](https://github.com/jamescrowley
 
 **Loops.** Several identity-model prompts exist, among them `identity-model-stack` (a
 stacked-PR series off `main`), the 5.0 loops (`identity-model-v5-conformance`,
-`identity-model-v5-fapi`, `identity-model-contract`), the parity loops and the Go and Rust
+`identity-model-v5-fapi`, `identity-model-contract`, `identity-model-v5-layers`), the parity loops and the Go and Rust
 certification loops. The
 [runner guide](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/ralph-runner-guide.md)
 lists them; the `ralph-status` skill says which are running. One loop per repository at a
