@@ -61,6 +61,8 @@ are not repeated: #1138, #1139 and #880 (closed), and #1149 (`5.0.0a1`, cut).
 | 8 | #1329 → #1142 | The FAPI 2.0 variants the owner chose, then run them | `test(conformance)` |
 | 9 | #1330 | The dynamic plan's declared skips, as the owner decided | `docs(conformance)` or `feat(py)` |
 | 10 | #1143 | Hybrid RP plan, all three response types (owner, 2026-12-26: Hybrid is a target, Implicit is not) | `test(conformance)` |
+| 11 | #1343 | Front-Channel Logout RP (core + fastapi route), headless browser in the harness, its basic and hybrid plans | `feat(py)` + `feat(fastapi)` + `test(conformance)` |
+| 12 | #1344 | Session Management RP (core + fastapi RP iframe), its basic and hybrid plans; needs row 11's browser | `feat(py)` + `feat(fastapi)` + `test(conformance)` |
 
 **Owner-gated rows (8, 9).** Build only once a `jamescrowley321` comment on the issue states
 the decision. Until then publish `build.blocked` with "waiting on owner decision on #<n>", and
