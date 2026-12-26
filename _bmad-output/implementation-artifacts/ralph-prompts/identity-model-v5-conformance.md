@@ -143,6 +143,12 @@ algorithm check, the 401/403 split) is not built, whoever wrote it: stop the sto
 - Test resources come from docker-compose fixtures, never testcontainers. Required credentials
   fail via fixture, with no env flags to skip suites.
 - A breaking library change adds its entry to `docs/upgrade-v5.md`.
+- **No tests of documentation, version pins or CI workflow YAML shape** (owner, 2026-12-26). A
+  test that parses a workflow file, a README or the compose pin proves nothing; the evidence is
+  the plan or job actually running. The owner removed `conformance/tests/test_suite_pin.py`,
+  `tools/tests/test_logout_conformance_gate.py` and `tools/tests/test_conformance_evidence_owner.py`.
+  If a branch carries one of them, delete it in its own commit; never edit or recreate it.
+  Critic: do not ask for such a test, and reject a PR that adds one.
 - Minimal fix, no scope creep. Out-of-scope findings become follow-up issues.
 - Docs and PR text describe the library and its use, not the loop's process.
 - Never mention private downstream users by name in commits, PRs, issues or docs.
