@@ -28,8 +28,8 @@ One ralph workstream per repo: don't run another identity-model loop alongside t
   - Rationale: `identity-brain/_bmad-output/planning-artifacts/sprint-change-proposal-2026-11-15.md`.
   - Stories with Given/When/Then: `.../planning-artifacts/epics/epic-identity-model-v5-conformance.md`.
   - Status lives in the issues, under epic identity-model#904.
-- Suite: `release-v5.3.4` (pinned by #1130). Plan and module sources are at
-  gitlab.com/openid/conformance-suite, tag `release-v5.3.4`, under
+- Suite: `release-v5.3.6`, the latest release (row 1 moves the pin from `release-v5.3.4`).
+  Plan and module sources are at gitlab.com/openid/conformance-suite, tag `release-v5.3.6`, under
   `src/main/java/net/openid/conformance/` (`openid/client/`, `openid/client/logout/plan/`,
   `fapi2spfinal/`). Read the plan class before writing a config or manifest. Never guess
   variant keys.
@@ -51,16 +51,17 @@ are not repeated: #1138, #1139 and #880 (closed), and #1149 (`5.0.0a1`, cut).
 
 | # | Issue | Story | Branch type |
 |---|---|---|---|
-| 1 | #1131 (Python part only) | Typed reason granularity in the manifests; the dormant plans it lists | `feat(py)` + `test(conformance)` |
-| 2 | #473 | Logout evidence on 5.3.4: confirm what `conformance-dynamic-logout` already proves on `release/v5`, finish the rest, close with evidence | `test(conformance)` |
-| 3 | #1082 | One owner per committed evidence file | `ci(conformance)` |
-| 4 | #1144 | Refreshed ID token continuity (OIDC Core §12.2) and the refresh-token modules | `feat(py)` + `test(conformance)` |
-| 5 | #1334 | The remaining code-flow modules no plan covers (the refresh ones ship in row 4) | `test(conformance)` |
-| 6 | #1141 | Config plan per client auth method, plus the Comprehensive RP plan | `test(conformance)` |
-| 7 | #1329 → #1142 | The FAPI 2.0 variants the owner chose, then run them | `test(conformance)` |
-| 8 | #1330 | The dynamic plan's declared skips, as the owner decided | `docs(conformance)` or `feat(py)` |
+| 1 | #1335 | Every local plan on suite `release-v5.3.6`; manifests match its module lists | `test(conformance)` |
+| 2 | #1131 (Python part only) | Typed reason granularity in the manifests; the dormant plans it lists | `feat(py)` + `test(conformance)` |
+| 3 | #473 | Logout evidence on 5.3.6: confirm what `conformance-dynamic-logout` already proves on `release/v5`, finish the rest, close with evidence | `test(conformance)` |
+| 4 | #1082 | One owner per committed evidence file | `ci(conformance)` |
+| 5 | #1144 | Refreshed ID token continuity (OIDC Core §12.2) and the refresh-token modules | `feat(py)` + `test(conformance)` |
+| 6 | #1334 | The remaining code-flow modules no plan covers (the refresh ones ship in row 5) | `test(conformance)` |
+| 7 | #1141 | Config plan per client auth method, plus the Comprehensive RP plan | `test(conformance)` |
+| 8 | #1329 → #1142 | The FAPI 2.0 variants the owner chose, then run them | `test(conformance)` |
+| 9 | #1330 | The dynamic plan's declared skips, as the owner decided | `docs(conformance)` or `feat(py)` |
 
-**Owner-gated rows (7, 8).** Build only once a `jamescrowley321` comment on the issue states
+**Owner-gated rows (8, 9).** Build only once a `jamescrowley321` comment on the issue states
 the decision. Until then publish `build.blocked` with "waiting on owner decision on #<n>", and
 the next row is picked.
 
@@ -157,7 +158,7 @@ Heavy docker targets share compose projects with other sessions: wrap them in
 | Touched | Before commit | Before PR (Critic) |
 |---|---|---|
 | any | `make lint` (pre-commit: lint + unit tests, all languages) | same |
-| `conformance/` | `make conformance-test-harness` | `make conformance-test` + `make conformance-test-fastapi` + every plan the story adds or changes, run locally on the 5.3.4 suite |
+| `conformance/` | `make conformance-test-harness` | `make conformance-test` + `make conformance-test-fastapi` + every plan the story adds or changes, run locally on the 5.3.6 suite |
 | `.github/workflows/` | `make lint` (actionlint) | the PR's own CI run shows the new step executed and blocking |
 | `py/` behavior | `make test-unit` | `make test-integration-node-oidc` and `make test-integration-keycloak` |
 | fastapi package | `make test-fastapi` | same + `make conformance-test-fastapi` |
