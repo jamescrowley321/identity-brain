@@ -60,6 +60,7 @@ are not repeated: #1138, #1139 and #880 (closed), and #1149 (`5.0.0a1`, cut).
 | 7 | #1141 | Config plan per client auth method, plus the Comprehensive RP plan | `test(conformance)` |
 | 8 | #1329 → #1142 | The FAPI 2.0 variants the owner chose, then run them | `test(conformance)` |
 | 9 | #1330 | The dynamic plan's declared skips, as the owner decided | `docs(conformance)` or `feat(py)` |
+| 10 | #1143 | Hybrid RP plan, all three response types (owner, 2026-12-26: Hybrid is a target, Implicit is not) | `test(conformance)` |
 
 **Owner-gated rows (8, 9).** Build only once a `jamescrowley321` comment on the issue states
 the decision. Until then publish `build.blocked` with "waiting on owner decision on #<n>", and
@@ -67,7 +68,7 @@ the next row is picked.
 
 **Not on the stack.** #1328 (manifest checks on `main`) and #607's remaining nightly part (a
 scheduled run of the `release/v5` plans) target `main`, so they are separate PRs made outside
-this loop. #1143 (optional `code id_token` run) is not queued. Hosted runs, identity-model#1332
+this loop. Hosted runs, identity-model#1332
 and #1333, wait until every row above has shipped: no hosted run in this loop.
 
 Notes:
