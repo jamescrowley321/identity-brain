@@ -19,8 +19,12 @@ One ralph workstream per repo: don't run another identity-model loop alongside t
   identity-model#915 (`release/v5` → `main`) after a feedback period. The loop never merges, never
   cuts a release, and never runs `release.yml`. The owner merges each PR bottom-up into
   `release/v5` with a merge commit. Never push to `main` or `release/v5`.
-- **Why this loop exists:** "Tests must come prior to v5" (James, 2026-11-15). CI runs 6 of
-  about 32 applicable OIDF RP plans, and some runs can pass for the wrong reason.
+- **Why this loop exists:** "Tests must come prior to v5" (James, 2026-11-15). On 2026-12-25
+  he confirmed the order: every in-scope plan passes end to end on the **local Docker suite**
+  first; hosted runs and certification come after, against the 5.0 release. Local coverage
+  widens before 5.0 refactor code lands, so this loop runs before the `identity-model-v5-layers`
+  loop. The issues are on identity-model's `5.0` milestone.
+  - The code-flow modules no plan of ours covers are listed in identity-model#1334.
   - Rationale: `identity-brain/_bmad-output/planning-artifacts/sprint-change-proposal-2026-11-15.md`.
   - Stories with Given/When/Then: `.../planning-artifacts/epics/epic-identity-model-v5-conformance.md`.
   - Status lives in the issues, under epic identity-model#904.
@@ -36,37 +40,42 @@ One ralph workstream per repo: don't run another identity-model loop alongside t
 
 ## Precondition
 
-The loop builds on top of these fix PRs. They all target `release/v5`, and most edit
-`conformance/`. Stacker refuses to start until every one is MERGED:
-
-#1121, #1124, #1126, #1128, #1129, #1130, #1132, #1136
+None. The fix PRs this loop first waited on (#1121, #1124, #1126, #1128, #1129, #1130, #1132,
+#1136) are merged.
 
 ## Queue
 
 Work top to bottom, one story per PR, each PR stacked on the previous one. The issue holds the
-acceptance criteria, and the issue wins over this table and the epic doc.
+acceptance criteria, and the issue wins over this table. Rows from the first queue that shipped
+are not repeated: #1138, #1139 and #880 (closed), and #1149 (`5.0.0a1`, cut).
 
-| # | Issue | Story (epic doc) | Branch type |
+| # | Issue | Story | Branch type |
 |---|---|---|---|
-| 1 | #1138 | D3.1 harness passes `nonce=`; `nonce` reason required | `test(conformance)` |
-| 2 | #1131 (Python part only) | D3.2 typed `TokenValidationException` kind; manifests require it; fastapi discovery kind | `feat(py)` + `test(conformance)` |
-| 3 | #1139 | D3.3 dynamic + logout plans pass on 5.3.4; `no-state` fix; drop stale evidence | `test(conformance)` |
-| 4 | #607 + #473 | D3.4 make targets + blocking CI for dynamic + logout | `ci(conformance)` |
-| 5 | #1082 | D3.5 one owner per evidence file | `ci(conformance)` |
-| 6 | #1141 | D3.6 Config per client auth method + Comprehensive plan | `test(conformance)` |
-| 7 | #1142 | D3.7 remaining FAPI 2.0 variants | `test(conformance)` |
-| 8 | #1143 | D3.8 hybrid + implicit plans | `test(conformance)` |
-| 9 | #1144 | D3.9 refreshed ID token continuity (§12.2) + refresh-token plan | `feat(py)` + `test(conformance)` |
-| 10 | #880 | D3.10 verify invalid-alternate-alg rejects with the alg kind; close with evidence | `test(conformance)` |
+| 1 | #1131 (Python part only) | Typed reason granularity in the manifests; the dormant plans it lists | `feat(py)` + `test(conformance)` |
+| 2 | #473 | Logout evidence on 5.3.4: confirm what `conformance-dynamic-logout` already proves on `release/v5`, finish the rest, close with evidence | `test(conformance)` |
+| 3 | #1082 | One owner per committed evidence file | `ci(conformance)` |
+| 4 | #1144 | Refreshed ID token continuity (OIDC Core §12.2) and the refresh-token modules | `feat(py)` + `test(conformance)` |
+| 5 | #1334 | The remaining code-flow modules no plan covers (the refresh ones ship in row 4) | `test(conformance)` |
+| 6 | #1141 | Config plan per client auth method, plus the Comprehensive RP plan | `test(conformance)` |
+| 7 | #1329 → #1142 | The FAPI 2.0 variants the owner chose, then run them | `test(conformance)` |
+| 8 | #1330 | The dynamic plan's declared skips, as the owner decided | `docs(conformance)` or `feat(py)` |
+
+**Owner-gated rows (7, 8).** Build only once a `jamescrowley321` comment on the issue states
+the decision. Until then publish `build.blocked` with "waiting on owner decision on #<n>", and
+the next row is picked.
+
+**Not on the stack.** #1328 (manifest checks on `main`) and #607's remaining nightly part (a
+scheduled run of the `release/v5` plans) target `main`, so they are separate PRs made outside
+this loop. #1143 (optional `code id_token` run) is not queued. Hosted runs, identity-model#1332
+and #1333, wait until every row above has shipped: no hosted run in this loop.
 
 Notes:
-- #607 is "Part of" Epic 23. Its FAPI2 scope already shipped via #906; only dynamic and logout remain.
 - #1131's Go/Rust shared-`kid` item and its Out-of-scope list belong to others (parity #1145,
   owner #1140). Don't build them here.
 - A run that exposes a real library bug: fix it in-story if it's small and inside the story's
-  spec area (a `fix(py)` commit, with a test that fails first). Otherwise file an issue under
-  #904 and publish `build.blocked` naming it.
-- When row 10 ships, the queue is empty and Stacker publishes `LOOP_COMPLETE`.
+  spec area (a `fix(py)` commit, with a test that fails first). Otherwise file an issue on the
+  `5.0` milestone and publish `build.blocked` naming it.
+- When every row is `shipped`, `blocked` or `skipped`, Stacker publishes `LOOP_COMPLETE`.
 
 Out of scope: Go/Rust (#1145, Epic 26), branch protection and required checks (#1140, owner),
 FAPI1, certification publishing, Gate B items not listed above. A story that turns out to
@@ -75,8 +84,7 @@ File the extra pieces as sub-issues of the story's issue, and record each piece 
 ledger row.
 
 Certification rules: never press "Publish for certification", and never run the hosted
-workflow with `publish` set to anything but `none`. You may run
-`gh workflow run conformance-hosted.yml --ref <branch> -f publish=none` to collect evidence.
+workflow. Evidence in this loop comes from the local Docker suite only (owner, 2026-12-25).
 
 ## Stacking
 
