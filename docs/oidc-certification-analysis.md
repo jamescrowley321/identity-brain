@@ -107,10 +107,10 @@ For py-identity-model as an RP/client library (state as of 2026-07-07; the three
 | **Basic RP** | `oidcc-client-basic-certification-test-plan` | ✅ **Certified** (2 Jul 2026, v3.1.0) |
 | **Config RP** | `oidcc-client-config-certification-test-plan` | ✅ **Certified** (2 Jul 2026, v3.1.0) |
 | **Form Post Basic RP** | `oidcc-client-formpost-basic-certification-test-plan` | ✅ **Certified** (2 Jul 2026, v3.1.0) |
-| **Dynamic RP** | `oidcc-client-dynamic-certification-test-plan` | ⏳ Implemented, not yet certified — `register_client` ships; `conformance/configs/dynamic-rp.json` exists (#216) |
+| **Dynamic RP** | `oidcc-client-dynamic-certification-test-plan` | ⏳ Target for 5.0 (owner, 2026-12-27). `register_client` ships; the local plan still skips WebFinger discovery and the unsigned request object: identity-model#1330, then identity-model#1365 |
 | **RP-Initiated Logout RP** | `oidcc-client-rp-initiated-logout-certification-test-plan` | ⏳ Implemented, not yet certified — `build_end_session_url` ships; `conformance/configs/rpinitiated-logout-rp.json` exists (#214) |
 | **Back-Channel Logout RP** | `oidcc-client-backchannel-logout-certification-test-plan` | ⏳ Implemented, not yet certified — `validate_logout_token` ships; `conformance/configs/backchannel-logout-rp.json` exists (#442) |
-| **Hybrid RP** | `oidcc-client-hybrid-certification-test-plan` | ❌ Not a target — RFC 9700 §2.1.2; an optional `code id_token` regression run is identity-model#1143 |
+| **Hybrid RP** | `oidcc-client-hybrid-certification-test-plan` | ⏳ Target for 5.0 (owner, 2026-12-26), all three response types: identity-model#1143 |
 | **Implicit RP** | `oidcc-client-implicit-certification-test-plan` | ❌ Not a target — RFC 9700 §2.1.2 (decided 2026-12-24) |
 | **Front-Channel Logout RP** | `oidcc-client-frontchannel-logout-certification-test-plan` | ❌ Dropped — browser-iframe; not applicable to a server-side library |
 | **Session Management RP** | `oidcc-client-session-management-certification-test-plan` | ❌ Dropped — requires `check_session_iframe` + browser `postMessage` |
@@ -217,7 +217,7 @@ downstream consumer, not the certified artifact.
 
 ### 8.3 Dropped (documented decisions)
 
-- **Hybrid RP** — stays dropped (#242): deprecated in OAuth 2.1, not worth the investment;
+- **Hybrid RP** — *superseded 2026-12-26: now a 5.0 target, identity-model#1143.* Was: stays dropped (#242): deprecated in OAuth 2.1, not worth the investment;
   code + PKCE is the path forward. **Implicit RP** likewise dropped.
 - **Front-Channel Logout RP** — stays dropped. It is a browser-iframe mechanism; only a
   thin `iss`/`sid` query-param validation helper is library-appropriate, and the actual

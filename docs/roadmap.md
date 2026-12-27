@@ -68,8 +68,9 @@ time, unless it is launched with its own clone (`RALPH_CLONE=1`).
 every in-scope plan passes end to end on the local Docker OIDF suite, then runs on the hosted
 suite, then is submitted for certification against the 5.0 release. Local coverage widens
 before 5.0 refactor code lands, and that code merges only with every plan green. The issues
-are on identity-model's `5.0` milestone. Hybrid and Implicit RP are not certification
-targets (RFC 9700). See [`oidc-certification-analysis.md`](oidc-certification-analysis.md).
+are on identity-model's `5.0` milestone. Hybrid RP (2026-12-26, `identity-model#1143`),
+Dynamic RP (2026-12-27, `identity-model#1330`, `#1365`) and every plain FAPI 2.0 client
+combination (2026-12-27, `identity-model#1329`) are targets; Implicit RP is not (RFC 9700). See [`oidc-certification-analysis.md`](oidc-certification-analysis.md).
 
 ---
 
