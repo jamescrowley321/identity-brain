@@ -10,7 +10,7 @@ One ralph workstream per repo: don't run another identity-model loop alongside t
 - Repo: `jamescrowley321/identity-model`. Python is in `py/`, the fastapi package in
   `py/packages/fastapi-identity-model/`, and the OIDF harness in `conformance/` (`app.py`,
   `run_tests.py`, `configs/`, `expected_modules.json`, `tests/`). Python is the canonical,
-  OpenID-certified implementation. Go and Rust are out of scope for this loop.
+  OpenID-certified implementation. Go and Rust are out of scope for this loop, except the runner edits row 15 needs.
 - The loop runs in its own worktree, `~/repos/identity-brain/worktrees/identity-model/ralph-identity-model-v5-conformance`. Never touch
   `~/repos/identity-brain/repos/jamescrowley321/identity-model`, `main`, `release/v5` itself, or another session's branches.
   Other sessions work in this repo, so fetch before every branch operation.
@@ -28,7 +28,7 @@ One ralph workstream per repo: don't run another identity-model loop alongside t
   - Rationale: `identity-brain/_bmad-output/planning-artifacts/sprint-change-proposal-2026-11-15.md`.
   - Stories with Given/When/Then: `.../planning-artifacts/epics/epic-identity-model-v5-conformance.md`.
   - Status lives in the issues, under epic identity-model#904.
-- Suite: `release-v5.3.6`, the latest release (row 1 moves the pin from `release-v5.3.4`).
+- Suite: `release-v5.3.6`, the latest release when row 1 moved the pin.
   Plan and module sources are at gitlab.com/openid/conformance-suite, tag `release-v5.3.6`, under
   `src/main/java/net/openid/conformance/` (`openid/client/`, `openid/client/logout/plan/`,
   `fapi2spfinal/`). Read the plan class before writing a config or manifest. Never guess
@@ -47,22 +47,30 @@ None. The fix PRs this loop first waited on (#1121, #1124, #1126, #1128, #1129, 
 
 Work top to bottom, one story per PR, each PR stacked on the previous one. The issue holds the
 acceptance criteria, and the issue wins over this table. Rows from the first queue that shipped
-are not repeated: #1138, #1139 and #880 (closed), and #1149 (`5.0.0a1`, cut).
+are not repeated: #1138, #1139 and #880 (closed), and #1149 (`5.0.0a1`, cut). Rows 1 to 6 are
+in the ledger too, so the numbers below match it.
+
+This queue is phase 1 of 5.0. Phase 2 is the `identity-model-v5-layers` loop, which moves the
+public API to the protocol and flows layers one capability at a time. It does not start until
+this queue is finished and merged, because these plans are what show that a refactor step broke
+nothing.
 
 | # | Issue | Story | Branch type |
 |---|---|---|---|
-| 1 | #1335 | Every local plan on suite `release-v5.3.6`; manifests match its module lists | `test(conformance)` |
-| 2 | #1131 (Python part only) | Typed reason granularity in the manifests; the dormant plans it lists | `feat(py)` + `test(conformance)` |
-| 3 | #473 | Logout evidence on 5.3.6: confirm what `conformance-dynamic-logout` already proves on `release/v5`, finish the rest, close with evidence | `test(conformance)` |
-| 4 | #1082 | One owner per committed evidence file | `ci(conformance)` |
-| 5 | #1144 | Refreshed ID token continuity (OIDC Core §12.2) and the refresh-token modules | `feat(py)` + `test(conformance)` |
-| 6 | #1334 | The remaining code-flow modules no plan covers (the refresh ones ship in row 5) | `test(conformance)` |
+| 6.1 | #1353 | MAC-signed ID Token with the client secret, opt-in; `invalid-sig-hs256`. In progress: resume the branch in the ledger | `feat(py)` + `test(conformance)` |
+| 6.2 | #1354 | UserInfo token in the request body (RFC 6750 §2.2); `userinfo-bearer-body` | `feat(py)` + `test(conformance)` |
+| 6.3 | #1355 | mTLS endpoint aliases outside FAPI; `mtls-endpoint-aliases` | `test(conformance)` |
 | 7 | #1141 | Config plan per client auth method, plus the Comprehensive RP plan | `test(conformance)` |
 | 8 | #1329 → #1142 | The FAPI 2.0 variants the owner chose, then run them | `test(conformance)` |
 | 9 | #1330 | The dynamic plan's declared skips, as the owner decided | `docs(conformance)` or `feat(py)` |
 | 10 | #1143 | Hybrid RP plan, all three response types, plus the Hybrid RP-Initiated and Back-Channel Logout plans (owner, 2026-12-26: Hybrid is a target, Implicit is not) | `test(conformance)` |
 | 11 | #1343 | Front-Channel Logout RP (core + fastapi route), headless browser in the harness, its basic and hybrid plans | `feat(py)` + `feat(fastapi)` + `test(conformance)` |
 | 12 | #1344 | Session Management RP (core + fastapi RP iframe), its basic and hybrid plans; needs row 11's browser | `feat(py)` + `feat(fastapi)` + `test(conformance)` |
+| 13 | #1356 | The `max_age` rejection carries `TokenValidationErrorKind.AUTH_TIME` | `fix(py)` |
+| 14 | #1350 | One typed error for a malformed original `auth_time` | `fix(py)` |
+| 15 | #1342 | Shared vectors for refresh continuity (§12.2). Python claims them; Go and Rust runners get only what they need to load them and mark a known gap | `test(spec)` |
+| 16 | #1339 | Keycloak back-channel logout live test runs without an env opt-in | `test(py)` |
+| 17 | #886 | Mutation-gate the ID Token modules before the refactor moves them (#1352 is a duplicate) | `fix(tools)` |
 
 **Owner-gated rows (8, 9).** Build only once a `jamescrowley321` comment on the issue states
 the decision. Until then publish `build.blocked` with "waiting on owner decision on #<n>", and
@@ -132,8 +140,8 @@ algorithm check, the 401/403 split) is not built, whoever wrote it: stop the sto
 - Stage explicit paths. Never `git add -A` / `git add .`.
 - Errors are typed (enums/variants), never magic strings. Manifest reasons map to typed kinds.
   No inline `# noqa`; no CVE ignores.
-- Spec MUSTs are unconditional, with no option to turn them off. Hardening beyond the spec is
-  opt-in and off by default.
+- Every spec MUST is enforced by default. Don't add a switch that turns one off: those belong to
+  the refactor and its approved design. Hardening beyond the spec is opt-in and off by default.
 - The harness never re-implements a check the library offers; it calls the library.
 - A negative module passes only on its specific expected reason. Never widen a manifest entry,
   add an allowlist entry or mark a module `accept` to get green. A justified allowlist entry
