@@ -16,7 +16,7 @@ story starts.
 
 py-identity-model 5.0 ships with the public API the design spec describes: two public modules,
 `py_identity_model.protocol` and `py_identity_model.flows`, with imports going one way
-(flows → protocol), and the gaps the gap tables found are closed. Planning issue:
+(flows → protocol), and the gaps its story issues list are closed. Planning issue:
 identity-brain#186.
 
 ## The design (overrides anything below)
@@ -25,29 +25,28 @@ Read these on every story, from the story's parent branch:
 
 - `spec/design.md`: the layers, the flow shape, the callback order, the two independent fields
   for client authentication and token binding, the one error rule, the algorithm policy.
-- `spec/design-python-api.md`: every public name and signature in the two modules, and where
-  each of the old names went.
-- `spec/api/*.json` and `spec/api/examples/`: per capability, the types (JSON Schema), the
-  order of the checks and how each failure arrives, with worked examples. Where a capability
-  has a file there, it wins over the Python listing.
-- `spec/gaps/*.md`: one table per capability, the evidence behind the fix stories.
+- `spec/scope-5.0.md`: what is in 5.0 and what is later, and every switch with its default.
+
+They hold decisions only. Neither describes the code nor lists signatures: running tests and
+conformance plans are the source of truth for what the library does, and the story's issue says
+what is wrong today and which test proves it fixed.
 
 Rules that follow from them:
 
-- **No public API beyond the story's issue.** A story adds, renames or removes exactly the
-  public names and signatures its issue lists, which match `spec/design-python-api.md`. If the
-  work needs a public name, parameter, return type or exception the issue does not list:
-  `build.blocked` with the exact addition needed. Do not add it, and do not work around it
-  with a private name that callers must import.
+- **A story settles its own public names and signatures**, within the two documents. Build the
+  names its issue lists; choose any others the work needs, as few as will do, and match the names
+  already in `protocol` and `flows`. List every one under "Public API" in the PR: the owner
+  approves them there. Never leave callers importing a private name. Publish `build.blocked` only
+  when the work must depart from the two documents, with the exact departure.
 - **5.0 is a clean break.** No re-export of an old name, no alias, no deprecation shim.
   `core/` is private; nothing public imports from it by name.
 - **Protocol** functions take everything as arguments and remember nothing. **Flows** own
   anything that depends on an earlier step (`state`, `nonce`, expected issuer, PKCE verifier,
   DPoP key and server nonce) and make the trust decisions. Middleware makes none.
 - **The specification is the default** (James, 2026-12-24). Every check it requires is on unless
-  the caller turns it off with a named switch. Add a switch only when the design on
-  `release/v5` and the story's issue both name it; otherwise there is none. Hardening beyond the
-  spec is opt-in and off by default.
+  the caller turns it off with a named switch. The switches are the ones the two documents name;
+  a story that needs another is a departure (`build.blocked`). Hardening beyond the spec is
+  opt-in and off by default.
 - **A failed check cannot turn into a truthy value.** It raises; see `spec/design.md` for the one
   error rule.
   Provider deviations are named extensions that say which rule they relax.
@@ -55,8 +54,8 @@ Rules that follow from them:
 ## Context
 
 - Repo: `jamescrowley321/identity-model` (Python in `py/`, Go in `go/`, Rust in `rust/`,
-  shared contracts in `spec/`). **This loop is Python only.** Go and Rust follow from the
-  approved contract under identity-brain#164; a story never edits `go/` or `rust/` except to
+  shared vectors in `spec/`). **This loop is Python only.** Go and Rust follow from the
+  approved design under identity-brain#164; a story never edits `go/` or `rust/` except to
   keep their vector runners claiming a new shared vector (strict known-gap, linked to an issue).
 - The loop runs in its own worktree
   `~/repos/identity-brain/worktrees/identity-model/ralph-identity-model-v5-layers`. Never touch
@@ -66,9 +65,10 @@ Rules that follow from them:
 - **Stack root: `release/v5`.** identity-model#915 (`release/v5` → `main`) ships 5.0.0. The
   loop never merges. The owner merges each PR bottom-up into `release/v5` with a merge commit.
 - **Gate (Stacker checks both on `build.start`, before anything else):**
-  1. *Design approved.* `spec/design.md` and `spec/design-python-api.md` are on
-     `origin/release/v5` (`git ls-tree --name-only origin/release/v5 spec/`). Missing →
-     `LOOP_COMPLETE` with "blocked: design spec not merged".
+  1. *Design approved.* identity-model#1313 is `MERGED`, and `spec/design.md` and
+     `spec/scope-5.0.md` are on `origin/release/v5`
+     (`git ls-tree --name-only origin/release/v5 spec/`). Otherwise → `LOOP_COMPLETE` with
+     "blocked: design spec not merged".
   2. *Conformance phase finished.* Read the conformance loop's ledger, `.ralph/stack-ledger.md`
      in `~/repos/identity-brain/worktrees/identity-model/ralph-identity-model-v5-conformance`,
      or its newest copy under `~/repos/identity-brain/loop-logs/identity-model/identity-model-v5-conformance/`.
@@ -82,15 +82,14 @@ Rules that follow from them:
 
 ## Queue
 
-Tracking issue: identity-model#1318, which lists all 23 stories in order, each with the `spec/api` contract files it implements. Rows are added
-here as their issues are written and approved; the loop builds only the rows below.
+Tracking issue: identity-model#1318, which lists all 22 stories in order. Rows are added here as
+their issues are written and approved; the loop builds only the rows below.
 
 | # | Issue | Story | Tier | Notes |
 |---|---|---|---|---|
 | 1 | identity-model#1319 | The four modules (`protocol`, `protocol.aio`, `flows`, `flows.aio`), the import-direction check and the `__all__` parity test | std | Moves nothing. `refactor(py)`. May wire the check into `Makefile`, `.pre-commit-config.yaml` and `.github/workflows/ci.yml` |
 | 2 | identity-model#1320 `!` | Errors, configuration and transport exported from `protocol`; two unused exception classes removed | std | Same objects as today's top-level names |
 | 3 | identity-model#1321 `!` | The process-wide default validation cache and the global counters removed; `cache` has no default | deep | Does not touch the default HTTP client |
-| 4 | identity-model#1327 | A validator for the `spec/api` contract files and their examples, under `tools/`, with a make target and a CI job | std | Not Python library code: `ci(spec)`. Tests go in `tools/tests/` (`make test-tools`). Touches nothing under `py/` |
 
 When the last row ships and no later row exists, Stacker publishes `LOOP_COMPLETE` with
 "queue empty: next rows not yet written".
@@ -100,16 +99,14 @@ When the last row ships and no later row exists, Stacker publishes `LOOP_COMPLET
 
 Work top to bottom, one story per PR, each PR stacked on the previous one. Breaking stories
 (marked `!`) need `!` in the commit type and a `BREAKING CHANGE:` footer. The issue holds the
-acceptance criteria and the public names; the issue wins over this table.
+acceptance criteria; it wins over this table.
 
 A large story may be split into consecutive PRs on the stack: file the extra pieces as
-sub-issues of the story's issue, and record each piece as its own ledger row. A split never
-changes the public names the issue lists.
+sub-issues of the story's issue, and record each piece as its own ledger row.
 
-Out of scope: Go and Rust library changes, new protocol features, anything a gap table sorts
-into 5.1, identity-model#1084 unless a queue row names it. A gap found along the way that no
-row covers: file an issue (rule, spec section, design section), add a row to the gap table in
-the same PR, and don't build it.
+Out of scope: Go and Rust library changes, new protocol features, anything `spec/scope-5.0.md`
+puts later than 5.0, identity-model#1084 unless a queue row names it. A gap found along the way
+that no row covers: file an issue (rule, spec section, design section), and don't build it.
 
 Certification rules: never press "Publish for certification", and never run the hosted
 workflow with `publish` set to anything but `none`.
@@ -118,12 +115,12 @@ workflow with `publish` set to anything but `none`.
 
 - **Move stories** (a capability moves into `protocol` or `flows`): behaviour does not change.
   Tests move with the code and keep passing; the only edits to a test are its imports and the
-  names the issue renames. A test that needs any other edit means behaviour changed: stop and
+  names the story renames. A test that needs any other edit means behaviour changed: stop and
   check the issue.
-- **Fix stories** (a gap row): failing test first. Add a shared vector in `spec/vectors/`
+- **Fix stories** (a gap the issue lists): failing test first. Add a shared vector in `spec/vectors/`
   (normative JSON) for the accept and reject cases, so no language can bring the problem back;
   the Python runner claims it, Go and Rust claim it as a strict known-gap linked to the
-  issue. Update the gap-table row in the same PR to say what the code does now.
+  issue.
 - **Import direction.** After the first story, CI fails when `protocol` imports `flows`, or
   when a public module imports a private one in the wrong direction. Never widen that check's
   allowlist to get green; remove entries as stories clear them.
@@ -133,17 +130,19 @@ workflow with `publish` set to anything but `none`.
   `expected_modules.json` to get green: a module that changes outcome means behaviour changed. A
   fix story whose issue changes a reason name may change that name, and says so in the PR.
 - **Docs.** Every breaking story adds its entry to `docs/upgrade-v5.md` (old name → new name,
-  or old behaviour → new) and fixes the `docs/**` pages it makes stale.
+  or old behaviour → new).
+- **Leave nothing false behind.** A story that makes a line in `AGENTS.md`, `CLAUDE.md`, `docs/**`
+  or `spec/contract/` false fixes that line in the same PR.
 
 ## File ownership
 
-This loop may create or edit only: `py/src/**`, `py/packages/**`, `spec/**`, `docs/**`, and the harness calls
-in `conformance/**` that "Story shape" allows. The
+This loop may create or edit only: `py/src/**`, `py/packages/**`, `spec/**`, `docs/**`, the lines
+in `AGENTS.md` and `CLAUDE.md` files that the story makes false, and the harness calls
+in `conformance/**` that "Story shape" allows. `spec/design.md` and `spec/scope-5.0.md` change
+only on the owner's word. The
 first story may also edit `Makefile`, `.pre-commit-config.yaml` and `.github/workflows/ci.yml`,
 only to wire the import-direction check into the existing lint target and job. Never another workflow, `py/pyproject.toml` dependencies (a story that
-truly needs one: `build.blocked` with the reason), or repo tooling under `tools/`, except
-the row for identity-model#1327, which may add its one script under `tools/`, its tests under
-`tools/tests/`, a `Makefile` target and one job step in `.github/workflows/ci.yml`. Revert
+truly needs one: `build.blocked` with the reason), or repo tooling under `tools/`. Revert
 `py/uv.lock` after `make lint` unless dependencies changed.
 
 ## Stacking
@@ -236,7 +235,7 @@ Stacked on #<parent PR>    (omit when base = release/v5)
 <what callers must change; matches the docs/upgrade-v5.md entry>
 
 ## Public API
-<every public name added, renamed or removed, each as listed in the issue; "none" for a fix with no API change>
+<every public name added, renamed or removed, with its signature; mark the ones the issue did not list, for the owner to approve; "none" for a fix with no API change>
 
 ## Conformance
 <the plans run locally and their results; the harness calls moved to the new names, or "none">
