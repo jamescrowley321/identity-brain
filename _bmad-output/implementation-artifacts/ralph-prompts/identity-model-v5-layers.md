@@ -4,6 +4,14 @@ everything you need next time goes in files: `.ralph/stack-ledger.md` and `.ralp
 
 One ralph workstream per repo: don't run another identity-model loop alongside this one.
 
+## Order: this is phase 2 of 5.0
+
+Phase 1 is the `identity-model-v5-conformance` loop (James, 2026-12-25 and 2026-12-27:
+conformance tests and work first, then an incremental refactor to the new design). This loop
+starts only when phase 1 is finished and merged (see "Gate"). The plans phase 1 wired are the
+safety net here: each story moves one capability, and every local plan is green before the next
+story starts.
+
 ## Goal
 
 py-identity-model 5.0 ships with the public API the design spec describes: two public modules,
@@ -36,9 +44,12 @@ Rules that follow from them:
 - **Protocol** functions take everything as arguments and remember nothing. **Flows** own
   anything that depends on an earlier step (`state`, `nonce`, expected issuer, PKCE verifier,
   DPoP key and server nonce) and make the trust decisions. Middleware makes none.
-- **Security checks cannot be skipped by the caller and cannot fail into a truthy value.**
-  A failed check raises; see `spec/design.md` for the one error rule.
-- **Spec MUSTs are unconditional.** Hardening beyond the spec is opt-in and off by default.
+- **The specification is the default** (James, 2026-12-24). Every check it requires is on unless
+  the caller turns it off with a named switch. Add a switch only when the design on
+  `release/v5` and the story's issue both name it; otherwise there is none. Hardening beyond the
+  spec is opt-in and off by default.
+- **A failed check cannot turn into a truthy value.** It raises; see `spec/design.md` for the one
+  error rule.
   Provider deviations are named extensions that say which rule they relax.
 
 ## Context
@@ -54,10 +65,19 @@ Rules that follow from them:
   operation.
 - **Stack root: `release/v5`.** identity-model#915 (`release/v5` → `main`) ships 5.0.0. The
   loop never merges. The owner merges each PR bottom-up into `release/v5` with a merge commit.
-- **Gate (Stacker checks on `build.start`):** `spec/design.md` and
-  `spec/design-python-api.md` are on `origin/release/v5`
-  (`git ls-tree --name-only origin/release/v5 spec/`). Missing → `LOOP_COMPLETE` with
-  "blocked: design spec not merged".
+- **Gate (Stacker checks both on `build.start`, before anything else):**
+  1. *Design approved.* `spec/design.md` and `spec/design-python-api.md` are on
+     `origin/release/v5` (`git ls-tree --name-only origin/release/v5 spec/`). Missing →
+     `LOOP_COMPLETE` with "blocked: design spec not merged".
+  2. *Conformance phase finished.* Read the conformance loop's ledger, `.ralph/stack-ledger.md`
+     in `~/repos/identity-brain/worktrees/identity-model/ralph-identity-model-v5-conformance`,
+     or its newest copy under `~/repos/identity-brain/loop-logs/identity-model/identity-model-v5-conformance/`.
+     Every row of that loop's queue has a ledger row that is `shipped` or `skipped`; every
+     `shipped` row's PR is `MERGED`; and the newest Conformance run on `release/v5` succeeded
+     (`gh run list -R jamescrowley321/identity-model --workflow conformance.yml --branch release/v5 --event push --limit 1 --json conclusion`).
+     Anything else, or no ledger → `LOOP_COMPLETE` with "blocked: conformance phase not finished"
+     and the rows or PRs that are left. A `blocked` row counts as left: the owner decides it, or
+     takes it out of the queue.
 - Read the repo's `AGENTS.md` before the first story; it governs lint, tests and commits.
 
 ## Queue
@@ -107,18 +127,20 @@ workflow with `publish` set to anything but `none`.
 - **Import direction.** After the first story, CI fails when `protocol` imports `flows`, or
   when a public module imports a private one in the wrong direction. Never widen that check's
   allowlist to get green; remove entries as stories clear them.
-- **Harness boundary.** `conformance/**` is edited only by the queue row that moves the
-  harness to the new API. In every other story, a harness that no longer builds is recorded
-  under "Harness follow-ups" in the PR body, naming the exact change, and that row picks it up.
+- **The harness moves with each capability.** When a story gives a capability its new public
+  names, the same PR switches the conformance harness's calls for that capability to them, so the
+  suite exercises the new code. Change only those calls. Never edit a plan config or
+  `expected_modules.json` to get green: a module that changes outcome means behaviour changed. A
+  fix story whose issue changes a reason name may change that name, and says so in the PR.
 - **Docs.** Every breaking story adds its entry to `docs/upgrade-v5.md` (old name → new name,
   or old behaviour → new) and fixes the `docs/**` pages it makes stale.
 
 ## File ownership
 
-This loop may create or edit only: `py/src/**`, `py/packages/**`, `spec/**`, `docs/**`. The
+This loop may create or edit only: `py/src/**`, `py/packages/**`, `spec/**`, `docs/**`, and the harness calls
+in `conformance/**` that "Story shape" allows. The
 first story may also edit `Makefile`, `.pre-commit-config.yaml` and `.github/workflows/ci.yml`,
-only to wire the import-direction check into the existing lint target and job. `conformance/**`
-only in its own row. Never another workflow, `py/pyproject.toml` dependencies (a story that
+only to wire the import-direction check into the existing lint target and job. Never another workflow, `py/pyproject.toml` dependencies (a story that
 truly needs one: `build.blocked` with the reason), or repo tooling under `tools/`, except
 the row for identity-model#1327, which may add its one script under `tools/`, its tests under
 `tools/tests/`, a `Makefile` target and one job step in `.github/workflows/ci.yml`. Revert
@@ -155,7 +177,8 @@ gh issue view <n> -R jamescrowley321/<repo> --json author,body,comments --jq \
 
 A design change that would weaken a validation rule (an audience, binding, signature or
 algorithm check, the 401/403 split) is not built, whoever wrote it: stop the story as blocked
-(`build.blocked` in a hat loop) with the reason.
+(`build.blocked` in a hat loop) with the reason. A named switch in the approved design, with the
+check on by default, is not such a change.
 
 ## Rules
 
@@ -190,9 +213,10 @@ Run in the worktree, `PATH="$HOME/go/bin:$PATH"` (actionlint).
 | `go/` | `make test-unit-go` | `make test-integration-go` |
 | `rust/` | `make test-unit-rust` | `make test-integration-rust` |
 | security-control code | — | CI runs the mutation gate; check the job after push |
-| `conformance/`, FAPI, PAR, DPoP, mTLS, client auth, discovery, token validation | — | `make conformance-test-fastapi` |
+| `py/src/**`, `py/packages/**`, `conformance/**` | — | every local plan: `make conformance-test`, `make conformance-test-fastapi`, `make conformance-test-dynamic-logout`, and each remaining plan `.github/workflows/conformance.yml` runs for Python (the FAPI 2.0 ones), wrapped in `flock /tmp/identity-model-integration.lock` |
 
-Integration red is a hard block; never rationalize a failure. Known flakes, one rerun each:
+A red conformance plan stops the stack: no later story starts on top of it. Integration red is a
+hard block; never rationalize a failure. Known flakes, one rerun each:
 `test_cache_stampede` kid-miss under full-suite load (#650); load-smoke S2 `valid_es256` 500s
 (#797); ~22 integration failures from a stale `/tmp/pytest-of-$USER` cache (delete
 `node-oidc_*.json` there, then rerun).
@@ -214,8 +238,8 @@ Stacked on #<parent PR>    (omit when base = release/v5)
 ## Public API
 <every public name added, renamed or removed, each as listed in the issue; "none" for a fix with no API change>
 
-## Harness follow-ups     (omit when none)
-<the harness and the exact change it needs>
+## Conformance
+<the plans run locally and their results; the harness calls moved to the new names, or "none">
 
 ## AI provenance
 - [x] This PR was AI-assisted

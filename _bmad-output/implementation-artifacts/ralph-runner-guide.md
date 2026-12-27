@@ -40,7 +40,9 @@ The directory is authoritative; this table was read from it on 2026-12-08. Which
 | `identity-model-contract.md` | hats | Re-base Go and Rust on the Python 5.0 contract | identity-model |
 | `identity-model-cert-go.md`, `identity-model-cert-rust.md` | hats | OIDF RP certification for Go and Rust, continuing through every RP plan; run side by side with `RALPH_CLONE=1` | identity-model |
 | `identity-model-parity-1.md`, `identity-model-parity-2.md` | hats | Cross-language parity: enforcement, Python and semantics; then Go and Rust | identity-model |
-| `identity-model-v5-conformance.md`, `identity-model-v5-fapi.md` | hats | py 5.0 conformance coverage and FAPI completeness | identity-model |
+| `identity-model-v5-conformance.md` | hats | py 5.0, phase 1: conformance coverage. Runs first | identity-model |
+| `identity-model-v5-layers.md` | hats | py 5.0, phase 2: incremental move to the protocol and flows layers. Its gate holds it until phase 1 is merged | identity-model |
+| `identity-model-v5-fapi.md` | hats | py 5.0 FAPI completeness | identity-model |
 | `identity-model-go-rust-parity.md` | phases | Go/Rust catch-up: Rust extended tier, Go advanced tier, cross-language fixes | identity-model |
 | `pim-conformance-evidence.md` | phases | Make the hosted OIDF suite the CI standard, then evidence for the next certification round | identity-model |
 | `pim-fapi2-hardening.md` | phases | FAPI 2.0 RP gating items (`private_key_jwt`, RFC 9207) and the JWKS cache | identity-model |
