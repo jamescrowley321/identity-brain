@@ -82,17 +82,36 @@ Rules that follow from them:
 
 ## Queue
 
-Tracking issue: identity-model#1318, which lists all 22 stories in order. Rows are added here as
-their issues are written and approved; the loop builds only the rows below.
+Tracking issue: identity-model#1318, which lists all 22 stories in order. The owner
+approves the rows by merging them here; the loop builds only the rows below.
 
 | # | Issue | Story | Tier | Notes |
 |---|---|---|---|---|
 | 1 | identity-model#1319 | The four modules (`protocol`, `protocol.aio`, `flows`, `flows.aio`), the import-direction check and the `__all__` parity test | std | Moves nothing. `refactor(py)`. May wire the check into `Makefile`, `.pre-commit-config.yaml` and `.github/workflows/ci.yml` |
 | 2 | identity-model#1320 `!` | Errors, configuration and transport exported from `protocol`; two unused exception classes removed | std | Same objects as today's top-level names |
 | 3 | identity-model#1321 `!` | The process-wide default validation cache and the global counters removed; `cache` has no default | deep | Does not touch the default HTTP client |
+| 4 | identity-model#1372 `!` | Discovery and JWKS | deep | First story to add named switches |
+| 5 | identity-model#1373 `!` | JWT access token validation with a profile | deep | Needs identity-model#1371 merged into `release/v5` |
+| 6 | identity-model#1374 `!` | ID Token and Logout Token validation, one configuration type each | deep | Needs identity-model#1371 merged into `release/v5` |
+| 7 | identity-model#1375 `!` | Resource-server binding checks | deep |  |
+| 8 | identity-model#1083 `!` | Client authentication and token binding as two fields | deep | Follow the 5.0 section of the issue. Needs an owner decision first (see "Waiting for the owner" in the issue). Not there yet: `build.blocked` |
+| 9 | identity-brain#191 `!` | The algorithm policy | deep | Python part only; follow the 5.0 section of the issue. Needs an owner decision first (see "Waiting for the owner" in the issue). Not there yet: `build.blocked` |
+| 10 | identity-model#1376 `!` | The token endpoint, DPoP proofs, and the nonce out of the key | deep |  |
+| 11 | identity-model#1377 `!` | Token exchange and the device grant | deep |  |
+| 12 | identity-model#1090 `!` | Introspection and revocation | deep | Follow the 5.0 section of the issue |
+| 13 | identity-model#1378 `!` | UserInfo, with signed responses verified | deep |  |
+| 14 | identity-model#1379 `!` | Pushed authorization requests and dynamic registration | deep |  |
+| 15 | identity-model#1380 `!` | Building the authorization request, and the two logout functions | deep | Needs an owner decision first (see "Waiting for the owner" in the issue). Not there yet: `build.blocked` |
+| 16 | identity-model#1381 `!` | Parsing the authorization response | deep |  |
+| 17 | identity-model#1382 `!` | FAPI validators to `protocol` | deep |  |
+| 18 | identity-model#1383 `!` | The authorization code flow, start and complete | deep | The largest story; splitting it is expected |
+| 19 | identity-model#1135 `!` | The fastapi login router on `flows` | deep | Follow the 5.0 section of the issue |
+| 20 | identity-model#1384 `!` | The fastapi resource-server middleware and WebSocket authenticator | deep |  |
+| 21 | identity-model#1385 | The conformance harness on the new surface | std | `test(conformance)`. No expected outcome changes |
+| 22 | identity-model#1386 `!` | Remove the old surface, rename the private packages, write the upgrade guide | std | May edit paths outside the usual files; see "File ownership" |
 
 When the last row ships and no later row exists, Stacker publishes `LOOP_COMPLETE` with
-"queue empty: next rows not yet written".
+"queue empty".
 
 `Tier` picks the Builder: `std` (Opus 5.5) for a story that moves code and changes no behaviour,
 `deep` (Fable 5.2) for a story that changes a security check, a signature or a flow.
@@ -142,7 +161,10 @@ in `conformance/**` that "Story shape" allows. `spec/design.md` and `spec/scope-
 only on the owner's word. The
 first story may also edit `Makefile`, `.pre-commit-config.yaml` and `.github/workflows/ci.yml`,
 only to wire the import-direction check into the existing lint target and job. Never another workflow, `py/pyproject.toml` dependencies (a story that
-truly needs one: `build.blocked` with the reason), or repo tooling under `tools/`. Revert
+truly needs one: `build.blocked` with the reason), or repo tooling under `tools/`.
+Two exceptions: identity-model#1385 may edit any harness code in `conformance/**`, but no plan config
+and no expected outcome. identity-model#1386 may edit any file that names a path or import it renames
+(including `tools/`, `Makefile`, `py/pyproject.toml` and examples), changing only that name. Revert
 `py/uv.lock` after `make lint` unless dependencies changed.
 
 ## Stacking
