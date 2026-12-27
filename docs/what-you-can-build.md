@@ -166,9 +166,9 @@ The [program map](roadmap.md) links each to its tracking issue.
 - **Cross-language parity.** Closing the Go and Rust gaps above, in the order the
   capability matrix lists them.
 - **Certification breadth.** Dynamic RP, RP-Initiated Logout and Back-Channel Logout are
-  implemented and pass locally, but had no hosted-suite results on 2026-12-08; the hosted OIDF
-  suite is the standing conformance standard. Tracked in identity-model#473 and
-  identity-model#607. See [OIDC certification analysis](oidc-certification-analysis.md).
+  implemented and pass locally, but had no hosted-suite results on 2026-12-08. Since
+  2026-12-25 the order is local suite first, then hosted, then certification against the 5.0
+  release. Tracked on identity-model's `5.0` milestone (identity-model#1332 for logout). See [OIDC certification analysis](oidc-certification-analysis.md).
 - **Injected configuration.** Callers pass a plain settings object in; the library never
   reads the environment on its own. Optional helpers build settings from environment
   variables or any mapping, and callers can write their own. Tracked in

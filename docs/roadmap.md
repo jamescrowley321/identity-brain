@@ -30,6 +30,8 @@ says where it stands. See [`status.md`](https://github.com/jamescrowley321/ident
 **Goal.** A credible, certified, multi-language open-source identity library.
 
 **Done looks like.** Certification breadth grows and cross-language parity holds.
+On 2026-12-24 breadth had not grown since the three certifications of 2 July 2026, although
+the logout and FAPI 2.0 plans pass on the local suite (identity-brain#196).
 
 This is the flagship and where nearly all momentum is. The repo consolidated: `py/ go/
 rust/ node/ spec/ infra/ conformance/` behind one harness. Python is OpenID-certified (Basic +
@@ -50,7 +52,7 @@ copy of this table, which showed Rust without revocation or token exchange, was 
 5.x design follow-ups `#1069`) · parity `#573` · test hardening `#614` (`#607`–`#613`) ·
 injected config `#751` · token harness `#462` · OIDC spec-citation correctness `#852`
 (`#853`–`#861`) · Cognito live provider `#843` (`#844`–`#850`) · FAPI 2.0 hardening `#476` ·
-RP certification `#242` · RAR `#220` · CIBA `#217` · security gates `#633`, `#642`, `#643` ·
+RP certification `#242` (conformance for 5.0: the `5.0` milestone) · RAR `#220` · CIBA `#217` · security gates `#633`, `#642`, `#643` ·
 Cloudflare Access as a live provider and Workers as a runtime `#1033` (`#1034`–`#1038`).
 Which issues belong to which epic: [`status.md`](https://github.com/jamescrowley321/identity-brain/blob/main/_bmad-output/implementation-artifacts/status.md).
 
@@ -62,8 +64,12 @@ certification loops. The
 lists them; the `ralph-status` skill says which are running. One loop per repository at a
 time, unless it is launched with its own clone (`RALPH_CLONE=1`).
 
-**Standing decision.** The hosted OIDF suite is the conformance standard; see
-[`oidc-certification-analysis.md`](oidc-certification-analysis.md).
+**Standing decision (revised 2026-12-25).** Conformance work goes into 5.0, local first:
+every in-scope plan passes end to end on the local Docker OIDF suite, then runs on the hosted
+suite, then is submitted for certification against the 5.0 release. Local coverage widens
+before 5.0 refactor code lands, and that code merges only with every plan green. The issues
+are on identity-model's `5.0` milestone. Hybrid and Implicit RP are not certification
+targets (RFC 9700). See [`oidc-certification-analysis.md`](oidc-certification-analysis.md).
 
 ---
 

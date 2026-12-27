@@ -1,7 +1,7 @@
 ---
 title: "OIDC/OAuth 2.0 Certification Analysis for py-identity-model"
 sidebar_label: "OIDC certification"
-description: "Certification status, the standing decision that the hosted OIDF suite is the conformance standard, and the profile expansion plan."
+description: "Certification status, the standing decision that conformance passes on the local OIDF suite first and the hosted suite second, and the profile expansion plan."
 status: current
 last_verified: 2026-12-08
 ---
@@ -26,7 +26,24 @@ last_verified: 2026-12-08
 > Certification Policy. Current focus is **§6 Phase 4 — expand profiles**
 > (see §8, added 2026-07-07). Tracking: identity-model#242.
 
-> ## Standing decision — the hosted suite is the conformance standard (2026-09-15)
+> ## Standing decision — local suite first, then hosted (revised 2026-12-25)
+>
+> The 2026-09-15 decision below made the hosted suite the gate of record. On 2026-12-24 and
+> 2026-12-25 the owner revised the order for the plans not yet certified (dynamic, logout,
+> FAPI 2.0):
+>
+> 1. Every in-scope plan passes end to end on the **local Docker suite** first.
+> 2. Only then does it run on the **hosted suite**, with `publish: none`.
+> 3. Certifications are submitted against the **5.0 release**, not the code before the
+>    5.0 refactor.
+>
+> Local coverage widens before 5.0 refactor code lands, and that code merges only with every
+> plan green. The issues are on identity-model's `5.0` milestone: identity-model#1328, #607,
+> #1334, #1329, #1330 and #1145 (local), then #1332 and #1333 (hosted and certification).
+> The three certified plans keep their existing hosted runs. The program-level gap is
+> identity-brain#196.
+>
+> ## Original decision — the hosted suite is the conformance standard (2026-09-15)
 >
 > CI runs conformance against the **hosted** OIDF suite at
 > `https://www.certification.openid.net`. The local Docker suite
@@ -93,8 +110,8 @@ For py-identity-model as an RP/client library (state as of 2026-07-07; the three
 | **Dynamic RP** | `oidcc-client-dynamic-certification-test-plan` | ⏳ Implemented, not yet certified — `register_client` ships; `conformance/configs/dynamic-rp.json` exists (#216) |
 | **RP-Initiated Logout RP** | `oidcc-client-rp-initiated-logout-certification-test-plan` | ⏳ Implemented, not yet certified — `build_end_session_url` ships; `conformance/configs/rpinitiated-logout-rp.json` exists (#214) |
 | **Back-Channel Logout RP** | `oidcc-client-backchannel-logout-certification-test-plan` | ⏳ Implemented, not yet certified — `validate_logout_token` ships; `conformance/configs/backchannel-logout-rp.json` exists (#442) |
-| **Hybrid RP** | `oidcc-client-hybrid-certification-test-plan` | ❌ Dropped — deprecated in OAuth 2.1 |
-| **Implicit RP** | `oidcc-client-implicit-certification-test-plan` | ❌ Dropped — deprecated in OAuth 2.1 |
+| **Hybrid RP** | `oidcc-client-hybrid-certification-test-plan` | ❌ Not a target — RFC 9700 §2.1.2; an optional `code id_token` regression run is identity-model#1143 |
+| **Implicit RP** | `oidcc-client-implicit-certification-test-plan` | ❌ Not a target — RFC 9700 §2.1.2 (decided 2026-12-24) |
 | **Front-Channel Logout RP** | `oidcc-client-frontchannel-logout-certification-test-plan` | ❌ Dropped — browser-iframe; not applicable to a server-side library |
 | **Session Management RP** | `oidcc-client-session-management-certification-test-plan` | ❌ Dropped — requires `check_session_iframe` + browser `postMessage` |
 
