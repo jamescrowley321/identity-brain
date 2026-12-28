@@ -61,8 +61,10 @@ nothing.
 | 6.2 | #1354 | UserInfo token in the request body (RFC 6750 §2.2); `userinfo-bearer-body` | `feat(py)` + `test(conformance)` |
 | 6.3 | #1355 | mTLS endpoint aliases outside FAPI; `mtls-endpoint-aliases` | `test(conformance)` |
 | 7 | #1141 | Config plan per client auth method, plus the Comprehensive RP plan | `test(conformance)` |
-| 8 | #1329 → #1142 | The FAPI 2.0 variants the owner chose, then run them | `test(conformance)` |
-| 9 | #1330 | The dynamic plan's declared skips, as the owner decided | `docs(conformance)` or `feat(py)` |
+| 8.1 | #1083 | `FAPI2ClientProfile` takes the sender constraint separately from client auth, defaulting to today's derivation. Only that: the two fields on every request belong to the refactor | `feat(py)` |
+| 8.2 | #220 | `authorization_details` in the authorization request, only what the suite's `authorization_request_type=rar` modules need | `feat(py)` |
+| 8.3 | #1142 | Every FAPI 2.0 combination in the owner's decision on #1329. Split into consecutive PRs by plan. Close #1329's README part here | `test(conformance)` |
+| 9 | #1330 | The whole Dynamic RP profile: WebFinger discovery, and an opt-in unsigned request object sent by `request_uri`; no self-declared skips left | `feat(py)` + `test(conformance)` |
 | 10 | #1143 | Hybrid RP plan, all three response types, plus the Hybrid RP-Initiated and Back-Channel Logout plans (owner, 2026-12-26: Hybrid is a target, Implicit is not) | `test(conformance)` |
 | 11 | #1343 | Front-Channel Logout RP (core + fastapi route), headless browser in the harness, its basic and hybrid plans | `feat(py)` + `feat(fastapi)` + `test(conformance)` |
 | 12 | #1344 | Session Management RP (core + fastapi RP iframe), its basic and hybrid plans; needs row 11's browser | `feat(py)` + `feat(fastapi)` + `test(conformance)` |
@@ -72,14 +74,15 @@ nothing.
 | 16 | #1339 | Keycloak back-channel logout live test runs without an env opt-in | `test(py)` |
 | 17 | #886 | Mutation-gate the ID Token modules before the refactor moves them (#1352 is a duplicate) | `fix(tools)` |
 
-**Owner-gated rows (8, 9).** Build only once a `jamescrowley321` comment on the issue states
-the decision. Until then publish `build.blocked` with "waiting on owner decision on #<n>", and
-the next row is picked.
+**Rows 8 and 9 are decided** (owner, 2026-12-27, on #1329 and #1330): claim every FAPI 2.0
+combination the suite certifies for `plain_fapi`, and certify Dynamic RP. An unsigned request
+object is something the client may send when the caller asks for it. It is never the default, the
+FAPI profile never sends one, and nothing the library validates ever accepts `alg: none`.
 
 **Not on the stack.** #1328 (manifest checks on `main`) and #607's remaining nightly part (a
 scheduled run of the `release/v5` plans) target `main`, so they are separate PRs made outside
-this loop. Hosted runs, identity-model#1332
-and #1333, wait until every row above has shipped: no hosted run in this loop.
+this loop. Hosted runs, identity-model#1332,
+#1333 and #1365, wait until every row above has shipped: no hosted run in this loop.
 
 Notes:
 - #1131's Go/Rust shared-`kid` item and its Out-of-scope list belong to others (parity #1145,
