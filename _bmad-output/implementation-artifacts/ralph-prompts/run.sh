@@ -68,6 +68,24 @@ save_logs() {
 pid=$$
 ( trap '' INT HUP TERM; while kill -0 "$pid" 2>/dev/null; do sleep 5; done; save_logs ) </dev/null &
 if [[ -f "$hats" ]]; then
-  exec ralph run -c ralph.yml -H "$hats" --idle-timeout 0
+  # ralph (seen in 2.13.0) ignores the limits in a hats file and falls back to 100 iterations and
+  # 4 hours, so put the hats file's event_loop into the main config, where it does apply.
+  mkdir -p "$wt/.ralph"
+  config="$wt/.ralph/run-config.yml"
+  uv run --no-project --with pyyaml python - ralph.yml "$hats" "$config" <<'PY'
+import sys
+
+import yaml
+
+main, hats, out = sys.argv[1:]
+with open(main) as f:
+    config = yaml.safe_load(f)
+with open(hats) as f:
+    limits = yaml.safe_load(f).get("event_loop") or {}
+config["event_loop"] = {**(config.get("event_loop") or {}), **limits}
+with open(out, "w") as f:
+    yaml.safe_dump(config, f, sort_keys=False)
+PY
+  exec ralph run -c "$config" -H "$hats" --idle-timeout 0
 fi
 exec ralph run --idle-timeout 0
