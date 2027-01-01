@@ -22,7 +22,7 @@ where the two disagree, this file wins.
 
 ## Why
 
-James's verdict on #178 (2026-12-12): *"The brain as a system doesn't make sense."* Asked
+James's verdict on identity-brain#178 (2026-12-12): *"The brain as a system doesn't make sense."* Asked
 what was wrong, he named two things (2026-12-13):
 
 1. **The diagram doesn't make sense.** The concept map draws twelve boxes of different kinds
@@ -75,7 +75,7 @@ James (2026-12-14): the site "is making claims that aren't true"; verify every c
 landing page. Each was checked against the tree, GitHub or the workflow files. The new home
 page must not repeat a claim in the *Overstated* or *False* rows.
 
-| Claim on `/` (#178) | Checked against | Verdict | What the new page says instead |
+| Claim on `/` (identity-brain#178) | Checked against | Verdict | What the new page says instead |
 |---|---|---|---|
 | Code repos are cloned inside the hub | `repos/jamescrowley321/` holds 4 clones | True | Keep |
 | Status lives in issues "and nowhere else" | AGENTS.md; `status.md` has no status words; all 26 epics are mapped | True | Keep |
@@ -89,7 +89,7 @@ page must not repeat a claim in the *Overstated* or *False* rows.
 | Tracks "don't gate each other" | `roadmap.md`: one real coupling, the identity-stack pin on py-identity-model | Overstated | "Independent, apart from one dependency pin" |
 | "Four independent tracks behind an open-source identity library" (door) | Track 3 includes private `oss-admin`; Track 4 is agent-memory research, not the library | False | "Four tracks: the library, its proving ground, provider expertise, and a research track" |
 | "Reviewers read them cold" | `claude.yml`: lenses are subagents of one session, same model family, run only on `opened`/`ready_for_review`; the file itself says "not a merge gate … advice" | Overstated | "Every pull request gets a clean-context Claude review when it is opened; it is advice, from the same model family that writes most of the code. A second opinion from another model, in Codex or pi, happens sometimes and is meant to become routine (identity-brain#180)." Same correction on `concepts/fresh-context-review` (James, 2026-12-14) |
-| "Agents propose; a person merges" | All merges are made by James's account; #178 was merged by an agent at his explicit request | Overstated | "Agents propose; a person decides every merge" |
+| "Agents propose; a person merges" | All merges are made by James's account; identity-brain#178 was merged by an agent at his explicit request | Overstated | "Agents propose; a person decides every merge" |
 | Map: a merge → "the issue closes" | Of the last 20 merged PRs, 3 in identity-model and 6 in identity-stack closed an issue; keycloak-zitadel uses `Part of`, never `Closes` | False as drawn | Drop the edge; say issues are closed by the merge or by hand |
 | The concept map as "the brain as a system" | James (2026-12-13) | Doesn't make sense | Replaced by the cycle diagram |
 | (Omission) nothing supervises the loops | James (2026-12-13) | Missing | The supervising agent |
@@ -97,7 +97,7 @@ page must not repeat a claim in the *Overstated* or *False* rows.
 ## Goals, non-goals, anti-goals
 
 - **Goal.** A first-time visitor, after the home page, can explain to a colleague: one
-  person sets direction and merges; an agent supervises the loops for them; the loops do the work;
+  person sets direction and decides every merge; an agent supervises the loops for them; the loops do the work;
   and here is what moves between them.
 - **Goal.** James's actual routine is written down, step by step, with the command used at
   each step.
@@ -113,7 +113,7 @@ page must not repeat a claim in the *Overstated* or *False* rows.
 
 | Approach | Trade-off | |
 |---|---|---|
-| **A. Lead with the cycle, regroup everything under it** | About the size of #178; tells one story and keeps the per-concept pages someone copying the pattern needs | **Chosen (James, 2026-12-13)** |
+| **A. Lead with the cycle, regroup everything under it** | About the size of identity-brain#178; tells one story and keeps the per-concept pages someone copying the pattern needs | **Chosen (James, 2026-12-13)** |
 | B. Replace only the diagram, add a "how I use it" page | Cheapest, but the twelve-concept sidebar keeps telling the checklist story louder | Rejected |
 | C. One narrative home page, "a day in the brain" | Strongest story; demotes the concepts to a glossary and loses what each part is for | Rejected |
 
@@ -125,8 +125,8 @@ Top to bottom:
 
 1. **Title and definition, rewritten as a system.** Proposed lede: *"A brain is one
    repository where a person plans work across many repositories, and agents carry it out:
-   loops do the work, a supervising agent keeps them running, and the person reviews and
-   merges what comes back."* Sub-line unchanged: this one plans a multi-repo identity
+   loops do the work, a supervising agent keeps them running, and the person reviews what
+   comes back and decides every merge."* Sub-line unchanged: this one plans a multi-repo identity
    platform.
 2. **The cycle diagram** (replaces the concept map). Three horizontal bands, one per role,
    plus the planning cycle hanging off *Replan*. Every step box links to the page that
@@ -139,7 +139,7 @@ Top to bottom:
    | Step | What happens | Used |
    |---|---|---|
    | Resume | Rebuild where things stand from live state, not memory | `/resume-brain` |
-   | Go through PRs | Read the reviews, merge, send back or close; a merge closes the issue | GitHub, review bots |
+   | Go through PRs | Read the reviews, merge, send back or close; the issue is closed by the merge or by hand | GitHub, review bots |
    | Replan | Adjust the plan to what came back; enter the planning cycle when needed | BMAD skills, `docs/`, issues |
    | Launch loops | Start loops on the queue, then open a session (Claude Code, Codex or pi) to supervise them | `run.sh`, an agent session |
 
@@ -178,7 +178,7 @@ loops and never merges.
 session (Claude Code, Codex or pi) in the hub after launching loops, and leaves it watching
 them within the authority table. There is no saved prompt or skill yet. The page says so
 plainly and names identity-brain#179, the planned `supervise-loops` skill, under "where to
-look". It must not describe the skill as existing. When #179 lands, its pull request points
+look". It must not describe the skill as existing. When identity-brain#179 lands, its pull request points
 the page at the skill.
 
 ### `how-the-brain-works.md` → "A session in the brain"
@@ -195,7 +195,7 @@ Definition updated to match the new lede; the problem list gains the missing one
 left alone stall, go red, or drift, and nobody notices until the next session* (answered by
 the supervising agent). The "holds / never holds" table stays.
 
-## Rule change carried in the same pull request
+## Rule change for the implementation pull request
 
 `AGENTS.md` *Do not touch* currently forbids editing anything under `ralph-prompts/`
 because a running loop reads it. The supervising agent edits prompts. New rule
@@ -215,7 +215,7 @@ edited while a loop may be running"), and the new supervising-agent page. `token
 own instruction to edit and re-copy mid-run is a loop prompt and is not edited here; the
 rule in `AGENTS.md` governs.
 
-## Also in this pull request
+## Also in the implementation pull request
 
 Three documents still name `4.1.2` as the latest Python release; verify `4.1.3` on PyPI
 (shipped 2026-12-10 with identity-model#1286) and update `docs/roadmap.md`, `docs/ideas.md`,
