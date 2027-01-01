@@ -1,0 +1,50 @@
+version: 2
+
+# Grouping, schedule and cooldown match identity-stack's .github/dependabot.yml.
+#
+# Groups are split by update-type, so each ecosystem gets up to three pull
+# requests: one for patches, one for minors and one for majors. Majors arrive
+# together, kept apart from the patches and minors.
+#
+# cooldown holds back freshly published releases for 7 days, so a compromised or
+# yanked version is not pulled in the moment it lands.
+#
+# No `ignore` entry here may suppress a vulnerability. A version-pin deferral needs a
+# stated reason and a linked issue.
+
+updates:
+  - package-ecosystem: "npm"
+    directory: "/site"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
+    groups:
+      npm-deps-patch:
+        patterns: ["*"]
+        update-types: ["patch"]
+      npm-deps-minor:
+        patterns: ["*"]
+        update-types: ["minor"]
+      npm-deps-major:
+        patterns: ["*"]
+        update-types: ["major"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
+    groups:
+      actions-patch:
+        patterns: ["*"]
+        update-types: ["patch"]
+      actions-minor:
+        patterns: ["*"]
+        update-types: ["minor"]
+      actions-major:
+        patterns: ["*"]
+        update-types: ["major"]
