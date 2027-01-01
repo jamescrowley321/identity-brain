@@ -111,7 +111,19 @@ approves the rows by merging them here; the loop builds only the rows below.
 | 22 | identity-model#1386 `!` | Remove the old surface, rename the private packages, write the upgrade guide | std | May edit paths outside the usual files; see "File ownership" |
 
 When the last row ships and no later row exists, Stacker publishes `LOOP_COMPLETE` with
-"queue empty".
+"queue empty", naming any row that ended `blocked`.
+
+**Every row names its repository.** Pass it to every `gh` command (`-R jamescrowley321/<repo>`)
+and write it in every reference (`Part of jamescrowley321/<repo>#<n>`). Row 9 is an
+identity-brain issue; its code still goes in identity-model.
+
+**"Needs … merged":** fetch, then find the pull request that fixed the named issue and check that
+its merge commit is an ancestor of `origin/release/v5` (`git merge-base --is-ancestor`).
+Otherwise `build.blocked`.
+
+**Rows 21 and 22 wait for every earlier row** to be `shipped` or `skipped`. If one is `blocked`,
+stop with `LOOP_COMPLETE` and name it: row 22 would remove names whose replacement does not exist.
+The owner clears a `blocked` row by answering on its issue and removing the row from the ledger.
 
 `Tier` picks the Builder: `std` (Opus 5.5) for a story that moves code and changes no behaviour,
 `deep` (Fable 5.2) for a story that changes a security check, a signature or a flow.
@@ -156,7 +168,8 @@ workflow with `publish` set to anything but `none`.
 ## File ownership
 
 This loop may create or edit only: `py/src/**`, `py/packages/**`, `spec/**`, `docs/**`, the lines
-in `AGENTS.md` and `CLAUDE.md` files that the story makes false, and the harness calls
+in `AGENTS.md` and `CLAUDE.md` files that the story makes false (correct the fact, never add or
+loosen an instruction), and the harness calls
 in `conformance/**` that "Story shape" allows. `spec/design.md` and `spec/scope-5.0.md` change
 only on the owner's word. The
 first story may also edit `Makefile`, `.pre-commit-config.yaml` and `.github/workflows/ci.yml`,
@@ -164,7 +177,8 @@ only to wire the import-direction check into the existing lint target and job. N
 truly needs one: `build.blocked` with the reason), or repo tooling under `tools/`.
 Two exceptions: identity-model#1385 may edit any harness code in `conformance/**`, but no plan config
 and no expected outcome. identity-model#1386 may edit any file that names a path or import it renames
-(including `tools/`, `Makefile`, `py/pyproject.toml` and examples), changing only that name. Revert
+(including `tools/`, `Makefile`, `py/pyproject.toml` and examples, but never
+`.github/workflows/**`), changing only that name. Revert
 `py/uv.lock` after `make lint` unless dependencies changed.
 
 ## Stacking
@@ -250,7 +264,7 @@ Follow the repo's `.github/pull_request_template.md`:
 ## Summary
 - <what changed and why, with spec section>
 
-Part of #<issue>
+Part of jamescrowley321/<repo>#<issue>
 Stacked on #<parent PR>    (omit when base = release/v5)
 
 ## Breaking change         (only for `!` stories)
