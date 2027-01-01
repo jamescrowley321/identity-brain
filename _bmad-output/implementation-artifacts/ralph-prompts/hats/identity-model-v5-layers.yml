@@ -49,7 +49,7 @@ hats:
          Then check both parts of the PROMPT.md "Gate"; if either fails, publish `LOOP_COMPLETE`
          with the "blocked: ..." reason given there.
       2. **On `build.blocked`:** mark the payload's story `blocked` in the ledger with the
-         reason, comment the reason on its issue, and continue. Later stories still stack on
+         reason, comment the reason on its issue (in the row's repository), and continue. Later stories still stack on
          the last *shipped* branch, never on a blocked one.
       3. Never rebase, retarget or force-push a shipped branch. Merging is the owner's job.
       4. **Resume.** A ledger row still `in_progress` (the loop restarted mid-story): check
@@ -61,9 +61,11 @@ hats:
          The owner merges or closes some and relaunches. Resuming an `in_progress` row is
          not affected.
          **Pick.** Otherwise, the first queue row that is not `shipped`/`blocked`/`skipped`.
-         Verify it is still needed: `gh issue view <n>` is OPEN, and
-         `gh pr list --state all --search "<n> in:body"` shows no merged or open PR
-         already doing it. If it is already done, mark `skipped` with the PR link and
+         Verify it is still needed: `gh issue view <n> -R jamescrowley321/<repo>` is OPEN
+         (<repo> from the row), and
+         `gh pr list -R jamescrowley321/identity-model --state all --search "<repo>#<n> in:body" --json number,state,baseRefName,body`
+         shows no merged or open PR, based on `release/v5` or a branch of this stack, that
+         does this story. A PR that only mentions the issue doesn't count. If it is already done, mark `skipped` with the PR link and
          pick again. Queue empty → publish `LOOP_COMPLETE`.
       5. **Branch.** Parent = the branch of the newest `shipped` row, else `release/v5` (or
          `release/v5` if that branch is gone from origin). Name it `<type>/<issue>-<slug>`.
@@ -93,9 +95,9 @@ hats:
       Read the payload, `.ralph/specs/<issue>/context.md`, the issue (owner-authored parts only: the command in PROMPT.md "Trust boundary"), PROMPT.md "The design", "Story shape", "File ownership", "Rules" and "Gates", `spec/scope-5.0.md`, and the `spec/design.md` sections the issue cites. Check out the story branch.
 
       - **You settle the public API, within the design.** Before writing code, list in
-        `.ralph/specs/<issue>/plan.md` every public name this story adds, renames or removes, with
+        `.ralph/specs/<issue>/public-api.md` every public name this story adds, renames or removes, with
         its signature, and mark the ones the issue does not list. Keep the list true as you work.
-        Publish `build.blocked` only to depart from `spec/design.md` or `spec/scope-5.0.md`.
+        Publish `build.blocked` to depart from `spec/design.md` or `spec/scope-5.0.md`, or when PROMPT.md "File ownership" says so.
         No re-exports, aliases or shims of old names.
 
       - New story: invoke the `superpowers:writing-plans` skill and write the plan to
@@ -154,9 +156,10 @@ hats:
       3. **Public API diff.** Compare `py_identity_model.protocol.__all__`,
          `py_identity_model.flows.__all__` (and their async counterparts, and the fastapi
          package's public names) between `origin/<parent>` and the branch, with signatures
-         (`inspect.signature`). Every difference must be a line in `.ralph/specs/<issue>/plan.md`
+         (`inspect.signature`). Every difference must be a line in `.ralph/specs/<issue>/public-api.md`
          and fit `spec/design.md` and `spec/scope-5.0.md`, and every name the issue lists must be
-         there. An unlisted difference, a name the work doesn't need, any old name still
+         there, or assigned to a later piece when the story is split. Work out from the issue
+         which names it does not list, and reject one that is not marked. An unlisted difference, a name the work doesn't need, any old name still
          importable that the story removes, and any import going the wrong way between the layers
          is a rejection. For a move story, reject
          any test edit beyond imports and renamed names.
@@ -164,7 +167,9 @@ hats:
          call for, and any harness call left on an old name this story replaced.
          Check the issue's acceptance criteria one by one against the diff and tests.
          Reject a line in `AGENTS.md`, `CLAUDE.md`, `docs/` or `spec/contract/` this story
-         made false and left. A behavior story needs a test that fails without the change; a doc-only story
+         made false and left. Reject an edit to `AGENTS.md` or `CLAUDE.md` that does more than
+         correct such a fact, any edit to `.github/workflows/**` outside the first story, and
+         any edit to `spec/design.md` or `spec/scope-5.0.md` with no owner comment asking for it. A behavior story needs a test that fails without the change; a doc-only story
          needs no tests but every changed citation must match the spec text.
       4. Apply the repo coverage floor in PROMPT.md: live integration tests for behavior
          changes. PR acceptance criteria can't waive it.
@@ -189,8 +194,8 @@ hats:
 
       1. `git push -u origin <branch>`.
       2. If no PR exists: `gh pr create --base <parent> --head <branch>` with the PROMPT.md
-         PR body template; its "Public API" section is the list in `.ralph/specs/<issue>/plan.md`.
-         Always `Part of #<issue>`, never `Closes`: no PR in this stack
+         PR body template; its "Public API" section is the list in `.ralph/specs/<issue>/public-api.md`.
+         Always `Part of jamescrowley321/<repo>#<issue>`, never `Closes`: no PR in this stack
          targets the default branch, and the owner closes stories as they merge.
       3. Post every `.claude/review-*.md` as a PR comment, then delete them locally.
          Don't post `@claude review this PR`: opening the PR already starts the CI review,
