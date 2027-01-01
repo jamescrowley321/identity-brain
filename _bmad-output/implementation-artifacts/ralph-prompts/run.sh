@@ -72,16 +72,26 @@ if [[ -f "$hats" ]]; then
   # 4 hours, so put the hats file's event_loop into the main config, where it does apply.
   mkdir -p "$wt/.ralph"
   config="$wt/.ralph/run-config.yml"
-  uv run --no-project --with pyyaml python - ralph.yml "$hats" "$config" <<'PY'
+  # Run from the launcher's folder with -I and --no-config: the worktree holds files an agent
+  # wrote, and none of them may be imported or configure uv here.
+  ( cd "$here" && uv run --no-project --no-config --with pyyaml python -I - "$wt/ralph.yml" "$hats" "$config" ) <<'PY'
 import sys
 
 import yaml
 
 main, hats, out = sys.argv[1:]
-with open(main) as f:
-    config = yaml.safe_load(f)
-with open(hats) as f:
-    limits = yaml.safe_load(f).get("event_loop") or {}
+
+
+def load(path):
+    with open(path) as f:
+        data = yaml.safe_load(f) or {}
+    if not isinstance(data, dict) or not isinstance(data.get("event_loop") or {}, dict):
+        sys.exit(f"run.sh: {path}: expected a mapping, with event_loop a mapping")
+    return data
+
+
+config = load(main)
+limits = load(hats).get("event_loop") or {}
 config["event_loop"] = {**(config.get("event_loop") or {}), **limits}
 with open(out, "w") as f:
     yaml.safe_dump(config, f, sort_keys=False)
