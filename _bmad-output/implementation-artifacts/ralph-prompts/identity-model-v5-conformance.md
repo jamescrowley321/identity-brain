@@ -9,7 +9,7 @@ One ralph workstream per repo: don't run another identity-model loop alongside t
 
 - Repo: `jamescrowley321/identity-model`. Python is in `py/`, the fastapi package in
   `py/packages/fastapi-identity-model/`, and the OIDF harness in `conformance/` (`app.py`,
-  `run_tests.py`, `configs/`, `expected_modules.json`, `tests/`). Python is the canonical,
+  `run_tests.py`, `plans.toml`, `expected_modules.json`, `tests/`). Python is the canonical,
   OpenID-certified implementation. Go and Rust are out of scope for this loop, except the runner edits row 15 needs.
 - The loop runs in its own worktree, `~/repos/identity-brain/worktrees/identity-model/ralph-identity-model-v5-conformance`. Never touch
   `~/repos/identity-brain/repos/jamescrowley321/identity-model`, `main`, `release/v5` itself, or another session's branches.
@@ -64,6 +64,10 @@ nothing.
 | 8.1 | #1083 | `FAPI2ClientProfile` takes the sender constraint separately from client auth, defaulting to today's derivation. Only that: the two fields on every request belong to the refactor | `feat(py)` |
 | 8.2 | #220 | `authorization_details` in the authorization request, only what the suite's `authorization_request_type=rar` modules need | `feat(py)` |
 | 8.3 | #1142 | Every FAPI 2.0 combination in the owner's decision on #1329. Split into consecutive PRs by plan. Close #1329's README part here | `test(conformance)` |
+| 8.2.2 | #1419 | Live integration tests for the seven async functions that have none. Do this first | `test(py)` |
+| 8.3.3 | #1409 | `plain_oauth`: RFC 8414's shorter list of required members, for the RFC 8414 location only, then the 32 plans | `feat(py)` + `test(conformance)` |
+| 8.3.4 | #1410 | DPoP on client credentials requests | `feat(py)` |
+| 8.3.5 | #1410 | The 4 client credentials plans. Needs the owner's answer under "Still open" in the issue. Not there yet: `build.blocked`, and go on to row 9. The last of these rows to ship closes #1329's README part | `test(conformance)` |
 | 9 | #1330 | The whole Dynamic RP profile: WebFinger discovery, and an opt-in unsigned request object sent by `request_uri`; no self-declared skips left | `feat(py)` + `test(conformance)` |
 | 10 | #1143 | Hybrid RP plan, all three response types, plus the Hybrid RP-Initiated and Back-Channel Logout plans (owner, 2026-12-26: Hybrid is a target, Implicit is not) | `test(conformance)` |
 | 11 | #1343 | Front-Channel Logout RP (core + fastapi route), headless browser in the harness, its basic and hybrid plans | `feat(py)` + `feat(fastapi)` + `test(conformance)` |
@@ -78,6 +82,9 @@ nothing.
 combination the suite certifies for `plain_fapi`, and certify Dynamic RP. An unsigned request
 object is something the client may send when the caller asks for it. It is never the default, the
 FAPI profile never sends one, and nothing the library validates ever accepts `alg: none`.
+
+**Rows 8.2.2 and 8.3.3 to 8.3.5 are decided** (owner, 2027-01-01, on #1142): all in 5.0.
+`spec/scope-5.0.md` on #1313 says the same.
 
 **Not on the stack.** #1328 (manifest checks on `main`) and #607's remaining nightly part (a
 scheduled run of the `release/v5` plans) target `main`, so they are separate PRs made outside
@@ -139,12 +146,20 @@ algorithm check, the 401/403 split) is not built, whoever wrote it: stop the sto
 - Conventional commits; the issue title's type/scope is the default. A library change and its
   conformance wiring are separate commits (`feat(py)` / `fix(py)` / `fix(fastapi)`, then
   `test(conformance)` / `ci(conformance)`) so release routing sees the library change.
-- Every commit ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Every commit ends with a `Co-Authored-By` trailer naming the model you run as, such as
+  `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 - Stage explicit paths. Never `git add -A` / `git add .`.
 - Errors are typed (enums/variants), never magic strings. Manifest reasons map to typed kinds.
   No inline `# noqa`; no CVE ignores.
 - Every spec MUST is enforced by default. Don't add a switch that turns one off: those belong to
   the refactor and its approved design. Hardening beyond the spec is opt-in and off by default.
+- **Every plan is an entry in `conformance/plans.toml`.** Add one under the plan's full name, and
+  point `expects` at an existing `expected_modules.json` entry when the modules are the same. Never
+  add a config file or a generator. Never commit local results: `conformance/results/*-latest.json`
+  is ignored, and CI uploads its own.
+- **Every change to `py/` library behaviour adds a permanent live integration test**, sync and
+  async, with one refused case (owner, 2026-12-29). If no fixture supports the feature, extend
+  the fixture; if that is impossible, say why in the PR. Critic blocks on it.
 - The harness never re-implements a check the library offers; it calls the library.
 - A negative module passes only on its specific expected reason. Never widen a manifest entry,
   add an allowlist entry or mark a module `accept` to get green. A justified allowlist entry
@@ -206,7 +221,7 @@ Stacked on #<parent PR>    (omit when base = release/v5)
 ## AI provenance
 - [x] This PR was AI-assisted
 - Harness/agent: Claude Code, ralph-orchestrator loop `identity-model-v5-conformance` (hats: Stacker, Builder, Critic, Shipper)
-- Model(s): Claude Opus 5.5 (claude-opus-5-5); blind-peer-review lenses as run (see comments)
+- Model(s): <the model you run as, name and id>; blind-peer-review lenses as run (see comments)
 
 ## Checklist
 - [ ] CI is green
