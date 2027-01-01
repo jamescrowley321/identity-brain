@@ -31,7 +31,7 @@ One ralph workstream per repo: don't run another identity-model loop alongside t
 - Suite: `release-v5.3.6`, the latest release when row 1 moved the pin.
   Plan and module sources are at gitlab.com/openid/conformance-suite, tag `release-v5.3.6`, under
   `src/main/java/net/openid/conformance/` (`openid/client/`, `openid/client/logout/plan/`,
-  `fapi2spfinal/`). Read the plan class before writing a config or manifest. Never guess
+  `fapi2spfinal/`). Read the plan class before writing a `plans.toml` or manifest entry. Never guess
   variant keys.
 - Specs: OIDC Core 1.0 (incl. §3.1.3.7, §3.2/§3.3 hybrid/implicit, §12.2), OIDC Discovery,
   Dynamic Client Registration, RP-Initiated Logout 1.0, Back-Channel Logout 1.0, Form Post
@@ -63,11 +63,11 @@ nothing.
 | 7 | #1141 | Config plan per client auth method, plus the Comprehensive RP plan | `test(conformance)` |
 | 8.1 | #1083 | `FAPI2ClientProfile` takes the sender constraint separately from client auth, defaulting to today's derivation. Only that: the two fields on every request belong to the refactor | `feat(py)` |
 | 8.2 | #220 | `authorization_details` in the authorization request, only what the suite's `authorization_request_type=rar` modules need | `feat(py)` |
-| 8.3 | #1142 | Every FAPI 2.0 combination in the owner's decision on #1329. Split into consecutive PRs by plan. Close #1329's README part here | `test(conformance)` |
-| 8.2.2 | #1419 | Live integration tests for the seven async functions that have none. Do this first | `test(py)` |
+| 8.2.2 | #1419 | Live integration tests for the seven async functions that have none. Ships before row 8.3.3 | `test(py)` |
+| 8.3 | #1142 | Every FAPI 2.0 combination in the owner's decision on #1329. Split into consecutive PRs by plan. | `test(conformance)` |
 | 8.3.3 | #1409 | `plain_oauth`: RFC 8414's shorter list of required members, for the RFC 8414 location only, then the 32 plans | `feat(py)` + `test(conformance)` |
-| 8.3.4 | #1410 | DPoP on client credentials requests | `feat(py)` |
-| 8.3.5 | #1410 | The 4 client credentials plans. Needs the owner's answer under "Still open" in the issue. Not there yet: `build.blocked`, and go on to row 9. The last of these rows to ship closes #1329's README part | `test(conformance)` |
+| 8.3.4 | #1422 | DPoP on client credentials requests | `feat(py)` |
+| 8.3.5 | #1410 | The 4 client credentials plans. Needs the owner's answer under "Still open" in the issue. Not there yet: `build.blocked`, and go on to row 9. Finish #1329's README part here; while this row is blocked, that part stays open | `test(conformance)` |
 | 9 | #1330 | The whole Dynamic RP profile: WebFinger discovery, and an opt-in unsigned request object sent by `request_uri`; no self-declared skips left | `feat(py)` + `test(conformance)` |
 | 10 | #1143 | Hybrid RP plan, all three response types, plus the Hybrid RP-Initiated and Back-Channel Logout plans (owner, 2026-12-26: Hybrid is a target, Implicit is not) | `test(conformance)` |
 | 11 | #1343 | Front-Channel Logout RP (core + fastapi route), headless browser in the harness, its basic and hybrid plans | `feat(py)` + `feat(fastapi)` + `test(conformance)` |
@@ -83,7 +83,8 @@ combination the suite certifies for `plain_fapi`, and certify Dynamic RP. An uns
 object is something the client may send when the caller asks for it. It is never the default, the
 FAPI profile never sends one, and nothing the library validates ever accepts `alg: none`.
 
-**Rows 8.2.2 and 8.3.3 to 8.3.5 are decided** (owner, 2027-01-01, on #1142): all in 5.0.
+**Rows 8.2.2 and 8.3.3 to 8.3.5 are in 5.0** (owner, 2027-01-01, on #1142). That settles the
+scope only: row 8.3.5 still waits for its open question.
 `spec/scope-5.0.md` on #1313 says the same.
 
 **Not on the stack.** #1328 (manifest checks on `main`) and #607's remaining nightly part (a
@@ -146,8 +147,8 @@ algorithm check, the 401/403 split) is not built, whoever wrote it: stop the sto
 - Conventional commits; the issue title's type/scope is the default. A library change and its
   conformance wiring are separate commits (`feat(py)` / `fix(py)` / `fix(fastapi)`, then
   `test(conformance)` / `ci(conformance)`) so release routing sees the library change.
-- Every commit ends with a `Co-Authored-By` trailer naming the model you run as, such as
-  `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
+- Every commit ends with a `Co-Authored-By` trailer naming the model you run as:
+  `Co-Authored-By: <model name and version> <noreply@anthropic.com>`.
 - Stage explicit paths. Never `git add -A` / `git add .`.
 - Errors are typed (enums/variants), never magic strings. Manifest reasons map to typed kinds.
   No inline `# noqa`; no CVE ignores.
